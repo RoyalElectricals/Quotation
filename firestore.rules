@@ -1,0 +1,33 @@
+rules_version = '2';
+// Royal Electricals — who can read / change what.
+// Paste into Firebase console > Firestore Database > Rules, then Publish.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function em() { return request.auth != null && request.auth.token.email != null ? request.auth.token.email.lower() : ''; }
+    function inList() { return em() != '' && exists(/databases/$(database)/documents/access/$(em())); }
+    function entry() { return get(/databases/$(database)/documents/access/$(em())).data; }
+    function lvl() {
+      return em() in ["admin.royalelecokhla@gmail.com", "khanshiraz25@gmail.com"] ? 3
+        : (inList() ? entry().level : 0);
+    }
+    function user()  { return lvl() >= 1; }
+    function admin() { return lvl() >= 2; }
+    function puncher() { return inList() && entry().get('punch', false) == true; }
+
+    match /quotes/{id}    { allow read, write: if user(); }
+    match /counters/{id}  { allow read, write: if user(); }
+    match /customers/{id} { allow read, write: if user(); }
+    match /groups/{id}    { allow read, write: if user(); }
+    match /ledger/{id}    { allow read, write: if user(); }
+    match /attach/{id}    { allow read, write: if user(); }
+    match /tasks/{id}     { allow read, write: if user(); }
+    match /staff/{id}     { allow read: if user(); allow write: if admin(); }
+    match /attn/{id}      { allow read: if user(); allow write: if admin() || puncher(); }
+    match /shared/{id}    { allow read: if user(); allow write: if admin(); }
+    match /images/{id}    { allow read: if user(); allow write: if admin(); }
+    match /meta/{id}      { allow read: if user(); allow write: if admin(); }
+    match /salary/{id}    { allow read, write: if admin(); }
+    match /access/{email} { allow read: if em() == email || admin(); allow write: if admin(); }
+    match /profiles/{uid} { allow read: if user(); allow write: if request.auth != null && (request.auth.uid == uid || admin()); }
+  }
+}
