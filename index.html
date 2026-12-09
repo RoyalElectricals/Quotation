@@ -1920,7 +1920,7 @@ const ymLabel=ym=>new Date(+ym.slice(0,4),+ym.slice(5,7)-1,1).toLocaleDateString
 function attCount(sid,ym){const c={P:0,H:0,A:0,L:0,W:0,U:0},n=daysIn(ym),d=(ATTN[sid+"_"+ym]||{}).days||{},lim=ym===ymNow()?+ymd().slice(8):n;for(let i=1;i<=lim;i++){const k=String(i).padStart(2,"0"),x=d[k];if(x&&c[x.s]!=null)c[x.s]++;else c.U++}return c}
 async function punch(sid,date,patch){const ym=date.slice(0,7),dd=date.slice(8),id=sid+"_"+ym,cur=ATTN[id]||{sid,ym,days:{}},days={...(cur.days||{})};
   const d={...(days[dd]||{}),...patch,by:ME.id,at:Date.now()};if(!d.s&&!d.in&&!d.out)delete days[dd];else days[dd]=d;const doc={sid,ym,days};ATTN[id]=doc;
-  try{await dbx.doc("attn/"+id).set(doc)}catch(e){toast(e&&e.code==="permission_denied"||e&&e.code==="invalid_argument"?"Only admins (Admin) can punch attendance":"Could not save attendance")}}
+  try{await dbx.doc("attn/"+id).set(doc)}catch(e){toast(e&&/permission/.test(e.code||"")?"Not allowed to punch — ask the admin to give 'Can punch attendance' and publish the new Firebase rules":"Could not save attendance ("+((e&&e.code)||"error")+")")}}
 const hhmm=()=>{const d=new Date();return String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0")};
 function perRange(per){const n=new Date();if(per==="mo")return[ymd(new Date(n.getFullYear(),n.getMonth(),1).getTime()),ymd()];if(per==="lm")return[ymd(new Date(n.getFullYear(),n.getMonth()-1,1).getTime()),ymd(new Date(n.getFullYear(),n.getMonth(),0).getTime())];
   if(per==="fy"){const f=fyOf(n);return["20"+f.code.slice(0,2)+"-04-01",ymd()]}return["2000-01-01","2999-12-31"]}
