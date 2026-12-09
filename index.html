@@ -1890,7 +1890,7 @@ $("uPer").addEventListener("change",renderUsers);
 
 /* ================= staff, roles, tasks, attendance, salary ================= */
 const ROLES=["Admin & Owner","Super Admin","User"];
-let ACC=null,accBusy=false;
+let ACC=null,accBusy=false,staffReady=false;
 /* keep access/<email> in step with the staff list: User = 1, Admin / Super Admin = 2 */
 async function accSync(){if(!canEd||!ACC||accBusy||!hrLoaded||!STAFF)return;accBusy=true;try{const want={},pun={};STAFF.forEach(s=>{const e=(s.email||"").trim().toLowerCase();if(e){want[e]=Math.max(want[e]||0,s.role==="User"?1:2);if(s.punch)pun[e]=true}});
   for(const [e,l] of Object.entries(want))if(!(ACC[e]&&ACC[e].owner)&&(!ACC[e]||ACC[e].level!==l||!!ACC[e].punch!==!!pun[e]))await dbx.doc("access/"+e).set({level:l,punch:!!pun[e],at:Date.now(),by:ME.id});
@@ -1904,7 +1904,7 @@ const canCat=()=>!!ME.isOwner||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
 function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const me=myStaff(),n=me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length:0;$("navWb").hidden=!n;$("navWb").textContent=n}
 function loadHR(){if(!dbx||hrLoaded)return;hrLoaded=true;
-  dbx.collection("staff").onSnapshot(s=>{STAFF=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(ROLES.indexOf(a.role)-ROLES.indexOf(b.role))||String(a.name).localeCompare(b.name));SMAP=Object.fromEntries(STAFF.map(x=>[x.id,x]));navRoles();redrawViews();accSync()},()=>{});
+  dbx.collection("staff").onSnapshot(s=>{STAFF=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(ROLES.indexOf(a.role)-ROLES.indexOf(b.role))||String(a.name).localeCompare(b.name));SMAP=Object.fromEntries(STAFF.map(x=>[x.id,x]));const first=!staffReady;staffReady=true;navRoles();redrawViews();accSync();if(first&&(location.hash==="#hr"||location.hash==="#backup"))route()},()=>{});
   if(canEd)dbx.collection("access").onSnapshot(s=>{ACC=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));accSync()},()=>{});
   dbx.collection("tasks").onSnapshot(s=>{TASKS=s.docs.map(d=>({...d.data(),id:d.id}));navRoles();redrawViews()},()=>{});
   dbx.collection("attn").onSnapshot(s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());ATTN=m;redrawViews()},()=>{});
@@ -2007,16 +2007,17 @@ function renderHR(){loadHR();if(!canPunch()){$("hBody").innerHTML=`<div class="e
   if(adm&&!canEd)$("hBody").innerHTML=`<div class="empty">Your role is admin, but your claude.ai access is not <b>Editor</b>, so attendance and salary cannot be saved or read. Ask the owner to make you an Editor in the Share menu.</div>`;
   else if(!STAFF.length)$("hBody").innerHTML=`<div class="empty">Add staff first in User Data → Staff &amp; roles.</div>`;
   else if(hTab==="p")hrPunch();else if(hTab==="r")hrReg();else hrSal()}
-function hrPunch(){const dt=hDate||ymd();hDate=dt;const isToday=dt===ymd();
-  $("hBody").innerHTML=`<div class="pbar"><b>Date</b><input type="date" id="hDate" value="${esc(dt)}" max="${ymd()}"><button class="btn sm" data-hd="-1">‹ Prev day</button><button class="btn sm" data-hd="1" ${isToday?"disabled":""}>Next day ›</button><button class="btn sm" data-hd="0">Today</button><span class="note" style="margin:0">${esc(new Date(dt+"T00:00").toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"short",year:"numeric"}))}</span>
+/* attendance in-charge (not admin): today only, and an entry once made cannot be changed — only completed (out time). Admins can change anything. */
+function hrPunch(){const lim=!isAdm();if(lim)hDate=ymd();const dt=hDate||ymd();hDate=dt;const isToday=dt===ymd();
+  $("hBody").innerHTML=`<div class="pbar"><b>Date</b>${lim?`<b style="font-size:15px">Today</b>`:`<input type="date" id="hDate" value="${esc(dt)}" max="${ymd()}"><button class="btn sm" data-hd="-1">‹ Prev day</button><button class="btn sm" data-hd="1" ${isToday?"disabled":""}>Next day ›</button><button class="btn sm" data-hd="0">Today</button>`}<span class="note" style="margin:0">${esc(new Date(dt+"T00:00").toLocaleDateString("en-IN",{weekday:"long",day:"2-digit",month:"short",year:"numeric"}))}</span>
     <span style="flex:1"></span><button class="btn sm" data-hall="P">Mark all present</button>${new Date(dt+"T00:00").getDay()===0?`<button class="btn sm" data-hall="W">Mark all week off</button>`:""}</div>
     <div class="tablebox" style="margin-top:12px"><div class="scroll"><table class="svt punch"><thead><tr><th>Staff</th><th>Attendance</th><th>In time</th><th>Out time</th><th>Marked by</th></tr></thead><tbody>`+
-    STAFF.map(s=>{const x=attDay(s.id,dt)||{};return `<tr><td class="l"><b>${esc(s.name)}</b><small>${esc(s.role||"User")}</small></td>
-      <td class="l"><div class="pseg">${Object.entries(AST).map(([k,[l,c]])=>`<button class="${x.s===k?"on":""}" style="--c:${c}" data-ps="${k}" data-sid="${esc(s.id)}" title="${esc(l)}" aria-pressed="${x.s===k}">${k}</button>`).join("")}${x.s?`<button class="clr" data-ps="" data-sid="${esc(s.id)}" title="Clear">×</button>`:""}</div></td>
-      <td class="l"><div class="tm"><input type="time" value="${esc(x.in||"")}" data-pt="in" data-sid="${esc(s.id)}" aria-label="In time ${esc(s.name)}">${isToday?`<button class="btn sm" data-pn="in" data-sid="${esc(s.id)}">Punch in</button>`:""}</div></td>
-      <td class="l"><div class="tm"><input type="time" value="${esc(x.out||"")}" data-pt="out" data-sid="${esc(s.id)}" aria-label="Out time ${esc(s.name)}">${isToday?`<button class="btn sm" data-pn="out" data-sid="${esc(s.id)}">Punch out</button>`:""}</div></td>
+    STAFF.map(s=>{const x=attDay(s.id,dt)||{},lk=lim&&!!x.s,li=lim&&!!x.in,lo=lim&&!!x.out;return `<tr><td class="l"><b>${esc(s.name)}</b><small>${esc(s.role||"User")}</small></td>
+      <td class="l"><div class="pseg">${Object.entries(AST).map(([k,[l,c]])=>`<button class="${x.s===k?"on":""}" style="--c:${c}" data-ps="${k}" data-sid="${esc(s.id)}" title="${esc(l)}" aria-pressed="${x.s===k}" ${lk?"disabled":""}>${k}</button>`).join("")}${x.s&&!lim?`<button class="clr" data-ps="" data-sid="${esc(s.id)}" title="Clear">×</button>`:""}${lk?`<span class="lk" title="Only an admin can change it">🔒</span>`:""}</div></td>
+      <td class="l"><div class="tm"><input type="time" value="${esc(x.in||"")}" data-pt="in" data-sid="${esc(s.id)}" aria-label="In time ${esc(s.name)}" ${li?"disabled":""}>${isToday&&!li?`<button class="btn sm" data-pn="in" data-sid="${esc(s.id)}">Punch in</button>`:""}</div></td>
+      <td class="l"><div class="tm"><input type="time" value="${esc(x.out||"")}" data-pt="out" data-sid="${esc(s.id)}" aria-label="Out time ${esc(s.name)}" ${lo?"disabled":""}>${isToday&&!lo?`<button class="btn sm" data-pn="out" data-sid="${esc(s.id)}">Punch out</button>`:""}</div></td>
       <td class="l">${x.by?esc(nameOf(x.by))+`<small>${esc(fmtTs(x.at))}</small>`:"—"}</td></tr>`}).join("")+`</tbody></table></div></div>
-    <p class="note">${Object.entries(AST).map(([k,[l,c]])=>`<b style="color:${c}">${k}</b> ${l}`).join(" · ")}. Punch in sets Present with the current time.</p>`}
+    <p class="note">${Object.entries(AST).map(([k,[l,c]])=>`<b style="color:${c}">${k}</b> ${l}`).join(" · ")}. Punch in sets Present with the current time.${lim?" Once marked, only an admin can change an entry.":""}</p>`}
 function hrReg(){const ym=hMon||ymNow();hMon=ym;const n=daysIn(ym);let hd="";for(let i=1;i<=n;i++){const w=new Date(+ym.slice(0,4),+ym.slice(5,7)-1,i).getDay();hd+=`<th class="${w===0?"sun":""}">${i}</th>`}
   $("hBody").innerHTML=`<div class="pbar"><b>Month</b><input type="month" id="hMon" value="${esc(ym)}"><span class="note" style="margin:0">${esc(ymLabel(ym))}</span></div>
     <div class="tablebox" style="margin-top:12px"><div class="scroll"><table class="svt reg"><thead><tr><th class="l">Staff</th>${hd}<th>P</th><th>H</th><th>A</th><th>L</th><th>W</th></tr></thead><tbody>`+
@@ -2036,12 +2037,14 @@ function hrSal(){const ym=hMon||ymNow();hMon=ym;const n=daysIn(ym);
 $("pgH").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.ht){hTab=isAdm()?d.ht:"p";renderHR();return}
   if(d.hd!==undefined){if(d.hd==="0")hDate=ymd();else{const x=new Date((hDate||ymd())+"T12:00");x.setDate(x.getDate()+ +d.hd);hDate=ymd(x.getTime());if(hDate>ymd())hDate=ymd()}renderHR();return}
+  if(!isAdm()){hDate=ymd();const x=attDay(d.sid||"",ymd())||{};if((d.ps!==undefined&&x.s)||(d.pn==="in"&&x.in)||(d.pn==="out"&&x.out)){toast("Already marked — only an admin can change it");return}if(d.hd!==undefined)return}
   if(d.ps!==undefined&&d.sid){await punch(d.sid,hDate||ymd(),{s:d.ps});renderHR();return}
   if(d.pn&&d.sid){const x=attDay(d.sid,hDate||ymd())||{};await punch(d.sid,hDate||ymd(),d.pn==="in"?{in:hhmm(),s:x.s||"P"}:{out:hhmm(),s:x.s||"P"});renderHR();return}
   if(d.hall){for(const s of STAFF){if(!(attDay(s.id,hDate||ymd())||{}).s)await punch(s.id,hDate||ymd(),{s:d.hall})}toast("Marked everyone not yet marked");renderHR()}});
 $("pgH").addEventListener("change",async e=>{const t=e.target,d=t.dataset;
   if(t.id==="hDate"){hDate=t.value&&t.value<=ymd()?t.value:ymd();renderHR();return}if(t.id==="hMon"){hMon=t.value||ymNow();renderHR();return}
-  if(d.pt&&d.sid){const x=attDay(d.sid,hDate||ymd())||{};await punch(d.sid,hDate||ymd(),{[d.pt]:t.value,s:x.s||(t.value?"P":"")});renderHR();return}
+  if(d.pt&&d.sid&&!isAdm()&&(attDay(d.sid,ymd())||{})[d.pt]){toast("Already marked — only an admin can change it");renderHR();return}
+  if(d.pt&&d.sid){if(!isAdm())hDate=ymd();const x=attDay(d.sid,hDate||ymd())||{};await punch(d.sid,hDate||ymd(),{[d.pt]:t.value,s:x.s||(t.value?"P":"")});renderHR();return}
   try{if(d.sb){await dbx.doc("salary/"+d.sb).set({monthly:Math.max(0,+t.value||0)});toast("Salary saved");return}
     if(d.sm&&d.sid){const id="m_"+d.sid+"_"+(hMon||ymNow()),m=SAL[id]||{};await dbx.doc("salary/"+id).set({...m,[d.sm]:Math.max(0,+t.value||0)});return}
     if(d.spaid){const id="m_"+d.spaid+"_"+(hMon||ymNow()),m=SAL[id]||{};await dbx.doc("salary/"+id).set({...m,paid:t.checked,paidAt:t.checked?Date.now():null});toast(t.checked?"Marked paid":"Marked unpaid")}}catch(err){toast("Could not save — Admins only")}});
@@ -2223,6 +2226,7 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if(pg==="ce"&&!meReady){return}
   if(pg==="ce"&&!canCat()){lvSkip=true;location.hash="";toast("Only the owner / admin can edit MRP & items");return}
   if((pg==="hr"||pg==="bk")&&!meReady)return;
+  if((pg==="hr"||pg==="bk")&&!staffReady){loadHR();return}
   if(pg==="bk"&&!isAdm()){lvSkip=true;location.hash="";toast("Backup is for admins only");return}
   if(pg==="hr"&&!canPunch()){lvSkip=true;location.hash="work";toast("Attendance is for admins and attendance in-charge only");return}
   editN=pg==="ce";if(pg==="ce"&&!S.secSel)S.secSel=CAT.secs[0].id;
