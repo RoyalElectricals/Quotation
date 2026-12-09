@@ -1,6 +1,7 @@
 rules_version = '2';
 // Royal Electricals — who can read / change what.
 // Paste into Firebase console > Firestore Database > Rules, then Publish.
+// Everyday data in any collection is open to all staff; the special collections below have their own rules.
 service cloud.firestore {
   match /databases/{database}/documents {
     function em() { return request.auth != null && request.auth.token.email != null ? request.auth.token.email.lower() : ''; }
@@ -14,16 +15,11 @@ service cloud.firestore {
     function admin() { return lvl() >= 2; }
     function puncher() { return inList() && entry().get('punch', false) == true; }
 
-    match /quotes/{id}    { allow read, write: if user(); }
-    match /counters/{id}  { allow read, write: if user(); }
-    match /customers/{id} { allow read, write: if user(); }
-    match /groups/{id}    { allow read, write: if user(); }
-    match /ledger/{id}    { allow read, write: if user(); }
-    match /attach/{id}    { allow read, write: if user(); }
-    match /tasks/{id}     { allow read, write: if user(); }
-    match /purchases/{id} { allow read, write: if user(); }
-    match /suppliers/{id} { allow read, write: if user(); }
-    match /spay/{id}      { allow read, write: if user(); }
+    // everyday data (quotations, ledger, purchase, stock, and anything added later): all staff
+    match /{coll}/{id} {
+      allow read, write: if user() && !(coll in ['staff','attn','shared','images','meta','salary','access','profiles']);
+    }
+    // special rules
     match /staff/{id}     { allow read: if user(); allow write: if admin(); }
     match /attn/{id}      { allow read: if user(); allow write: if admin() || puncher(); }
     match /shared/{id}    { allow read: if user(); allow write: if admin(); }
