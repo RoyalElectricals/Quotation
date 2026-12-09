@@ -23,6 +23,12 @@ body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 "Hanken Grotesk",s
 .rail button:hover{background:var(--gl)}
 .rail button.on{background:var(--navy);color:#fff}
 .rail svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.subnav{display:flex;gap:6px;align-items:center;border-radius:20px;padding:6px;margin:0 0 14px;overflow-x:auto;scrollbar-width:thin}
+.subnav .sng{display:none;gap:4px}.subnav .sng.on{display:flex}
+.subnav button{display:flex;align-items:center;gap:7px;border:0;background:transparent;color:var(--ink);font:inherit;font-size:13.5px;font-weight:700;padding:9px 14px;border-radius:14px;cursor:pointer;white-space:nowrap;position:relative}
+.subnav button:hover{background:var(--gl)}.subnav button.on{background:var(--navy);color:#fff}.subnav button[hidden]{display:none}
+.subnav svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.subnav .nbadge{top:-2px;right:-2px}
 .rail .sep{width:36px;height:1px;background:var(--ln);margin:4px 0;flex:none}
 .panel{border-radius:28px;padding:clamp(14px,2vw,26px);min-height:80vh}
 .top{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
@@ -191,8 +197,8 @@ label.f input,label.f textarea{font:inherit;font-size:16px;padding:8px 12px;bord
 #sv,#qv{display:none}
 body.sv #ed,body.qv #ed,body.sv #pv,body.qv #pv{display:none}body.sv #sv,body.qv #qv{display:block}
 body:not(.q) .top .search,body:not(.q) .pills{visibility:hidden}
-.pg{display:none}body.up #pgU,body.cu #pgC,body.le #pgL,body.pa #pgP,body.mw #pgW,body.hr #pgH,body.bk #pgB{display:block}
-body.up #ed,body.cu #ed,body.le #ed,body.pa #ed,body.mw #ed,body.hr #ed,body.bk #ed{display:none}
+.pg{display:none}body.up #pgU,body.cu #pgC,body.le #pgL,body.pa #pgP,body.mw #pgW,body.hr #pgH,body.bk #pgB,body.pu #pgPu,body.su #pgSu,body.st #pgSt{display:block}
+body.up #ed,body.cu #ed,body.le #ed,body.pa #ed,body.mw #ed,body.hr #ed,body.bk #ed,body.pu #ed,body.su #ed,body.st #ed{display:none}
 .rail button{min-height:62px}
 .qhead{margin:0 0 12px;padding:12px 14px 14px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(18,53,90,.08)}
 .qhead .curbar{margin:0 0 10px;padding:0;background:none;border:0}
@@ -312,6 +318,14 @@ input.sal{width:100px}.chk{display:flex;gap:6px;align-items:center;font-size:13p
 .bkg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media(max-width:1000px){.bkg{grid-template-columns:1fr}}
 .bkcard{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:14px 16px;display:grid;gap:8px;align-content:start}.bkcard>b{font-size:15px;color:var(--navy)}.bkcard p{margin:0;font-size:13.5px;color:#444}.bkcard .btn{justify-self:start}
 .mtr{display:grid;gap:5px}.mtrh{display:flex;justify-content:space-between;font-size:13.5px}.mtrh span{color:var(--mut)}.mtrb{height:10px;background:#eef2f7;border-radius:6px;overflow:hidden}.mtrb i{display:block;height:100%}
+.pucard{background:#fff;border:1px solid var(--bd);border-radius:20px;padding:16px;display:grid;gap:12px;margin:0 0 16px}.pucard h2{margin:0;font-size:18px;color:var(--navy)}
+.pugrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+table.pul td{vertical-align:top;padding:6px 5px}table.pul select,table.pul input{font:inherit;font-size:13.5px;padding:7px 8px;border:1px solid var(--bd);border-radius:9px;background:#fff;width:100%;min-width:0}
+table.pul td:nth-child(1){min-width:120px}table.pul td:nth-child(2){min-width:150px}table.pul td:nth-child(3){min-width:220px}table.pul td:nth-child(4),table.pul td:nth-child(7){width:80px}table.pul td:nth-child(5){width:92px}table.pul td:nth-child(6){width:110px}
+table.pul .amt{font-weight:700;white-space:nowrap;padding-top:13px}table.pul .hint{display:block;margin-top:3px;font-size:11.5px;color:var(--mut)}
+.putot{display:flex;gap:12px;align-items:flex-end;flex-wrap:wrap}.putot .f{width:150px}.ptbox{margin-left:auto;display:grid;grid-template-columns:auto auto;gap:4px 18px;font-size:14px;align-items:baseline}.ptbox b{text-align:right}.ptbox .big{font-size:20px;color:var(--navy)}
+#pgSt tr.low td{background:#fff8e6}#pgSt tr.neg td{background:#fdecec}
+.hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
 .attvb{width:min(1000px,96vw)!important;max-height:94vh;display:grid;grid-template-rows:auto 1fr;gap:10px}.attvh{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.attvh h2{margin:0;font-size:17px}
@@ -615,22 +629,36 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
 <div id="fbLogin" hidden><div class="fbb"><img src="logo.jpg" alt="Royal Electricals"><h2 style="margin:0;color:#12355a">Quotation &amp; Accounts</h2><div class="fbm"><p>Loading…</p></div></div></div>
 <div class="shell">
   <nav class="rail glass" aria-label="Main menu">
-    <button id="rHome" class="on"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v6M9 13h6"/></svg><span>Generate Quotation</span></button>
-    <button id="goSv"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg><span>Saved Quotation</span></button>
+    <button id="mQ"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h4"/></svg><span>Quotation</span></button>
+    <button id="mA"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M14 14h3"/></svg><span>Accounts</span></button>
+    <button id="mH"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.6 11.2-3.6 12 0"/><path d="M16 11h5M18.5 8.5v5"/></svg><span>HR &amp; Payroll</span></button>
     <span class="sep"></span>
-    <button id="navC"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/></svg><span>Customer Directory</span></button>
-    <button id="navL"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Customer Ledger</span></button>
-    <button id="navP"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg><span>Payment</span></button>
-    <span class="sep"></span>
-    <button id="navE" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Edit MRP &amp; Items</span></button>
-    <button id="navW"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8 12l2.5 2.5L16 9"/></svg><span>My Work</span><b class="nbadge" id="navWb" hidden></b></button>
-    <button id="navH" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15h3M13 15h3M8 18h3"/></svg><span>Attendance &amp; Salary</span></button>
     <button id="navB" hidden><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Backup</span><b class="nbadge" id="navBb" hidden>!</b></button>
-    <button id="navU"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 13-4 14 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 6 5"/></svg><span>User Data</span></button>
     <button id="navOut" onclick="fbSignOut()" title="Sign out"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg><span>Sign out</span></button>
   </nav>
 
   <div class="panel glass">
+  <div class="subnav glass" id="subnav" role="navigation" aria-label="Pages">
+    <div class="sng" data-mod="q">
+    <button id="rHome" class="on"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M12 10v6M9 13h6"/></svg><span>Generate Quotation</span></button>
+    <button id="goSv"><svg viewBox="0 0 24 24"><path d="M5 3h10l4 4v14H5z"/><path d="M9 12h6M9 16h6M9 8h3"/></svg><span>Saved Quotation</span></button>
+    </div>
+    <div class="sng" data-mod="a">
+    <button id="navC"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/></svg><span>Customer Directory</span></button>
+    <button id="navL"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Customer Ledger</span></button>
+    <button id="navP"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg><span>Payment</span></button>
+    <button id="navPu"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Purchase</span></button>
+    <button id="navSu"><svg viewBox="0 0 24 24"><path d="M3 21V9l6-4v4l6-4v4l6-4v16z"/><path d="M7 17h2M11 17h2M15 17h2"/></svg><span>Suppliers</span></button>
+    <button id="navSt"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Stock</span></button>
+    <button id="navE" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Rate List</span></button>
+    </div>
+    <div class="sng" data-mod="h">
+    <button id="navW"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M9 3h6v3H9z"/><path d="M8 12l2.5 2.5L16 9"/></svg><span>My Work</span><b class="nbadge" id="navWb" hidden></b></button>
+    <button id="navH" hidden><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/><path d="M8 15h3M13 15h3M8 18h3"/></svg><span>Attendance &amp; Salary</span></button>
+    <button id="navU"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2 20c1-4 13-4 14 0"/><circle cx="17" cy="9" r="2.5"/><path d="M16 14c3 0 5 2 6 5"/></svg><span>User Data</span></button>
+    </div>
+  </div>
+
     <div class="top">
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search items…" aria-label="Search items"></label>
       <div class="pills" id="pills"></div>
@@ -639,7 +667,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
 
     <div id="ed">
       <div class="hrow">
-        <div><h1 class="qt">Royal Electricals Quotation</h1><h1 class="ct">Edit MRP &amp; Items</h1><p class="sub ct">Owner only. Change company names, photos, items and MRP for every section. Staff never see this page.</p>
+        <div><h1 class="qt">Royal Electricals Quotation</h1><h1 class="ct">Rate List</h1><p class="sub ct">Admins only. Every item's MRP by company — quotations take their rates from here. Also change company names, photos and items. Staff never see this page.</p>
         <p class="sub">Fill the customer details, then pick a section and the company for each item group, and enter Discount % and Qty. Tap a section or sub-category heading to open or hide it.</p></div>
         
       </div>
@@ -755,6 +783,25 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
         <label class="f">Against quotation<select id="lfQuote"></select></label><label class="f">Particulars / note<input id="lfNote" maxlength="200" placeholder="e.g. Bill no. 245"></label>
         <div class="facts"><button class="btn pri" id="lfSave">Save entry</button><button class="btn" id="lfCancel">Cancel</button></div></div>
       <div id="lList"></div>
+    </section>
+    <section id="pgPu" class="pg">
+      <div class="hrow"><div><h1>Purchase</h1><p class="sub">Bills from suppliers. Every item adds to stock, and the bill goes into that supplier's ledger.</p></div>
+        <div class="hacts"><button class="btn pri" id="puNew">+ New purchase bill</button></div></div>
+      <div id="puForm"></div>
+      <div class="svbar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="puQ" placeholder="Search bill no., supplier, item…" aria-label="Search purchases"></label>
+        <select id="puSup" class="sel" aria-label="Supplier"></select><input type="month" id="puMon" class="sel" aria-label="Month"></div>
+      <div id="puList"></div>
+    </section>
+    <section id="pgSu" class="pg">
+      <div class="hrow"><div><h1>Suppliers</h1><p class="sub">Dealers and companies you buy from — bills, payments made and the balance you owe.</p></div>
+        <div class="hacts"><button class="btn pri" id="suNew">+ Add supplier</button></div></div>
+      <div id="suForm"></div><div id="suBody"></div>
+    </section>
+    <section id="pgSt" class="pg">
+      <div class="hrow"><div><h1>Stock</h1><p class="sub">In stock = purchased − sent out. A quotation counts as sent out once its status is <b>Dispatched</b> or <b>Delivered</b>.</p></div></div>
+      <div class="svbar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="stQ" placeholder="Search item or company…" aria-label="Search stock"></label>
+        <select id="stSec" class="sel" aria-label="Section"></select><select id="stShow" class="sel" aria-label="Show"><option value="all">All items with movement</option><option value="in">In stock only</option><option value="low">Low / out of stock</option></select></div>
+      <div id="stBody"></div>
     </section>
     <section id="pgP" class="pg">
       <div class="hrow"><div><h1>Payment</h1><p class="sub">Record money received. It goes straight into that customer's ledger.</p></div></div>
@@ -2077,7 +2124,7 @@ $("stX").onclick=()=>{$("stD").hidden=true};$("stD").onclick=e=>{if(e.target.id=
 $("stPdf").onclick=()=>stmtPdf(lcid,$("stPdf"));
 $("stImg").onclick=()=>copyImg($("stImg"),async()=>({html:stHTML(lcid),name:stName()}));
 /* ================= Backup & restore (admins) ================= */
-const BK_COLL=["quotes","counters","customers","groups","ledger","staff","tasks","attn","salary","profiles","images","attach"],BK_DOCS=["shared/catalog2"],BK_PHOTO=["images","attach"];
+const BK_COLL=["quotes","counters","customers","groups","ledger","purchases","suppliers","spay","staff","tasks","attn","salary","profiles","images","attach"],BK_DOCS=["shared/catalog2"],BK_PHOTO=["images","attach"];
 const DB_MAX_BYTES=1024*1024*1024; /* Firestore free storage: 1 GiB */
 let BKM=null,bkUse=null,bkBusy=false,bkFile=null,bkWarned=false;
 function bkWatch(){if(!dbx||bkWatch.on||!isAdm())return;bkWatch.on=true;dbx.doc("meta/backup").onSnapshot(s=>{const d=s&&(typeof s.data==="function"?s.data():s);BKM=d&&d.at?d:{};bkFlag()},()=>{BKM={};bkFlag()})}
@@ -2153,6 +2200,133 @@ $("pgB").addEventListener("change",async e=>{if(e.target.id!=="bkIn")return;cons
     j._cur={};j._curDocs={};for(const c of Object.keys(j.collections)){if(!BK_COLL.includes(c)){delete j.collections[c];continue}const r=await bkRead(c);j._cur[c]=r.docs.map(([id])=>id)}
     for(const p of Object.keys(j.docs||{})){try{const s=await dbx.doc(p).get();j._curDocs[p]=!!(s&&(typeof s.data==="function"?s.data():s))}catch(err){}}
     bkFile=j;renderBackup()}catch(err){toast("This is not a backup file from this software")}});
+/* ================= Accounts: purchases, suppliers, stock ================= */
+let PUR=[],SUP=[],SPAY=[],psLoaded=false,psOn=false,PF=null,puQ="",puSup="",puMon="",SF=null,supSel="",spForm=false,stQ="",stSec="",stShow="all";
+function loadPS(){if(!dbx||psOn)return;psOn=true;let n=0;const done=()=>{if(++n>=3)psLoaded=true;redrawViews()};
+  dbx.collection("purchases").onSnapshot(s=>{PUR=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));done()},()=>done());
+  dbx.collection("suppliers").onSnapshot(s=>{SUP=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(b.name));done()},()=>done());
+  dbx.collection("spay").onSnapshot(s=>{SPAY=s.docs.map(d=>({...d.data(),id:d.id}));done()},()=>done())}
+const supName=id=>id==="_open"?"Opening stock":((SUP.find(s=>s.id===id)||{}).name||"—");
+const itemName=(ser,item)=>{const it=ITM[item],c=SER[ser]&&SER[ser].series.find(x=>x.id===ser);return{it,c,sec:SER[ser],name:it?it.desc:"(removed item)",co:c?c.name:"(removed company)"}};
+const baseUnit=(ser,item)=>{const it=ITM[item],sec=SER[ser];return it&&sec?unitOf(it,sec):"Nos"};
+/* quantity in the item's own unit: metres of a coil item become coils */
+function toBase(ser,item,q,u){const it=ITM[item],bu=baseUnit(ser,item);if(it&&u==="Meter"&&bu!=="Meter"&&coilLen(it))return q/coilLen(it);return q}
+const lineAmt=l=>(+l.qty||0)*(+l.rate||0)*(1-(+l.disc||0)/100);
+function purTot(p){const sub=(p.lines||[]).reduce((a,l)=>a+lineAmt(l),0),g=sub*(+p.gst||0)/100,t=sub+g+(+p.frt||0);return{sub,g,t:p.rnd===false?t:Math.round(t)}}
+/* ---- stock ---- */
+const DISP_I=()=>STATUSES.findIndex(([s])=>s==="Dispatched");
+function stockMap(){const m={},k=(s,i)=>{const x=s+"|"+i;return m[x]||(m[x]={ser:s,item:i,pin:0,pout:0,rate:0,rd:""})};
+  PUR.forEach(p=>(p.lines||[]).forEach(l=>{if(!l.ser||!l.item)return;const r=k(l.ser,l.item);r.pin+=toBase(l.ser,l.item,+l.qty||0,l.unit);if(String(p.date)>=r.rd){r.rd=String(p.date);const q=toBase(l.ser,l.item,1,l.unit);r.rate=q?(+l.rate||0)*(1-(+l.disc||0)/100)/q:0}}));
+  const di=DISP_I();QUOTES.forEach(q=>{if(STATUSES.findIndex(([s])=>s===stOf(q))<di)return;const st=q.state||{},on=st.on||{},pick=st.pick||{},qty=st.qty||{},cq=st.cq||{},un=st.un||{};
+    Object.keys(on).filter(s=>on[s]).forEach(s=>{const pk=pick[s]||{};Object.keys(pk).filter(i=>pk[i]).forEach(i=>{const raw=(qty[s]&&qty[s][i]!=null&&qty[s][i]!=="")?+qty[s][i]:(+cq[i]||0);if(!raw)return;
+      k(s,i).pout+=toBase(s,i,raw,(un[s]&&un[s][i])||baseUnit(s,i))})})});
+  return m}
+const qfmt=v=>(Math.round(v*100)/100).toLocaleString("en-IN");
+function renderStock(){loadPS();if(!dbx){$("stBody").innerHTML=`<div class="empty">Please sign in.</div>`;return}
+  $("stSec").innerHTML=`<option value="">All sections</option>`+CAT.secs.map(s=>`<option value="${esc(s.id)}" ${stSec===s.id?"selected":""}>${esc(s.name)}</option>`).join("");$("stShow").value=stShow;
+  if(!psLoaded){$("stBody").innerHTML=`<div class="empty">Loading stock…</div>`;return}
+  const t=stQ.trim().toLowerCase();let rows=Object.values(stockMap()).map(r=>({...r,...itemName(r.ser,r.item),bal:r.pin-r.pout,unit:baseUnit(r.ser,r.item)}));
+  rows=rows.filter(r=>(!stSec||(r.sec&&r.sec.id===stSec))&&(!t||(r.name+" "+r.co).toLowerCase().includes(t))&&(stShow==="all"||(stShow==="in"?r.bal>0.0001:r.bal<=2)));
+  rows.sort((a,b)=>(a.sec?a.sec.name:"").localeCompare(b.sec?b.sec.name:"")||a.co.localeCompare(b.co)||a.name.localeCompare(b.name));
+  const val=rows.reduce((a,r)=>a+Math.max(0,r.bal)*r.rate,0),neg=rows.filter(r=>r.bal<-0.0001).length;
+  $("stBody").innerHTML=`<div class="stats"><div class="stat"><span>Items shown</span><b>${rows.length}</b><small>with purchase or dispatch</small></div><div class="stat"><span>Stock value</span><b>${money(val)}</b><small>at last purchase rate</small></div>
+      <div class="stat ${neg?"warn":""}"><span>Below zero</span><b>${neg}</b><small>${neg?"sent out more than purchased — add the missing purchase or opening stock":"none"}</small></div><div class="stat"><span>Purchase bills</span><b>${PUR.length}</b><small>all time</small></div></div>
+    ${rows.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Item</th><th>Company</th><th>Section</th><th>Unit</th><th>Purchased</th><th>Sent out</th><th>In stock</th><th>Last rate</th><th>Value</th></tr></thead><tbody>${rows.map(r=>`<tr class="${r.bal<-0.0001?"neg":r.bal<=2?"low":""}"><td class="l"><b>${esc(r.name)}</b></td><td class="l">${esc(r.co)}</td><td class="l">${esc(r.sec?r.sec.name:"")}</td><td class="l">${esc(r.unit)}</td><td>${qfmt(r.pin)}</td><td>${qfmt(r.pout)}</td><td><b>${qfmt(r.bal)}</b></td><td>${r.rate?money2(r.rate):"—"}</td><td>${r.bal>0&&r.rate?money(r.bal*r.rate):"—"}</td></tr>`).join("")}</tbody></table></div></div>`
+      :`<div class="empty">${PUR.length?"Nothing matches.":"No stock yet. Add a purchase bill (or opening stock) in <b>Purchase</b>."}</div>`}
+    <p class="note">Wire bought or sold in metres is counted in coils/bundles of its length. Low = 2 or fewer left.</p>`}
+$("pgSt").addEventListener("input",e=>{if(e.target.id==="stQ"){stQ=e.target.value;renderStock()}});
+$("pgSt").addEventListener("change",e=>{if(e.target.id==="stSec"){stSec=e.target.value;renderStock()}else if(e.target.id==="stShow"){stShow=e.target.value;renderStock()}});
+/* ---- purchase bills ---- */
+const newLine=()=>({sec:(PF&&PF.lines.length?PF.lines[PF.lines.length-1].sec:"")||(CAT.secs[0]||{}).id||"",ser:"",item:"",qty:"",unit:"",rate:"",disc:""});
+function supOpts(v,open){return `<option value="">Choose supplier…</option>${open?`<option value="_open" ${v==="_open"?"selected":""}>Opening stock (no supplier)</option>`:""}`+SUP.map(s=>`<option value="${esc(s.id)}" ${v===s.id?"selected":""}>${esc(s.name)}</option>`).join("")}
+function lastRate(ser,item){for(const p of PUR)for(const l of p.lines||[])if(l.ser===ser&&l.item===item)return l;return null}
+function puFormHTML(){const f=PF,T=purTot(f);
+  const lines=f.lines.map((l,i)=>{const sec=SEC[l.sec]||CAT.secs[0],items=sec?sec.items.filter(it=>!l.ser||baseMrp({id:l.ser},it)!=null):[],it=ITM[l.item],lr=l.ser&&l.item?lastRate(l.ser,l.item):null;
+    return `<tr data-li="${i}"><td><select data-pl="sec" aria-label="Section">${CAT.secs.map(s=>`<option value="${esc(s.id)}" ${s.id===l.sec?"selected":""}>${esc(s.name)}</option>`).join("")}</select></td>
+      <td><select data-pl="ser" aria-label="Company"><option value="">Company…</option>${sec?brandGroups(sec).map(([b,ls])=>`<optgroup label="${esc(b)}">${ls.map(c=>`<option value="${esc(c.id)}" ${c.id===l.ser?"selected":""}>${esc(c.name)}</option>`).join("")}</optgroup>`).join(""):""}</select></td>
+      <td><select data-pl="item" aria-label="Item" ${l.ser?"":"disabled"}><option value="">Item…</option>${items.map(x=>`<option value="${esc(x.id)}" ${x.id===l.item?"selected":""}>${esc(x.desc)}</option>`).join("")}</select>${it&&l.ser?`<small class="hint">MRP ${baseMrp({id:l.ser},it)?money2(baseMrp({id:l.ser},it)):"—"}${lr?` · last bought ${money2(lr.rate)}/${esc(lr.unit||"")}`:""}</small>`:""}</td>
+      <td><input data-pn2="qty" type="number" min="0" step="any" value="${esc(l.qty)}" aria-label="Qty"></td>
+      <td><select data-pl="unit" aria-label="Unit">${UNITS.map(u=>`<option ${u===(l.unit||(l.ser&&l.item?baseUnit(l.ser,l.item):"Nos"))?"selected":""}>${u}</option>`).join("")}</select></td>
+      <td><input data-pn2="rate" type="number" min="0" step="any" value="${esc(l.rate)}" aria-label="Rate"></td><td><input data-pn2="disc" type="number" min="0" max="100" step="any" value="${esc(l.disc)}" aria-label="Discount %" placeholder="0"></td>
+      <td class="amt" data-la="${i}">${money2(lineAmt(l))}</td><td><button type="button" class="del" data-pdel="${i}" aria-label="Remove line">×</button></td></tr>`}).join("");
+  return `<div class="pucard"><h2>${f.id?"Edit purchase bill":"New purchase bill"}</h2>
+    <div class="pugrid"><label class="f">Supplier *<select id="pfSup">${supOpts(f.sup,true)}</select></label><label class="f">Bill / Invoice no.<input id="pfBill" maxlength="40" value="${esc(f.bill)}"></label>
+      <label class="f">Bill date<input id="pfDt" type="date" value="${esc(f.date)}"></label><label class="f">Note<input id="pfNt" maxlength="200" value="${esc(f.note||"")}"></label></div>
+    <div class="tablebox"><div class="scroll"><table class="svt pul"><thead><tr><th>Section</th><th>Company</th><th>Item</th><th>Qty</th><th>Unit</th><th>Rate (per unit)</th><th>Disc %</th><th>Amount</th><th></th></tr></thead><tbody>${lines}</tbody></table></div></div>
+    <button class="btn" id="pfAdd">+ Add item</button>
+    <div class="putot"><label class="f">GST %<select id="pfGst">${[0,5,12,18,28].map(g=>`<option ${+f.gst===g?"selected":""}>${g}</option>`).join("")}</select></label><label class="f">Freight / other (₹)<input id="pfFrt" type="number" step="any" value="${esc(f.frt||"")}"></label>
+      <div class="ptbox" id="pfTot"><span>Items</span><b>${money2(T.sub)}</b><span>GST</span><b>${money2(T.g)}</b><span>Bill total</span><b class="big">${money(T.t)}</b></div></div>
+    <div class="facts"><button class="btn pri" id="pfSave2">${f.id?"Update bill":"Save purchase bill"}</button><button class="btn" id="pfCancel">Cancel</button></div></div>`}
+function puUpdTot(){if(!PF)return;PF.lines.forEach((l,i)=>{const c=document.querySelector(`[data-la="${i}"]`);if(c)c.textContent=money2(lineAmt(l))});const T=purTot(PF),b=$("pfTot");if(b)b.innerHTML=`<span>Items</span><b>${money2(T.sub)}</b><span>GST</span><b>${money2(T.g)}</b><span>Bill total</span><b class="big">${money(T.t)}</b>`}
+function renderPurchase(){loadPS();if(!dbx){$("puList").innerHTML=`<div class="empty">Please sign in.</div>`;return}
+  $("puForm").innerHTML=PF?puFormHTML():"";$("puNew").hidden=!!PF;
+  $("puSup").innerHTML=`<option value="">All suppliers</option><option value="_open" ${puSup==="_open"?"selected":""}>Opening stock</option>`+SUP.map(s=>`<option value="${esc(s.id)}" ${puSup===s.id?"selected":""}>${esc(s.name)}</option>`).join("");$("puMon").value=puMon;
+  if(!psLoaded){$("puList").innerHTML=`<div class="empty">Loading purchases…</div>`;return}
+  const t=puQ.trim().toLowerCase(),list=PUR.filter(p=>(!puSup||p.sup===puSup)&&(!puMon||String(p.date).startsWith(puMon))&&(!t||[p.bill,supName(p.sup),p.note,...(p.lines||[]).map(l=>itemName(l.ser,l.item).name)].join(" ").toLowerCase().includes(t)));
+  const tot=list.reduce((a,p)=>a+(+p.total||0),0);
+  $("puList").innerHTML=list.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Date</th><th>Bill no.</th><th>Supplier</th><th>Items</th><th>Total</th><th>Entered by</th><th></th></tr></thead><tbody>${list.map(p=>`<tr><td class="l">${esc(fmtD(p.date))}</td><td class="l"><b>${esc(p.bill||"—")}</b></td><td class="l">${esc(supName(p.sup))}</td>
+      <td class="l">${(p.lines||[]).slice(0,3).map(l=>esc(itemName(l.ser,l.item).name)+" × "+esc(l.qty)).join("<br>")}${(p.lines||[]).length>3?`<small>+${p.lines.length-3} more</small>`:""}</td><td><b>${money(+p.total||0)}</b></td><td class="l">${esc(nameOf(p.createdBy))}<small>${esc(fmtTs(p.createdAt))}</small></td>
+      <td class="acts"><button class="btn sm" data-pued="${esc(p.id)}">${isAdm()||p.createdBy===ME.id?"Edit":"View"}</button>${isAdm()?`<button class="del" data-pux="${esc(p.id)}">Delete</button>`:""}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td class="l" colspan="4">${list.length} bill${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></div>`:`<div class="empty">${PUR.length?"No bills match.":"No purchase bills yet. Tap <b>+ New purchase bill</b>. For stock you already have, choose <b>Opening stock</b> as the supplier."}</div>`}
+$("puNew").onclick=()=>{PF={id:null,sup:"",bill:"",date:ymd(),note:"",gst:18,frt:"",lines:[]};PF.lines.push(newLine());renderPurchase();$("pfSup").focus()};
+$("pgPu").addEventListener("input",e=>{const t=e.target;if(t.id==="puQ"){puQ=t.value;renderPurchase();return}if(!PF)return;
+  const tr=t.closest("[data-li]");if(tr&&t.dataset.pn2){PF.lines[+tr.dataset.li][t.dataset.pn2]=t.value;puUpdTot();return}
+  if(t.id==="pfFrt"){PF.frt=t.value;puUpdTot()}else if(t.id==="pfBill")PF.bill=t.value;else if(t.id==="pfNt")PF.note=t.value});
+$("pgPu").addEventListener("change",e=>{const t=e.target;if(t.id==="puSup"){puSup=t.value;renderPurchase();return}if(t.id==="puMon"){puMon=t.value;renderPurchase();return}if(!PF)return;
+  const tr=t.closest("[data-li]");if(tr&&t.dataset.pl){const l=PF.lines[+tr.dataset.li],k=t.dataset.pl;l[k]=t.value;
+    if(k==="sec"){l.ser="";l.item="";l.unit=""}if(k==="ser"){l.item="";l.unit=""}if(k==="item"&&l.ser&&l.item){l.unit=baseUnit(l.ser,l.item);if(!l.rate){const lr=lastRate(l.ser,l.item);if(lr&&lr.unit===l.unit)l.rate=lr.rate}}
+    renderPurchase();return}
+  if(t.id==="pfSup")PF.sup=t.value;else if(t.id==="pfDt")PF.date=t.value;else if(t.id==="pfGst"){PF.gst=+t.value;puUpdTot()}});
+$("pgPu").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(b.id==="pfAdd"){PF.lines.push(newLine());renderPurchase();return}
+  if(d.pdel!==undefined){PF.lines.splice(+d.pdel,1);if(!PF.lines.length)PF.lines.push(newLine());renderPurchase();return}
+  if(b.id==="pfCancel"){PF=null;renderPurchase();return}
+  if(d.pued){const p=PUR.find(x=>x.id===d.pued);if(!p)return;PF={id:p.id,sup:p.sup||"",bill:p.bill||"",date:p.date||ymd(),note:p.note||"",gst:+p.gst||0,frt:p.frt||"",rnd:p.rnd,lines:(p.lines||[]).map(l=>({...l})),ro:!(isAdm()||p.createdBy===ME.id)};if(!PF.lines.length)PF.lines.push(newLine());renderPurchase();window.scrollTo({top:0,behavior:"smooth"});return}
+  if(d.pux){if(!armed(b))return;try{await dbx.doc("purchases/"+d.pux).delete();toast("Purchase bill deleted")}catch(err){toast("Could not delete")}return}
+  if(b.id==="pfSave2"){if(PF.ro){toast("Only the person who entered it or an admin can change this bill");return}
+    if(!PF.sup){toast("Choose the supplier (or Opening stock)");return}const lines=PF.lines.filter(l=>l.ser&&l.item&&+l.qty>0);
+    if(!lines.length){toast("Add at least one item with company, item and quantity");return}if(PF.lines.some(l=>(l.ser||l.item)&&!(l.ser&&l.item&&+l.qty>0))){toast("Some lines are incomplete — fill company, item and qty, or remove them");return}
+    if(!PF.date){toast("Enter the bill date");return}
+    const clean=lines.map(l=>({sec:l.sec,ser:l.ser,item:l.item,name:itemName(l.ser,l.item).name,co:itemName(l.ser,l.item).co,qty:+l.qty,unit:l.unit||baseUnit(l.ser,l.item),rate:+l.rate||0,disc:+l.disc||0,amt:Math.round(lineAmt(l)*100)/100}));
+    const doc={sup:PF.sup,bill:String(PF.bill||"").trim().slice(0,40),date:PF.date,note:String(PF.note||"").slice(0,200),gst:+PF.gst||0,frt:+PF.frt||0,lines:clean};const T=purTot(doc);doc.sub=Math.round(T.sub*100)/100;doc.gstAmt=Math.round(T.g*100)/100;doc.total=T.t;
+    b.disabled=true;try{if(PF.id){const old=PUR.find(x=>x.id===PF.id)||{};await dbx.doc("purchases/"+PF.id).set({...doc,createdBy:old.createdBy||ME.id,createdAt:old.createdAt||Date.now(),updatedBy:ME.id,updatedAt:Date.now()})}
+      else await dbx.collection("purchases").doc().set({...doc,createdBy:ME.id,createdAt:Date.now()});toast("Purchase bill saved — stock updated");PF=null;renderPurchase()}catch(err){toast("Could not save the bill");b.disabled=false}}});
+/* ---- suppliers ---- */
+function supStats(id){const s=SUP.find(x=>x.id===id)||{},bills=PUR.filter(p=>p.sup===id),pays=SPAY.filter(x=>x.sup===id),B=bills.reduce((a,p)=>a+(+p.total||0),0),P=pays.reduce((a,x)=>a+(+x.amount||0),0);return{bills,pays,B,P,bal:(+s.open||0)+B-P}}
+function renderSuppliers(){loadPS();if(!dbx){$("suBody").innerHTML=`<div class="empty">Please sign in.</div>`;return}
+  const s=SF;$("suForm").innerHTML=s?`<div class="formcard"><h2>${s.id?"Edit supplier":"New supplier"}</h2><label class="f">Name *<input id="sfN" maxlength="80" value="${esc(s.name||"")}"></label><label class="f">Mobile<input id="sfM" maxlength="20" value="${esc(s.mob||"")}"></label>
+      <label class="f">GSTIN<input id="sfG" maxlength="20" value="${esc(s.gst||"")}"></label><label class="f">Address<input id="sfA" maxlength="200" value="${esc(s.addr||"")}"></label><label class="f">Opening balance you owe (₹)<input id="sfO" type="number" step="any" value="${esc(s.open||"")}"></label>
+      <div class="facts"><button class="btn pri" id="sfSv">Save supplier</button><button class="btn" id="sfCx">Cancel</button></div></div>`:"";
+  if(!psLoaded){$("suBody").innerHTML=`<div class="empty">Loading suppliers…</div>`;return}
+  if(supSel&&SUP.some(x=>x.id===supSel))return supLedger();
+  const tot=SUP.reduce((a,x)=>a+supStats(x.id).bal,0);
+  $("suBody").innerHTML=`<div class="stats"><div class="stat"><span>Suppliers</span><b>${SUP.length}</b><small>in the list</small></div><div class="stat"><span>You owe in all</span><b>${money(tot)}</b><small>balance payable</small></div></div>
+    ${SUP.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Supplier</th><th>Mobile</th><th>GSTIN</th><th>Bills</th><th>Paid</th><th>Balance you owe</th><th></th></tr></thead><tbody>${SUP.map(x=>{const st=supStats(x.id);return `<tr><td class="l"><b>${esc(x.name)}</b>${x.addr?`<small>${esc(x.addr)}</small>`:""}</td><td class="l">${esc(x.mob||"—")}</td><td class="l">${esc(x.gst||"—")}</td><td>${money(st.B)}</td><td>${money(st.P)}</td><td class="${st.bal>0.5?"due":""}"><b>${money(st.bal)}</b></td>
+      <td class="acts"><button class="btn sm pri" data-sul="${esc(x.id)}">Ledger · payment</button><button class="btn sm" data-sue="${esc(x.id)}">Edit</button>${isAdm()&&!st.bills.length&&!st.pays.length?`<button class="del" data-sux="${esc(x.id)}">Delete</button>`:""}</td></tr>`}).join("")}</tbody></table></div></div>`:`<div class="empty">No suppliers yet. Tap <b>+ Add supplier</b>.</div>`}`}
+function supLedger(){const x=SUP.find(s=>s.id===supSel),st=supStats(supSel);let bal=+x.open||0;
+  const ev=[...st.bills.map(p=>({d:p.date,t:"bill",a:+p.total||0,p,ts:p.createdAt})),...st.pays.map(y=>({d:y.date,t:"pay",a:+y.amount||0,y,ts:y.createdAt}))].sort((a,b)=>String(a.d).localeCompare(String(b.d))||(a.ts||0)-(b.ts||0));
+  $("suBody").innerHTML=`<div class="lcard"><div><b>${esc(x.name)}</b><small>${esc([x.mob,x.gst?"GSTIN "+x.gst:"",x.addr].filter(Boolean).join(" · ")||"Supplier")}</small></div>
+      <div class="cb"><button class="btn sm pri" data-spn="1">+ Record payment made</button><button class="btn sm" data-sub="1">← All suppliers</button></div></div>
+    ${spForm?`<div class="formcard"><h2>Payment to ${esc(x.name)}</h2><label class="f">Date<input id="spD" type="date" value="${ymd()}"></label><label class="f">Amount paid (₹) *<input id="spA" type="number" min="0" step="any"></label>
+      <label class="f">Mode<select id="spM"><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Other</option></select></label><label class="f">Reference<input id="spR" maxlength="80"></label><label class="f">Note<input id="spNt" maxlength="200"></label>
+      <div class="facts"><button class="btn pri" id="spSv">Save payment</button><button class="btn" id="spCx">Cancel</button></div></div>`:""}
+    <div class="stats"><div class="stat"><span>Bills</span><b>${money(st.B)}</b><small>${st.bills.length} purchase bills</small></div><div class="stat"><span>Paid</span><b>${money(st.P)}</b><small>${st.pays.length} payments</small></div><div class="stat ${st.bal>0.5?"warn":""}"><span>Balance you owe</span><b>${money(st.bal)}</b><small>${x.open?"incl. opening "+money(+x.open):"to this supplier"}</small></div></div>
+    <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Date</th><th>Particulars</th><th>Bill (you owe)</th><th>Paid</th><th>Balance</th><th></th></tr></thead><tbody>
+      ${x.open?`<tr class="ob"><td class="l">—</td><td class="l"><b>Opening balance</b></td><td>${money2(+x.open)}</td><td></td><td>${money2(bal)}</td><td></td></tr>`:""}
+      ${ev.map(v=>{bal+=v.t==="bill"?v.a:-v.a;return `<tr><td class="l">${esc(fmtD(v.d))}</td><td class="l">${v.t==="bill"?`Purchase bill <b>${esc(v.p.bill||"—")}</b> · ${(v.p.lines||[]).length} items`:`Payment · ${esc(v.y.mode||"")}${v.y.ref?" · "+esc(v.y.ref):""}${v.y.note?" — "+esc(v.y.note):""}`}</td>
+        <td>${v.t==="bill"?money2(v.a):""}</td><td>${v.t==="pay"?money2(v.a):""}</td><td><b>${money2(bal)}</b></td><td class="acts">${v.t==="pay"&&isAdm()?`<button class="del" data-spx="${esc(v.y.id)}">Delete</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="6" class="l">No bills or payments yet.</td></tr>`}</tbody></table></div></div>`}
+$("suNew").onclick=()=>{SF={};renderSuppliers();$("sfN").focus()};
+$("pgSu").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+  if(d.sul){supSel=d.sul;spForm=false;renderSuppliers();return}if(d.sub){supSel="";renderSuppliers();return}
+  if(d.sue){SF={...SUP.find(x=>x.id===d.sue)};renderSuppliers();window.scrollTo({top:0,behavior:"smooth"});return}if(b.id==="sfCx"){SF=null;renderSuppliers();return}
+  if(b.id==="sfSv"){const name=$("sfN").value.trim().slice(0,80);if(!name){toast("Enter the supplier name");return}if(SUP.some(x=>x.id!==SF.id&&x.name.toLowerCase()===name.toLowerCase())){toast("A supplier with this name already exists");return}
+    const doc={name,mob:$("sfM").value.trim().slice(0,20),gst:$("sfG").value.trim().toUpperCase().slice(0,20),addr:$("sfA").value.trim().slice(0,200),open:+$("sfO").value||0};
+    try{if(SF.id){const {id,...old}=SUP.find(x=>x.id===SF.id)||{};await dbx.doc("suppliers/"+SF.id).set({...old,...doc})}else await dbx.collection("suppliers").doc().set({...doc,createdBy:ME.id,createdAt:Date.now()});SF=null;toast("Supplier saved")}catch(err){toast("Could not save")}return}
+  if(d.sux){if(!armed(b))return;try{await dbx.doc("suppliers/"+d.sux).delete();toast("Removed")}catch(err){toast("Could not remove")}return}
+  if(d.spn){spForm=true;renderSuppliers();$("spA").focus();return}if(b.id==="spCx"){spForm=false;renderSuppliers();return}
+  if(b.id==="spSv"){const amount=+$("spA").value;if(!(amount>0)){toast("Enter the amount paid");return}
+    try{await dbx.collection("spay").doc().set({sup:supSel,date:$("spD").value||ymd(),amount,mode:$("spM").value,ref:$("spR").value.trim().slice(0,80),note:$("spNt").value.trim().slice(0,200),createdBy:ME.id,createdAt:Date.now()});spForm=false;toast("Payment saved")}catch(err){toast("Could not save")}return}
+  if(d.spx){if(!armed(b))return;try{await dbx.doc("spay/"+d.spx).delete();toast("Payment deleted")}catch(err){toast("Could not delete")}}});
 /* ---------- Customer Directory: bulk upload with an Excel template (admins only) ---------- */
 const BK_COLS=["Customer / Site Name *","Group / Builder","Mobile","Address","GSTIN","Note"];let BK=[];
 async function xlsxLib(){if(!window.XLSX)await loadJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");if(!window.XLSX)throw new Error("lib")}
@@ -2216,8 +2390,8 @@ $("dlgSave").onclick=async()=>{if(!canWrite())return;const v=k=>($(k)?$(k).value
       S.cust=name.slice(0,120);S.mob=mob;S.site=v("dAddr");S.grp=g?g.name:S.grp}
     save();closeDlg();syncQHead()}catch(e){wErr(e)}finally{b.disabled=false}};
 /* ---------- routes ---------- */
-const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk"},PCLS=["q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk"];
-function drawPage(pg){switch(pg){case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
+const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st"},PCLS=["q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st"];
+function drawPage(pg){switch(pg){case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"pu":renderPurchase();break;case"su":renderSuppliers();break;case"st":renderStock();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
 function route(){const h=location.hash.slice(1),b=document.body.classList;let pg=PAGES[h]??"q";
   if(lvSkip){lvSkip=false}
   else if((curPg==="q"||curPg==="pv")&&pg!=="q"&&pg!=="pv"&&hasContent()){const target=location.hash||"#";history.replaceState(null,"",curPg==="pv"?"#preview":location.pathname+location.search);
@@ -2234,9 +2408,16 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if(pg==="le"&&curPg!=="le"){if(!lKeep){lcid="";lForm=false;lMode="i";lView="run";lFrom="";lTo=""}lKeep=false}
   curPg=pg;
   PCLS.forEach(k=>b.toggle(k,k===pg));
-  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");
+  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");setModule(pg);
   renderPills();drawPage(pg);window.scrollTo(0,0)}
-$("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navE").onclick=()=>{location.hash="catalog"};$("navC").onclick=()=>{location.hash="customers"};$("navL").onclick=()=>{location.hash="ledger"};$("navP").onclick=()=>{location.hash="payments"};
+$("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navPu").onclick=()=>{location.hash="purchase"};$("navSu").onclick=()=>{location.hash="suppliers"};$("navSt").onclick=()=>{location.hash="stock"};
+/* main menu: Quotation / Accounts / HR & Payroll — each opens the page last used in it */
+const MODP={q:["q","pv","sv","qv"],a:["cu","le","pa","pu","su","st","ce"],h:["mw","hr","up"]},MODH={q:"",a:"customers",h:"work"},MODLAST={};
+const PG2H={q:"",pv:"preview",sv:"saved",qv:"saved",cu:"customers",le:"ledger",pa:"payments",pu:"purchase",su:"suppliers",st:"stock",ce:"catalog",mw:"work",hr:"hr",up:"users"};
+function setModule(pg){const m=Object.keys(MODP).find(k=>MODP[k].includes(pg))||"";if(m)MODLAST[m]=PG2H[pg];
+  [["q","mQ"],["a","mA"],["h","mH"]].forEach(([k,id])=>$(id).classList.toggle("on",k===m));
+  document.querySelectorAll("#subnav .sng").forEach(x=>x.classList.toggle("on",x.dataset.mod===m));$("subnav").hidden=!m}
+[["q","mQ"],["a","mA"],["h","mH"]].forEach(([k,id])=>{$(id).onclick=()=>{const t=MODLAST[k]!=null?MODLAST[k]:MODH[k];if(("#"+t)===location.hash||(t===""&&!location.hash.slice(1)))route();else location.hash=t}});$("navE").onclick=()=>{location.hash="catalog"};$("navC").onclick=()=>{location.hash="customers"};$("navL").onclick=()=>{location.hash="ledger"};$("navP").onclick=()=>{location.hash="payments"};
 $("goPv").onclick=()=>{location.hash="preview"};
 $("goSv").onclick=()=>{location.hash="saved"};
 $("back").onclick=()=>{location.hash=""};

@@ -21,6 +21,9 @@ service cloud.firestore {
     match /ledger/{id}    { allow read, write: if user(); }
     match /attach/{id}    { allow read, write: if user(); }
     match /tasks/{id}     { allow read, write: if user(); }
+    match /purchases/{id} { allow read, write: if user(); }
+    match /suppliers/{id} { allow read, write: if user(); }
+    match /spay/{id}      { allow read, write: if user(); }
     match /staff/{id}     { allow read: if user(); allow write: if admin(); }
     match /attn/{id}      { allow read: if user(); allow write: if admin() || puncher(); }
     match /shared/{id}    { allow read: if user(); allow write: if admin(); }
