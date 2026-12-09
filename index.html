@@ -1892,16 +1892,17 @@ $("uPer").addEventListener("change",renderUsers);
 const ROLES=["Admin & Owner","Super Admin","User"];
 let ACC=null,accBusy=false;
 /* keep access/<email> in step with the staff list: User = 1, Admin / Super Admin = 2 */
-async function accSync(){if(!canEd||!ACC||accBusy||!hrLoaded||!STAFF)return;accBusy=true;try{const want={};STAFF.forEach(s=>{const e=(s.email||"").trim().toLowerCase();if(e)want[e]=Math.max(want[e]||0,s.role==="User"?1:2)});
-  for(const [e,l] of Object.entries(want))if(!(ACC[e]&&ACC[e].owner)&&(!ACC[e]||ACC[e].level!==l))await dbx.doc("access/"+e).set({level:l,at:Date.now(),by:ME.id});
+async function accSync(){if(!canEd||!ACC||accBusy||!hrLoaded||!STAFF)return;accBusy=true;try{const want={},pun={};STAFF.forEach(s=>{const e=(s.email||"").trim().toLowerCase();if(e){want[e]=Math.max(want[e]||0,s.role==="User"?1:2);if(s.punch)pun[e]=true}});
+  for(const [e,l] of Object.entries(want))if(!(ACC[e]&&ACC[e].owner)&&(!ACC[e]||ACC[e].level!==l||!!ACC[e].punch!==!!pun[e]))await dbx.doc("access/"+e).set({level:l,punch:!!pun[e],at:Date.now(),by:ME.id});
   for(const e of Object.keys(ACC))if(!want[e]&&!ACC[e].owner)await dbx.doc("access/"+e).delete()}catch(err){}finally{accBusy=false}}
 let STAFF=[],SMAP={},TASKS=[],ATTN={},SAL={},hrLoaded=false,salErr="",wTab="t",wWho="",wTF="pending",wPer="mo",wMon="",hTab="p",hDate="",hMon="",tForm=false,sEdit=null,emAsked=new Set();
 const myEmail=()=>String(ME.email||"").toLowerCase();
 const myStaff=()=>STAFF.find(s=>s.email&&s.email.toLowerCase()===myEmail())||null;
 const isAdm=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role!=="User");
+const canPunch=()=>isAdm()||!!(myStaff()&&myStaff().punch);
 const canCat=()=>!!ME.isOwner||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
-function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!isAdm();$("navB").hidden=!isAdm();bkWatch();const me=myStaff(),n=me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length:0;$("navWb").hidden=!n;$("navWb").textContent=n}
+function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const me=myStaff(),n=me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length:0;$("navWb").hidden=!n;$("navWb").textContent=n}
 function loadHR(){if(!dbx||hrLoaded)return;hrLoaded=true;
   dbx.collection("staff").onSnapshot(s=>{STAFF=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(ROLES.indexOf(a.role)-ROLES.indexOf(b.role))||String(a.name).localeCompare(b.name));SMAP=Object.fromEntries(STAFF.map(x=>[x.id,x]));navRoles();redrawViews();accSync()},()=>{});
   if(canEd)dbx.collection("access").onSnapshot(s=>{ACC=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));accSync()},()=>{});
@@ -1933,8 +1934,9 @@ function renderStaff(){const el=$("uStaff");if(!el)return;const adm=isAdm()&&can
       <label class="f">Name *<input id="sfName" maxlength="60" value="${esc(sEdit!=="new"&&SMAP[sEdit]?SMAP[sEdit].name:"")}"></label>
       <label class="f">Login e-mail (Google / Gmail)<input id="sfMail" type="email" maxlength="120" value="${esc(sEdit!=="new"&&SMAP[sEdit]?SMAP[sEdit].email||"":"")}" placeholder="name@gmail.com"></label>
       <label class="f">Role<select id="sfRole">${ROLES.map(r=>`<option ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].role===r?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfPunch" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].punch?"checked":""}> Can punch attendance <span class="note" style="margin:0">(for a User: opens only the Punch attendance screen — no register, no salary)</span></label>
       <div class="facts"><button class="btn pri" id="sfSave">Save</button><button class="btn" id="sfCancel">Cancel</button></div></div>`:""}
-    <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Name</th><th>Role</th><th>Login e-mail</th><th>Pending tasks</th><th></th></tr></thead><tbody>${STAFF.length?STAFF.map(s=>`<tr><td class="l"><b>${esc(s.name)}</b>${me&&me.id===s.id?"<small>you</small>":""}</td><td class="l"><span class="rtag r${ROLES.indexOf(s.role)}">${esc(s.role||"User")}</span></td>
+    <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Name</th><th>Role</th><th>Login e-mail</th><th>Pending tasks</th><th></th></tr></thead><tbody>${STAFF.length?STAFF.map(s=>`<tr><td class="l"><b>${esc(s.name)}</b>${me&&me.id===s.id?"<small>you</small>":""}</td><td class="l"><span class="rtag r${ROLES.indexOf(s.role)}">${esc(s.role||"User")}</span>${s.punch&&s.role==="User"?` <span class="rtag" style="background:#e7f6ee;color:#15803d">Punch attendance</span>`:""}</td>
       <td class="l">${s.email?esc(s.email):`<span class="note" style="margin:0;color:#b45309">not set — can't sign in yet</span>`}</td><td>${TASKS.filter(t=>t.to===s.id&&t.status!=="done").length}</td>
       <td class="acts">${adm?`<button class="btn sm" data-sed="${esc(s.id)}">Edit</button><button class="del" data-sdel="${esc(s.id)}">Delete</button>`:""}</td></tr>`).join(""):`<tr><td colspan="5" class="l">No staff yet.</td></tr>`}</tbody></table></div></div>
     ${ME.id&&!me&&!ME.isOwner?`<p class="note" style="color:#b45309">Your account${myEmail()?" ("+esc(myEmail())+")":""} is not in the staff list yet — ask the admin to add it.</p>`:""}`}
@@ -1942,10 +1944,10 @@ $("pgU").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.sadd){sEdit="new";renderStaff();$("sfName").focus();return}
   if(d.sed){sEdit=d.sed;renderStaff();return}
   if(b.id==="sfCancel"){sEdit=null;renderStaff();return}
-  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User";
+  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked;
     if(!name){toast("Enter the name");return}if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Check the e-mail address");return}
     if(email&&STAFF.some(s=>s.id!==sEdit&&(s.email||"").toLowerCase()===email)){toast("This e-mail is already used by another staff member");return}
-    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
+    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
   if(d.sdel){if(!armed(b))return;try{await dbx.doc("staff/"+d.sdel).delete();toast("Removed")}catch(err){toast("Could not remove")}}});
 
 /* ---- My Work ---- */
@@ -1998,9 +2000,11 @@ $("pgW").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.tdel){if(!armed(b))return;try{await dbx.doc("tasks/"+d.tdel).delete();toast("Task deleted")}catch(err){toast("Could not delete")}}});
 
 /* ---- Attendance & Salary (admin) ---- */
-function renderHR(){loadHR();if(!isAdm()){$("hBody").innerHTML=`<div class="empty">Admins only.</div>`;return}
-  document.querySelectorAll("[data-ht]").forEach(x=>x.classList.toggle("on",x.dataset.ht===hTab));
-  if(!canEd)$("hBody").innerHTML=`<div class="empty">Your role is admin, but your claude.ai access is not <b>Editor</b>, so attendance and salary cannot be saved or read. Ask the owner to make you an Editor in the Share menu.</div>`;
+function renderHR(){loadHR();if(!canPunch()){$("hBody").innerHTML=`<div class="empty">Admins only.</div>`;return}
+  const adm=isAdm();if(!adm)hTab="p";
+  document.querySelectorAll("[data-ht]").forEach(x=>{x.classList.toggle("on",x.dataset.ht===hTab);x.hidden=!adm&&x.dataset.ht!=="p"});
+  $("pgH").querySelector("h1").innerHTML=adm?"Attendance &amp; Salary":"Attendance";$("pgH").querySelector(".sub").textContent=adm?"Admin only. Punch daily attendance, see the monthly register and work out salaries.":"Punch today's attendance for the staff.";
+  if(adm&&!canEd)$("hBody").innerHTML=`<div class="empty">Your role is admin, but your claude.ai access is not <b>Editor</b>, so attendance and salary cannot be saved or read. Ask the owner to make you an Editor in the Share menu.</div>`;
   else if(!STAFF.length)$("hBody").innerHTML=`<div class="empty">Add staff first in User Data → Staff &amp; roles.</div>`;
   else if(hTab==="p")hrPunch();else if(hTab==="r")hrReg();else hrSal()}
 function hrPunch(){const dt=hDate||ymd();hDate=dt;const isToday=dt===ymd();
@@ -2030,7 +2034,7 @@ function hrSal(){const ym=hMon||ymNow();hMon=ym;const n=daysIn(ym);
     <tfoot><tr><td class="l" colspan="8">Total net payable</td><td>${money(T)}</td><td></td></tr></tfoot></table></div></div>
     <p class="note">Salary figures are visible only to admins with Admin access.</p>`}
 $("pgH").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(d.ht){hTab=d.ht;renderHR();return}
+  if(d.ht){hTab=isAdm()?d.ht:"p";renderHR();return}
   if(d.hd!==undefined){if(d.hd==="0")hDate=ymd();else{const x=new Date((hDate||ymd())+"T12:00");x.setDate(x.getDate()+ +d.hd);hDate=ymd(x.getTime());if(hDate>ymd())hDate=ymd()}renderHR();return}
   if(d.ps!==undefined&&d.sid){await punch(d.sid,hDate||ymd(),{s:d.ps});renderHR();return}
   if(d.pn&&d.sid){const x=attDay(d.sid,hDate||ymd())||{};await punch(d.sid,hDate||ymd(),d.pn==="in"?{in:hhmm(),s:x.s||"P"}:{out:hhmm(),s:x.s||"P"});renderHR();return}
@@ -2220,7 +2224,7 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if(pg==="ce"&&!canCat()){lvSkip=true;location.hash="";toast("Only the owner / admin can edit MRP & items");return}
   if((pg==="hr"||pg==="bk")&&!meReady)return;
   if(pg==="bk"&&!isAdm()){lvSkip=true;location.hash="";toast("Backup is for admins only");return}
-  if(pg==="hr"&&!isAdm()){lvSkip=true;location.hash="work";toast("Attendance & Salary is for admins only");return}
+  if(pg==="hr"&&!canPunch()){lvSkip=true;location.hash="work";toast("Attendance is for admins and attendance in-charge only");return}
   editN=pg==="ce";if(pg==="ce"&&!S.secSel)S.secSel=CAT.secs[0].id;
   if(pg!=="le")$("stD").hidden=true;
   if(pg==="le"&&curPg!=="le"){if(!lKeep){lcid="";lForm=false;lMode="i";lView="run";lFrom="";lTo=""}lKeep=false}
