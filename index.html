@@ -2071,7 +2071,7 @@ $("stPdf").onclick=()=>stmtPdf(lcid,$("stPdf"));
 $("stImg").onclick=()=>copyImg($("stImg"),async()=>({html:stHTML(lcid),name:stName()}));
 /* ================= Backup & restore (admins) ================= */
 const BK_COLL=["quotes","counters","customers","groups","ledger","staff","tasks","attn","salary","profiles","images","attach"],BK_DOCS=["shared/catalog2"],BK_PHOTO=["images","attach"];
-const DB_MAX_DOCS=25000,DB_MAX_BYTES=100*1024*1024;
+const DB_MAX_BYTES=1024*1024*1024; /* Firestore free storage: 1 GiB */
 let BKM=null,bkUse=null,bkBusy=false,bkFile=null,bkWarned=false;
 function bkWatch(){if(!dbx||bkWatch.on||!isAdm())return;bkWatch.on=true;dbx.doc("meta/backup").onSnapshot(s=>{const d=s&&(typeof s.data==="function"?s.data():s);BKM=d&&d.at?d:{};bkFlag()},()=>{BKM={};bkFlag()})}
 const bkDays=()=>BKM&&BKM.at?Math.floor((Date.now()-BKM.at)/864e5):null;
@@ -2090,11 +2090,11 @@ async function bkMeasure(){if(!dbx)return;bkUse={loading:true};renderBackup();le
   bkUse={docs,bytes,photos,photoBytes,at:Date.now()};renderBackup()}
 const mb=b=>(b/1048576).toFixed(b<10485760?2:1)+" MB";
 function renderBackup(){if(!isAdm()){$("bBody").innerHTML=`<div class="empty">Admins only.</div>`;return}if(!dbx){$("bBody").innerHTML=`<div class="empty">Please sign in.</div>`;return}
-  bkWatch();if(!bkUse)setTimeout(bkMeasure,0);const d=bkDays(),u=bkUse&&!bkUse.loading?bkUse:null,pD=u?u.docs/DB_MAX_DOCS:0,pB=u?u.bytes/DB_MAX_BYTES:0,pc=Math.max(pD,pB);
+  bkWatch();if(!bkUse)setTimeout(bkMeasure,0);const d=bkDays(),u=bkUse&&!bkUse.loading?bkUse:null,pD=0,pB=u?u.bytes/DB_MAX_BYTES:0,pc=Math.max(pD,pB);
   const bar=(l,v,max,p)=>`<div class="mtr"><div class="mtrh"><b>${l}</b><span>${v} of ${max} · ${(p*100).toFixed(1)}%</span></div><div class="mtrb"><i style="width:${Math.min(100,Math.max(1,p*100))}%;background:${p>=.9?"#dc2626":p>=.7?"#d97706":"#16a34a"}"></i></div></div>`;
   $("bBody").innerHTML=`${!canEd?`<p class="banner">Your claude.ai access is not <b>Editor</b>, so salary data and some records may be left out, and restore will not work. Ask the owner to make you an Editor.</p>`:""}
     <div class="bkst ${d===null||d>=7?"late":""}"><b>${d===null?"No backup taken yet":d===0?"Last backup: today":"Last backup: "+d+" day"+(d>1?"s":"")+" ago"}</b><span>${BKM&&BKM.at?esc(fmtTs(BKM.at))+(BKM.by?" · by "+esc(nameOf(BKM.by)):""):"Take one now and keep the file in Google Drive or a pen drive."}. We suggest a backup every week.</span></div>
-    <h2 class="lh2">Storage used</h2><div class="bkcard">${u?bar("Records",u.docs.toLocaleString("en-IN"),DB_MAX_DOCS.toLocaleString("en-IN"),pD)+bar("Space",mb(u.bytes),"100 MB",pB)+`<p class="note" style="margin:4px 0 0">Photos (requirement slips, receiving copies, catalog images): ${u.photos} · ${mb(u.photoBytes)} of the space.${pc>=.7?` <b style="color:#b45309">Storage is getting full — download the photos backup, then remove old photos you no longer need.</b>`:""}</p>`:`<p class="note" style="margin:0">Measuring…</p>`}
+    <h2 class="lh2">Storage used</h2><div class="bkcard">${u?`<div class="mtrh"><b>Records</b><span>${u.docs.toLocaleString("en-IN")} — no limit on the number of records</span></div>`+bar("Space",mb(u.bytes),"1 GB free",pB)+`<p class="note" style="margin:4px 0 0">Photos (requirement slips, receiving copies, catalog images): ${u.photos} · ${mb(u.photoBytes)} of the space.${pc>=.7?` <b style="color:#b45309">Close to the free 1 GB — beyond it Firebase (Blaze plan) charges a few rupees per extra GB each month.</b>`:""}</p>`:`<p class="note" style="margin:0">Measuring…</p>`}
       <button class="btn sm" data-bk="measure" ${bkBusy?"disabled":""}>Measure again</button></div>
     <h2 class="lh2">Take a backup</h2><div class="bkg">
       <div class="bkcard"><b>1. Full backup file</b><p>Everything except photos — quotations, customers, groups, ledger, payments, staff, tasks, attendance, salary, MRP &amp; items. Use this file to restore.</p><button class="btn pri" data-bk="json" ${bkBusy?"disabled":""}>⬇ Download full backup (.json)</button></div>
