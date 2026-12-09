@@ -334,6 +334,8 @@ table.pul .amt{font-weight:700;white-space:nowrap;padding-top:13px}table.pul .hi
 .rail .nbadge{top:4px;right:8px}
 .subnav .sgl{font-size:10.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);padding:0 4px 0 8px;white-space:nowrap;align-self:center}
 .subnav .sgd{width:1px;align-self:stretch;background:var(--ln);margin:4px 6px}
+.ied .hsn{width:84px;flex:none}.mcw{display:grid;gap:4px}.mcw .mc{font:inherit;font-size:12px;padding:5px 7px;border:1px dashed #c8d2de;border-radius:8px;background:#fff;width:100%;min-width:0}
+.paper .pt .hs{text-align:center;white-space:nowrap}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -1035,6 +1037,7 @@ const darkHex=(h,f)=>"#"+[1,3,5].map(k=>Math.round(parseInt(h.slice(k,k+2),16)*f
 reindex();
 
 /* ---------- maths ---------- */
+const codeOf=(c,it)=>{const sec=SER[c.id],r=sec&&sec.codes&&sec.codes[c.id];return (r&&r[it.id])||""};
 const baseMrp=(c,it)=>{const sec=SER[c.id],r=sec&&sec.mrp[c.id],v=r&&r[it.id];return typeof v==="number"&&v>0?v:null};
 /* Wall & Roof and Others: default MRP can be changed for this quotation only */
 const EDM={wall:1,oth:1};
@@ -1159,7 +1162,7 @@ function tableHTML(sec){
     let h=`<div class="tablebox"><div class="scroll" data-sc="${bid}"><table><thead><tr class="co"><th class="sz" rowspan="2"><label class="szl"><input type="checkbox" data-sall="${sec.id}" data-blk="${bid}" ${allOn?"checked":""} aria-label="Select all items"> Item</label></th>`;
     h+=cos.map(c=>`<th colspan="${sub}" style="--b:${c.base}"><div class="chd"><div class="ct"><b>${esc(c.name)}</b><small>${c.date?"Price list "+esc(c.date):"&nbsp;"}</small></div>${IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}</div>
       ${editN?"":`<span class="hd">Disc % (all items) <input type="number" min="0" max="100" step="0.5" data-all="${c.id}" value="${esc(S.dAll[c.id]??"")}" placeholder="0" aria-label="${esc(c.name)} discount for all items"></span>`}</th>`).join("");
-    h+=`</tr><tr>`+cos.map(()=>editN?`<th>MRP ✎</th>`:`<th>${EDM[sec.id]?"MRP ✎ (editable)":"MRP 🔒"}</th><th>Disc %</th><th>Net Price</th><th>Qty · Unit</th><th>Amount</th>`).join("")+`</tr></thead><tbody>`;
+    h+=`</tr><tr>`+cos.map(()=>editN?`<th>MRP · Brand code ✎</th>`:`<th>${EDM[sec.id]?"MRP ✎ (editable)":"MRP 🔒"}</th><th>Disc %</th><th>Net Price</th><th>Qty · Unit</th><th>Amount</th>`).join("")+`</tr></thead><tbody>`;
     let rows=0;
     bk.subs.forEach(sb=>{
       const ec=editN&&!EDALL[sec.id]&&cos[0];
@@ -1175,11 +1178,11 @@ function tableHTML(sec){
       list.forEach(it=>{rows++;
         const on=editN||picked(bk.only,it);
         h+=`<tr class="${on?"":"off"}"><td class="sz">`+(editN?
-          `<div class="ied"><input data-desc="${it.id}" value="${esc(it.desc)}" placeholder="Item description" aria-label="Item description"><input data-unit="${it.id}" value="${esc(it.unit)}" placeholder="${esc(sec.unit)}" aria-label="Unit"><button class="del" data-delit="${it.id}">Delete</button>
+          `<div class="ied"><input data-desc="${it.id}" value="${esc(it.desc)}" placeholder="Item description" aria-label="Item description"><input data-unit="${it.id}" value="${esc(it.unit)}" placeholder="${esc(sec.unit)}" aria-label="Unit"><input class="hsn" data-hsn="${it.id}" value="${esc(it.hsn||"")}" placeholder="HSN" maxlength="12" aria-label="HSN code of ${esc(it.desc)}"><button class="del" data-delit="${it.id}">Delete</button>
             ${sec.subs.length>1?`<select data-isub="${it.id}" aria-label="Move to sub-category">${sec.subs.map(s=>`<option value="${s.id}" ${s.id===it.sub?"selected":""}>${esc(s.name||"(unnamed)")}</option>`).join("")}</select>`:""}</div>`
           :`<label class="szl"><input type="checkbox" data-s="${bk.only?bk.only.id:""}" data-it="${it.id}" ${on?"checked":""} aria-label="Include ${esc(it.desc)}"><span class="sn">${SN[it.id]}.</span><span>${esc(it.desc)}<span class="u">${esc(unitOf(it,sec))}</span></span></label>`)+`</td>`;
         cos.forEach(c=>{const ok=has(c,it);
-          h+=editN?`<td class="g"><input class="n mi" type="number" min="0" step="0.01" data-m="${c.id}" data-it="${it.id}" value="${baseMrp(c,it)!=null?esc(baseMrp(c,it)):""}" placeholder="MRP" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"></td>`
+          h+=editN?`<td class="g"><div class="mcw"><input class="n mi" type="number" min="0" step="0.01" data-m="${c.id}" data-it="${it.id}" value="${baseMrp(c,it)!=null?esc(baseMrp(c,it)):""}" placeholder="MRP" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"><input class="mc" data-code="${c.id}" data-it="${it.id}" value="${esc(codeOf(c,it))}" placeholder="Brand code" maxlength="30" aria-label="${esc(c.name)} ${esc(it.desc)} brand code"></div></td>`
             :EDM[sec.id]?`<td class="g"><input class="n mo" type="number" min="0" step="0.01" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??"")}" placeholder="${esc(baseMrp(c,it)??"MRP")}" title="Default MRP ${esc(baseMrp(c,it)??"—")} — type to change for this quotation" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"></td>`
             :`<td class="g mrp ${!ok&&qv(c,it)>0?"miss":""}" data-mc="${c.id}-${it.id}">${ok?money2(mrpU(c,it)):qv(c,it)>0?"No MRP":"—"}</td>`;
           if(editN)return;
@@ -1285,6 +1288,8 @@ $("secs").addEventListener("input",e=>{
   if(d.subname){const sec=SUBS[d.subname],s=sec.subs.find(x=>x.id===d.subname);s.name=t.value.slice(0,80);persist();return}
   if(d.desc){const x=ITM[d.desc];if(x){x.desc=t.value.slice(0,120);persist()}return}
   if(d.unit){const x=ITM[d.unit];if(x){x.unit=t.value.slice(0,12);persist()}return}
+  if(d.hsn){const x=ITM[d.hsn];if(x){const v=t.value.replace(/[^0-9A-Za-z]/g,"").slice(0,12);if(v)x.hsn=v;else delete x.hsn;persist()}return}
+  if(d.code&&it){const sec=SER[d.code];sec.codes=sec.codes||{};const r=sec.codes[d.code]||(sec.codes[d.code]={}),v=t.value.trim().slice(0,30);if(v)r[it.id]=v;else delete r[it.id];persist();return}
   if(d.m&&it){const sec=SER[d.m],r=sec.mrp[d.m]||(sec.mrp[d.m]={}),v=+t.value;if(t.value!==""&&v>0)r[it.id]=Math.min(v,1e7);else delete r[it.id];persist();refresh();return}
   if(d.mo&&it){const r=S.mo[d.mo]||(S.mo[d.mo]={});if(t.value===""||!(+t.value>0))delete r[it.id];else r[it.id]=clamp(t.value,0,1e7)}
   else if(d.d&&it){const r=S.disc[d.d]||(S.disc[d.d]={});if(t.value==="")delete r[it.id];else r[it.id]=clamp(t.value,0,100)}
@@ -1386,17 +1391,17 @@ const shopTxt=()=>(S.shop||"").trim()||SHOP_DEF;
 function buildRep(){const {cols,parts}=report();
   return{cols,opt:clean(S.opt),meta:{title:S.title,date:S.date,cust:S.cust,site:S.site,mob:S.mob||"",grp:S.grp||"",shop:shopTxt(),note:S.note,gst:gstP(),frt:+S.frt||0,dsc:+S.dsc||0,tax:+S.tax||0,mot:S.mot||"",motd:S.motd||"",rnd:S.rnd!==false},
     parts:parts.map(({sec,cos,rows,best})=>({name:sec.name,cos:cos.map(c=>({id:c.id,name:c.name,date:c.date,color:c.color})),
-      subs:sec.subs.map(sb=>({name:sb.name,rows:rows.filter(it=>it.sub===sb.id).map(it=>({desc:it.desc,unit:unitOf(it,sec),
-        c:Object.fromEntries(cos.map(c=>[c.id,has(c,it)&&picked(c,it)?{m:mrpU(c,it),d:dOf(c,it),q:qv(c,it),u:unOf(c,it)}:null])),b:cos.filter(c=>best[c.id+"-"+it.id]).map(c=>c.id)}))})).filter(s=>s.rows.length)
+      subs:sec.subs.map(sb=>({name:sb.name,rows:rows.filter(it=>it.sub===sb.id).map(it=>({desc:it.desc,unit:unitOf(it,sec),hsn:it.hsn||"",
+        c:Object.fromEntries(cos.map(c=>[c.id,has(c,it)&&picked(c,it)?{m:mrpU(c,it),d:dOf(c,it),q:qv(c,it),u:unOf(c,it),k:codeOf(c,it)}:null])),b:cos.filter(c=>best[c.id+"-"+it.id]).map(c=>c.id)}))})).filter(s=>s.rows.length)
         .map(s=>({...s,cos:cos.filter(c=>s.rows.some(r=>r.c[c.id])).map(c=>c.id)}))})).map(p=>({...p,cos:p.cos.filter(c=>p.subs.some(s=>s.cos.includes(c.id)))}))}}
 /* consecutive sub-categories that print the same series share one table */
 function pblocks(p,o){const oq=o&&o.onlyQty;return p.cos.map(c=>({cos:[c],subs:p.subs.map(s=>({...s,rows:s.rows.filter(r=>r.c[c.id]&&(!oq||+r.c[c.id].q>0))})).filter(s=>s.rows.length)})).filter(b=>b.subs.length)}
 function btot(subs,id){let q=0,a=0;subs.forEach(s=>s.rows.forEach(r=>{const x=r.c[id];if(x){q+=+x.q||0;a+=cAmt(x)}}));return{q,a}}
 const cNet=x=>x.m*(1-(+x.d||0)/100),cAmt=x=>cNet(x)*(+x.q||0);
 /* Unit prints right after Qty inside each company's columns */
-function withUnit(cols,o){const c=cols.filter(x=>x[0]!=="unit");if(o&&o.unit){const i=c.findIndex(x=>x[0]==="qty");c.splice(i>=0?i+1:c.length,0,["unit","Unit"])}return c}
+function withUnit(cols,o){const c=cols.filter(x=>x[0]!=="unit"&&x[0]!=="code");if(o&&o.unit){const i=c.findIndex(x=>x[0]==="qty");c.splice(i>=0?i+1:c.length,0,["unit","Unit"])}if(o&&o.code)c.unshift(["code","Brand Code"]);return c}
 function cellR(x,k,rs,r){if(!x)return "—";
-  switch(k){case"unit":return x.u||(r&&r.unit)||"—";case"mrp":return money2(x.m,rs);case"disc":return (+x.d||0)+"%";case"net":return money2(cNet(x),rs);case"qty":return x.q?String(x.q):"—";case"amt":return x.q?money2(cAmt(x),rs):"—"}}
+  switch(k){case"code":return x.k||"—";case"unit":return x.u||(r&&r.unit)||"—";case"mrp":return money2(x.m,rs);case"disc":return (+x.d||0)+"%";case"net":return money2(cNet(x),rs);case"qty":return x.q?String(x.q):"—";case"amt":return x.q?money2(cAmt(x),rs):"—"}}
 function ptot(p,id){let q=0,a=0;p.subs.forEach(s=>s.rows.forEach(r=>{const x=r.c[id];if(x){q+=+x.q||0;a+=cAmt(x)}}));return{q,a}}
 /* Sub Total − Discount + Freight → GST % (if set) → + Tax amount = Grand Total */
 function summaryR(rep){const m=rep.meta||{},single=rep.parts.length>0,g=+m.gst||0,dsc=+m.dsc||0,frt=+m.frt||0,tax=+m.tax||0;
@@ -1408,7 +1413,7 @@ const infoOf=q=>q?{no:q.no,by:q.createdBy,at:q.createdAt,ub:q.updatedBy,ua:q.upd
 function footLine(inf){if(!inf)return `Prepared by ${nameOf(ME.id)} on ${fmtTs(Date.now())} · Draft — not saved yet`;
   return `Created by ${nameOf(inf.by)} on ${fmtTs(inf.at)}`+(inf.ua?` · Last updated by ${nameOf(inf.ub)} on ${fmtTs(inf.ua)}`:"")}
 function sheetHTML(rep,inf){
-  const {cols:cols0,parts,opt:o,meta:m}=rep,cols=withUnit(cols0,o),L=2;
+  const {cols:cols0,parts,opt:o,meta:m}=rep,cols=withUnit(cols0,o),L=o.hsn?3:2;
   const kv=(l,v)=>`<tr><td>${l}</td><td><b>${esc(v||"—")}</b></td></tr>`;
   let h=`<div class="wm" aria-hidden="true"></div><div class="ph"><div class="phl"><img class="lg" src="${LOGO}" alt="Royal Electricals"><div class="sd">${String(m.shop||SHOP_DEF).split("\n").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join(`<br>`)}</div>
     <div class="qm1"><span>Quotation No. <b>${esc(inf?inf.no:"Draft")}</b></span><span>Date <b>${esc(m.date||"—")}</b></span></div>${m.mot||m.motd?`<div class="qm1"><span>Mode of Transport <b>${esc([m.mot,m.motd].filter(Boolean).join(" — "))}</b></span></div>`:""}</div>
@@ -1418,10 +1423,10 @@ function sheetHTML(rep,inf){
   let n=0;
   parts.forEach(p=>{h+=`<h2 class="ps">${esc(p.name)}</h2>`;const blks=pblocks(p,o);
    blks.forEach(bk=>{const cos=bk.cos,ncol=L+cos.length*cols.length;
-    h+=`<table class="pt"><thead><tr class="co"><th class="sz" rowspan="2">S.No.</th><th class="sz" rowspan="2">Description</th>`+cos.map(c=>`<th colspan="${cols.length}" style="--c:${esc(c.color)}"><div class="chd"><div class="ct"><b>${esc(c.name)}</b>${o.dates&&c.date?`<small>Price list ${esc(c.date)}</small>`:""}</div>${o.imgs&&IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}</div></th>`).join("")+`</tr><tr>`+
+    h+=`<table class="pt"><thead><tr class="co"><th class="sz" rowspan="2">S.No.</th><th class="sz" rowspan="2">Description</th>${o.hsn?`<th class="sz hs" rowspan="2">HSN</th>`:""}`+cos.map(c=>`<th colspan="${cols.length}" style="--c:${esc(c.color)}"><div class="chd"><div class="ct"><b>${esc(c.name)}</b>${o.dates&&c.date?`<small>Price list ${esc(c.date)}</small>`:""}</div>${o.imgs&&IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}</div></th>`).join("")+`</tr><tr>`+
       cos.map(()=>cols.map(([,l])=>`<th>${l}</th>`).join("")).join("")+`</tr></thead>`;
     bk.subs.forEach(sb=>{h+=`<tbody class="sg">`;if(o.groups)h+=`<tr class="gh"><td colspan="${ncol}">${esc(sb.name)}</td></tr>`;
-      sb.rows.forEach(r=>{n++;h+=`<tr><td class="sz no">${n}</td><td class="sz">${esc(r.desc)}</td>`+cos.map(c=>cols.map(([k])=>`<td class="${k==="net"&&o.best&&cos.length>1&&r.b.includes(c.id)?"best":""}${k==="net"?" net":""}${k==="unit"?" un":""}">${esc(cellR(r.c[c.id],k,0,r))}</td>`).join("")).join("")+`</tr>`});h+=`</tbody>`});
+      sb.rows.forEach(r=>{n++;h+=`<tr><td class="sz no">${n}</td><td class="sz">${esc(r.desc)}</td>${o.hsn?`<td class="sz hs">${esc(r.hsn||"—")}</td>`:""}`+cos.map(c=>cols.map(([k])=>`<td class="${k==="net"&&o.best&&cos.length>1&&r.b.includes(c.id)?"best":""}${k==="net"?" net":""}${k==="unit"?" un":""}">${esc(cellR(r.c[c.id],k,0,r))}</td>`).join("")).join("")+`</tr>`});h+=`</tbody>`});
 
     if(o.total&&cols.some(([k])=>k==="qty"||k==="amt"))h+=`<tfoot><tr><td class="sz" colspan="${L}">${esc(p.name+" · "+bk.cos[0].name)} – Total</td>`+cos.map(c=>{const s=btot(bk.subs,c.id);return cols.map(([k])=>`<td>${k==="qty"?(s.q||"—"):k==="amt"?(s.a?money2(s.a):"—"):""}</td>`).join("")}).join("")+`</tr></tfoot>`;
     h+=`</table>`})});
@@ -1448,7 +1453,7 @@ function renderOpts(){
    <label class="f">Note / Terms<textarea data-f="note" rows="3" placeholder="Optional">${esc(S.note)}</textarea></label>
    <h2>Sections &amp; series to print</h2>${CAT.secs.map(sec=>`<h3>${ck("s:"+sec.id,esc(sec.name),S.pvSec[sec.id]!==false)}</h3>`+(S.pvSec[sec.id]!==false?(sel(sec).length?sel(sec).map(c=>ck("p:"+c.id,esc(c.name),!S.pvOff[c.id],"in")).join(""):'<p class="note" style="margin:0 0 4px 22px">No series selected in editor.</p>'):"")).join("")}
    <h2>Columns to show</h2>${COLS.map(([k,l])=>ck("c:"+k,l,o.cols[k])).join("")}
-   <h2>Rows &amp; extras</h2>${ck("onlyQty","Only items with Qty",o.onlyQty)}${ck("unit","Unit column",o.unit)}${ck("groups","Sub-category headings",o.groups)}${ck("total","Company total rows",o.total)}${ck("summary","Section / company summary",o.summary)}${ck("words","Amount in words",o.words)}${ck("dates","Price list date",o.dates)}${ck("imgs","Series images",o.imgs)}${ck("sig","Signature line",o.sig)}
+   <h2>Rows &amp; extras</h2>${ck("onlyQty","Only items with Qty",o.onlyQty)}${ck("unit","Unit column",o.unit)}${ck("hsn","HSN code column",o.hsn)}${ck("code","Brand code column",o.code)}${ck("groups","Sub-category headings",o.groups)}${ck("total","Company total rows",o.total)}${ck("summary","Section / company summary",o.summary)}${ck("words","Amount in words",o.words)}${ck("dates","Price list date",o.dates)}${ck("imgs","Series images",o.imgs)}${ck("sig","Signature line",o.sig)}
    <p class="note">Items follow your ticks in the editor. The quotation number is locked and given automatically when you save.</p>`;
 }
 const curQ=()=>S.cur&&QMAP[S.cur]||null;
@@ -2544,7 +2549,7 @@ async function pdfOut(rep,inf,b){
     const {cols:cols0,parts,opt:o,meta:m}=rep,cols=withUnit(cols0,o);
     if(!cols.length||!parts.length){toast("Nothing to print — check the options");return}
     const doc=new window.jspdf.jsPDF({orientation:wide(rep)?"landscape":"portrait",unit:"pt",format:"a4"});
-    const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=2;
+    const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=(rep.opt&&rep.opt.hsn)?3:2;
     const LGW=190,LH=LGW*178/917,TY=24;doc.addImage(LOGO,"JPEG",36,TY,LGW,LH);
     doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setCharSpace&&doc.setCharSpace(2);doc.text((m.title||"Quotation").toUpperCase(),W-36,TY+LH/2+6,{align:"right"});doc.setCharSpace&&doc.setCharSpace(0);
     let hy=TY+LH+13;doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(50);
@@ -2567,18 +2572,18 @@ async function pdfOut(rep,inf,b){
     let n=0;
     parts.forEach(p=>{band(p.name);const blks=pblocks(p,o);blks.forEach(bk=>{const cos=bk.cos;
       need(50);const ncol=L+cos.length*cols.length;
-      const lh=[{content:"S.No.",rowSpan:2,styles:{valign:"middle",halign:"center"}},{content:"Description",rowSpan:2,styles:{valign:"middle",halign:"left"}}];
+      const lh=[{content:"S.No.",rowSpan:2,styles:{valign:"middle",halign:"center"}},{content:"Description",rowSpan:2,styles:{valign:"middle",halign:"left"}}];if(o.hsn)lh.push({content:"HSN",rowSpan:2,styles:{valign:"middle",halign:"center"}});
       const head=[[...lh,...cos.map(c=>({content:c.name+(o.dates&&c.date?"\nPrice list "+c.date:""),colSpan:cols.length,styles:{fillColor:hex(c.color),textColor:255,halign:"center"}}))],cos.flatMap(()=>cols.map(([,l])=>l))];
       const chunks=[];
       bk.subs.forEach(sb=>{const body=[];chunks.push(body);if(o.groups)body.push([{content:sb.name,colSpan:ncol,styles:{halign:"left",fontStyle:"bold",fillColor:[244,244,240]}}]);
-        sb.rows.forEach(r=>{n++;const lc=[{content:String(n),styles:{halign:"center"}},{content:r.desc,styles:{halign:"left"}}];
+        sb.rows.forEach(r=>{n++;const lc=[{content:String(n),styles:{halign:"center"}},{content:r.desc,styles:{halign:"left"}}];if(o.hsn)lc.push({content:r.hsn||"—",styles:{halign:"center"}});
           body.push([...lc,...cos.flatMap(c=>cols.map(([k])=>{const b1=k==="net"&&o.best&&cos.length>1&&r.b.includes(c.id);return b1?{content:cellR(r.c[c.id],k,1,r)+" *",styles:{fillColor:[255,230,0],fontStyle:"bold"}}:k==="unit"?{content:cellR(r.c[c.id],k,1,r),styles:{halign:"center"}}:cellR(r.c[c.id],k,1,r)}))])})});
       const IMH=o.imgs&&cos.some(c=>IMG(c.id))?60:0;
       head[0].forEach((h,k)=>{if(k>=L){h.styles.halign="left";h.styles.valign="middle";if(IMH){h.styles.minCellHeight=IMH+12;if(IMG(cos[k-L].id))h.styles.cellPadding={top:4,bottom:4,left:6,right:IMH+14}}}});
       const foot=o.total&&cols.some(([k])=>k==="qty"||k==="amt")?[[{content:p.name+" · "+bk.cos[0].name+" – Total",colSpan:L,styles:{halign:"left"}},...cos.flatMap(c=>{const s=btot(bk.subs,c.id);return cols.map(([k])=>k==="qty"?String(s.q||"—"):k==="amt"?(s.a?money2(s.a,1):"—"):"")})]]:undefined;
       /* one table piece per sub-section, so a sub-section moves whole to the next page instead of being cut */
-      const CW={mrp:54,disc:34,net:58,qty:30,unit:34,amt:64},TW=W-72,numW=cos.length*cols.reduce((a,[k])=>a+(CW[k]||50),0),colSt={0:{cellWidth:26},1:{cellWidth:Math.max(90,TW-26-numW)}};
-      let ci=2;cos.forEach(()=>cols.forEach(([k])=>{colSt[ci++]={cellWidth:CW[k]||50}}));
+      const CW={mrp:54,disc:34,net:58,qty:30,unit:34,amt:64,code:56},TW=W-72,HW=o.hsn?44:0,numW=cos.length*cols.reduce((a,[k])=>a+(CW[k]||50),0)+HW,colSt={0:{cellWidth:26},1:{cellWidth:Math.max(90,TW-26-numW)}};if(o.hsn)colSt[2]={cellWidth:HW};
+      let ci=L;cos.forEach(()=>cols.forEach(([k])=>{colSt[ci++]={cellWidth:CW[k]||50}}));
       const RH=12.6,HH=30+(IMH?IMH:0);let needHead=true;
       chunks.forEach((body,bi)=>{const est=body.length*RH+(bi===chunks.length-1&&foot?RH:0);
         if(!needHead&&y+est>H-44&&est<H-120){doc.addPage();y=36;needHead=true}
