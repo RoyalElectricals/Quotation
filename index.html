@@ -345,6 +345,8 @@ table.pul .amt{font-weight:700;white-space:nowrap;padding-top:13px}table.pul .hi
 .paper .slp td{text-align:center}.paper .slp td.l{text-align:left;color:#475569}
 .paper .vnote{font-size:12px;color:#475569;margin:10px 0 0}.paper .vsig{display:flex;justify-content:space-between;align-items:flex-end;margin-top:56px;font-size:13px;font-weight:600;color:#12355a}.paper .vsig span{border-top:1px solid #94a3b8;padding-top:6px;min-width:180px;text-align:center}
 tr.sel td{background:#eef6ff}tr.done td{color:#94a3b8}.svt input.rq{width:90px;font:inherit;padding:6px 8px;border:1.5px solid #f2c94c;border-radius:8px;background:#fffbea;text-align:right}.xvx{margin-top:14px}
+body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,body.dmpu #attRow,body.dmdc #goPv,body.dmpu #goPv,body.dmdc #copy,body.dmpu #copy{display:none!important}
+#dmPay{grid-template-columns:repeat(3,minmax(0,1fr));margin-top:14px}#dmPay h3{grid-column:1/-1;margin:4px 0 0;font-size:15px;color:var(--navy)}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -703,12 +705,15 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       <div class="qhead" id="qhead">
         <div class="curbar" id="cur"></div>
         <div class="qgrid">
-          <label class="f">Quotation No. 🔒 (automatic)<input id="qhNo" readonly tabindex="-1"></label>
+          <label class="f"><span id="qhNoL">Quotation No.</span> 🔒 (automatic)<input id="qhNo" readonly tabindex="-1"></label>
           <label class="f"><span class="lrow"><span><b class="stp" id="st1">1</b> Date *</span><button type="button" class="mini" id="qhToday">Today</button></span><input id="qhDate" type="date"></label>
-          <label class="f"><span class="lrow"><span><b class="stp" id="st2">2</b> Customer / Site name *</span><button type="button" class="mini" id="qhNewC">+ New customer</button></span><span class="cbx"><input id="qhCust" data-k="cust" autocomplete="off" placeholder="Type to search, or tap to see the list" role="combobox" aria-expanded="false" aria-controls="custDrop"><span class="cdrop" id="custDrop" role="listbox" hidden></span></span></label>
-          <label class="f">Mobile<input id="qhMob" data-k="mob" inputmode="tel"></label>
+          <label class="f dmCu"><span class="lrow"><span><b class="stp" id="st2">2</b> Customer / Site name *</span><button type="button" class="mini" id="qhNewC">+ New customer</button></span><span class="cbx"><input id="qhCust" data-k="cust" autocomplete="off" placeholder="Type to search, or tap to see the list" role="combobox" aria-expanded="false" aria-controls="custDrop"><span class="cdrop" id="custDrop" role="listbox" hidden></span></span></label>
+          <label class="f dmCu">Mobile<input id="qhMob" data-k="mob" inputmode="tel"></label>
           
-          <label class="f">Site / Address<input id="qhSite" data-k="site"></label>
+          <label class="f dmCu">Site / Address<input id="qhSite" data-k="site"></label>
+          <label class="f dmPu"><span><b class="stp" id="st2p">2</b> Supplier *</span><select id="qhSup"></select></label>
+          <label class="f dmPu">Supplier's bill / invoice no.<input id="qhBill" maxlength="40" placeholder="e.g. GT/1234"></label>
+          <label class="chk dmDc" style="grid-column:1/-1"><input type="checkbox" id="qhWalk"> Walk-in (counter) customer — don't add to Customer Directory, no ledger</label>
         </div>
         <div class="attrow" id="attRow"><div class="atth"><b>📎 Attachments</b><span>Customer's requirement slip / WhatsApp image — kept with this quotation as proof (not printed)</span></div>
           <div class="attl" id="attList"></div>
@@ -729,6 +734,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       </div>
       <div id="secs"></div>
       <div class="formcard extras" id="extras"></div>
+      <div class="formcard dmDc" id="dmPay"></div>
       <div class="sbar" id="sbar"></div>
       <p class="note">Untick an item to leave it out of totals and print. Select more than one company in a section to quote products from both — each company gets its own table below. Totals count every ticked item, even when a part is hidden. Your work is saved in this browser.</p>
     </div>
@@ -1012,7 +1018,7 @@ function fromV1(d){
   sw.items=d.items.filter(it=>it&&okId(it.id)).map(it=>({id:it.id,desc:str(it.desc,120),sub:SWMAP[it.grp]||"s_ot",unit:"Nos"}));
   sw.mrp=d.mrp&&typeof d.mrp==="object"?clean(d.mrp):{};
   return valid(c)}
-const KEY="royal-switch-v1";
+let DM="q";const KEY="royal-switch-v1",dmKey=m=>m==="q"?KEY:KEY+"-"+m;
 const today=()=>{const d=new Date();return d.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).replace(/ /g,"-")};
 const fresh=()=>({on:{gwfw:true,gwfb:true,w_hll:true,w_pce:true},dAll:{},disc:{},qty:{},cq:{},off:{},qOnly:false,pvOff:{},pvSec:{},img:{},
   col:{wire:true,light:true,wall:true,oth:true},scol:{},
@@ -1059,7 +1065,7 @@ function applyPatch(cat){if(!cat||(cat.patch||0)>=3)return false;if((cat.patch||
 let CAT=valid(S.cat2)||fromV1(S.cat)||defCat();
 applyPatch(CAT);
 if(!S.p2on){["wk10","wk12","wkr","wka","wbl","wbm","wbh","opr"].forEach(id=>{if(S.on[id]===undefined)S.on[id]=true});S.p2on=1}
-const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));return true}catch(e){return false}};
+const save=()=>{try{localStorage.setItem(dmKey(DM),JSON.stringify(S));return true}catch(e){return false}};
 const esc=v=>String(v??"").replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const $=id=>document.getElementById(id);
 let SER={},ITM={},SEC={},SUBS={};
@@ -1549,7 +1555,7 @@ async function saveQuote(asNew){
   finally{busy=false;redrawViews()}
 }
 function resetQuote(){S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
-function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();markSaved();if(location.hash){lvSkip=true;location.hash=""}full();toast("New quotation started — choose the date first")}
+function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
 function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;const st=q.state;S.mo={};S.pick={};S.un={};
   STATE_KEYS.forEach(k=>{if(st[k]&&typeof st[k]==="object")S[k]=clean(st[k])});S.opt=Object.assign(fresh().opt,S.opt);S.opt.cols=Object.assign(fresh().opt.cols,S.opt.cols);
   const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
@@ -1564,10 +1570,10 @@ const sigNow=()=>stableJ({st:Object.fromEntries(STATE_KEYS.filter(k=>k!=="opt"&&
 const hasContent=()=>!!(S.cust&&S.cust.trim())||!!(S.att&&S.att.length)||Object.entries(S.qty||{}).some(([cid,r])=>Object.entries(r||{}).some(([iid,v])=>+v>0&&S.pick[cid]&&S.pick[cid][iid]));
 const isDirty=()=>hasContent()&&sigNow()!==S.savedSig;
 const markSaved=()=>{S.savedSig=sigNow();save()};
-const stepOK=()=>({d:!!S.dateY,c:!!S.dateY&&!!(S.cust&&S.cust.trim())});
-function applySteps(){const s=stepOK();$("qhCust").disabled=!s.d;$("qhNewC").disabled=!s.d;$("qhMob").disabled=!s.c;$("qhSite").disabled=!s.c;
+const stepOK=()=>({d:!!S.dateY,c:!!S.dateY&&(DM==="pu"?!!S.sup:!!(S.cust&&S.cust.trim()))});
+function applySteps(){const s=stepOK();{const x=$("qhSup");if(x)x.disabled=!s.d;const y=$("st2p");if(y)y.classList.toggle("ok",s.c)}$("qhCust").disabled=!s.d;$("qhNewC").disabled=!s.d;$("qhMob").disabled=!s.c;$("qhSite").disabled=!s.c;
   $("st1").classList.toggle("ok",s.d);$("st2").classList.toggle("ok",s.c);$("ed").classList.toggle("lk",!s.c);
-  $("lockmsg").textContent=!s.d?"Step 1: choose the date. Customer and items unlock after that.":!s.c?"Step 2: choose the customer / site. Sections unlock after that.":!S.secSel?"Step 3: choose a section below, then pick the company and fill the items.":"";$("lockmsg").hidden=s.c&&!!S.secSel}
+  $("lockmsg").textContent=!s.d?(DM==="pu"?"Step 1: choose the date. Supplier and items unlock after that.":"Step 1: choose the date. Customer and items unlock after that."):!s.c?(DM==="pu"?"Step 2: choose the supplier. Sections unlock after that.":"Step 2: choose the customer / site. Sections unlock after that."):!S.secSel?"Step 3: choose a section below, then pick the company and fill the items.":"";$("lockmsg").hidden=s.c&&!!S.secSel}
 const MOTS=["","By Road","Tempo","Truck","Pickup / Loader","Courier","Hand Delivery","Self Pickup","Other"];
 function renderExtras(){const el=$("extras");if(!el)return;const a=document.activeElement;if(a&&el.contains(a))return;
   el.innerHTML=`<h3>Freight &amp; transport <button type="button" class="xclr" data-xc="f">Clear</button></h3>
@@ -1586,11 +1592,11 @@ function renderSbar(){const el=$("sbar");if(!el)return;renderExtras();const q=cu
   const g=gstP(),dirty=isDirty();
   const grand=quoteTotals().grand;fillTax();
   el.innerHTML=`<div class="sbt"><span>${n} item${n===1?"":"s"}${g?` · Tax ${g}%`:""}${(+S.frt||+S.dsc)?" · incl. freight / discount":""}</span><b>${money(grand)}</b><small>${q?esc(q.no)+(dirty?" · unsaved changes":" · saved"):dirty?"Not saved yet":"Nothing to save yet"}</small></div>
-    <div class="sbb"><button class="btn" data-sb="pv">Print / Preview</button>${q&&canModify(q)?`<button class="btn" data-sb="saveNew">Save as new</button>`:""}<button class="btn pri" data-sb="save" ${stepOK().c?"":"disabled"}>${q&&canModify(q)?"Update quotation":"Save quotation"}</button></div>`}
+    <div class="sbb">${DM!=="q"?`<button class="btn pri" data-sb="dmsave" ${stepOK().c?"":"disabled"}>Save ${DM==="dc"?"direct challan":"purchase bill"}</button>`:`<button class="btn" data-sb="pv">Print / Preview</button>${q&&canModify(q)?`<button class="btn" data-sb="saveNew">Save as new</button>`:""}<button class="btn pri" data-sb="save" ${stepOK().c?"":"disabled"}>${q&&canModify(q)?"Update quotation":"Save quotation"}</button>`}</div>`}
 $("extras").addEventListener("click",e=>{const b=e.target.closest("[data-xc]");if(!b)return;
   if(b.dataset.xc==="f"){S.frt="";S.mot="";S.motd=""}else{S.dsc="";S.gst="";S.tax=""}save();document.activeElement&&document.activeElement.blur();renderExtras();renderSbar();toast(b.dataset.xc==="f"?"Freight & transport cleared":"Discount & tax cleared")});
 $("extras").addEventListener("input",e=>{const k=e.target.dataset.x;if(!k)return;S[k]=k==="rnd"?e.target.checked:String(e.target.value).slice(0,120);save();renderSbar()});
-$("sbar").addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!b)return;const k=b.dataset.sb;if(k==="pv")location.hash="preview";else saveAndBlank(k==="saveNew")});
+$("sbar").addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!b)return;const k=b.dataset.sb;if(k==="dmsave"){dmSave(b);return}if(k==="pv")location.hash="preview";else saveAndBlank(k==="saveNew")});
 async function saveAndBlank(asNew){const q=await saveQuote(asNew);if(!q)return;blankQuote();full();window.scrollTo(0,0);toast((asNew?"Saved as ":"Saved ")+q.no+" — find it in Saved Quotations. Page is ready for a new quotation")}
 $("qhDate").addEventListener("change",e=>{S.dateY=e.target.value;S.date=S.dateY?fmtD(S.dateY):"";save();applySteps();renderSbar();if(S.dateY&&!S.cust)setTimeout(()=>$("qhCust").focus(),50)});
 $("qhToday").onclick=()=>{S.dateY=ymd();S.date=fmtD(S.dateY);$("qhDate").value=S.dateY;save();applySteps();renderSbar();if(!S.cust)$("qhCust").focus()};
@@ -1602,12 +1608,12 @@ $("lvStay").onclick=()=>{$("lv").hidden=true;lvTarget=null};
 $("lvDiscard").onclick=()=>{const go=lvTarget;$("lv").hidden=true;lvTarget=null;blankQuote();if(go)go();else full()};
 $("lvSave").onclick=async()=>{const go=lvTarget;const r=isDirty()||!curQ()?await saveQuote(false):curQ();if(r){$("lv").hidden=true;lvTarget=null;blankQuote();if(go)go();else full()}else{$("lv").hidden=true}};
 function syncQHead(){const q=curQ(),fy=fyOf(new Date()),a=document.activeElement;
-  $("qhNo").value=q?q.no:(NEXTN?`RE/Q/${fy.label}/${NEXTN}  (given on save)`:"Given automatically on save");
+  $("qhNo").value=DM==="dc"?"RE/DC/… — given automatically on save":DM==="pu"?"Purchase entry (supplier bill no. below)":q?q.no:(NEXTN?`RE/Q/${fy.label}/${NEXTN}  (given on save)`:"Given automatically on save");
   fillGrpSelects();document.querySelectorAll("#qhead [data-k]").forEach(x=>{if(x!==a)x.value=S[x.dataset.k]||""});if(a!==$("qhDate"))$("qhDate").value=S.dateY||""}
 const parseDY=s=>{if(!s)return"";const t=Date.parse(String(s).replace(/-/g," "));return isNaN(t)?"":ymd(t)};
 function renderCur(){const el=$("cur");if(!el)return;const q=curQ();syncQHead();applySteps();renderSbar();
-  el.innerHTML=`<span class="cl">${q?`<b>${esc(q.no)}</b> · created by ${esc(nameOf(q.createdBy))}, ${esc(fmtTs(q.createdAt))}${q.updatedAt?` · updated by ${esc(nameOf(q.updatedBy))}`:""}`:`<b>New quotation</b> · fill the details, then add items below`}</span>
-    <span class="cb"><button class="btn sm" data-act="new">+ New quotation</button></span>`}
+  el.innerHTML=`<span class="cl">${q?`<b>${esc(q.no)}</b> · created by ${esc(nameOf(q.createdBy))}, ${esc(fmtTs(q.createdAt))}${q.updatedAt?` · updated by ${esc(nameOf(q.updatedBy))}`:""}`:`<b>${DM==="dc"?"New direct challan":DM==="pu"?"New purchase bill":"New quotation"}</b> · fill the details, then add items below`}</span>
+    <span class="cb"><button class="btn sm" data-act="new">${DM==="q"?"+ New quotation":"Clear form"}</button></span>`;dmHead()}
 $("cur").addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;const k=a.dataset.act;
   if(k==="new")newQuote();else if(k==="save")saveQuote(false);else if(k==="saveNew")saveQuote(true)});
 $("pvSave").onclick=()=>saveQuote(false);
@@ -2362,7 +2368,7 @@ function renderPurchase(){loadPS();if(!dbx){$("puList").innerHTML=`<div class="e
       <td class="l">${(p.lines||[]).slice(0,3).map(l=>esc(itemName(l.ser,l.item).name)+" × "+esc(l.qty)).join("<br>")}${(p.lines||[]).length>3?`<small>+${p.lines.length-3} more</small>`:""}</td><td><b>${money(+p.total||0)}</b></td><td class="l">${esc(nameOf(p.createdBy))}<small>${esc(fmtTs(p.createdAt))}</small></td>
       <td class="acts"><button class="btn sm" data-pued="${esc(p.id)}">${isAdm()||p.createdBy===ME.id?"Edit":"View"}</button>${isAdm()?`<button class="del" data-pux="${esc(p.id)}">Delete</button>`:""}</td></tr>`).join("")}</tbody>
     <tfoot><tr><td class="l" colspan="4">${list.length} bill${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></div>`:`<div class="empty">${PUR.length?"No bills match.":"No purchase bills yet. Tap <b>+ New purchase bill</b>. For stock you already have, choose <b>Opening stock</b> as the supplier."}</div>`}
-$("puNew").onclick=()=>{PF={id:null,sup:"",bill:"",date:ymd(),note:"",gst:"",frt:"",dsc:"",mot:"",motd:"",rnd:true,lines:[]};PF.lines.push(newLine());renderPurchase();$("pfSup").focus()};
+$("puNew").onclick=()=>{location.hash="newpurchase"};const puNewOld=()=>{PF={id:null,sup:"",bill:"",date:ymd(),note:"",gst:"",frt:"",dsc:"",mot:"",motd:"",rnd:true,lines:[]};PF.lines.push(newLine());renderPurchase();$("pfSup").focus()};
 $("pgPu").addEventListener("input",e=>{const t=e.target;if(t.id==="puQ"){puQ=t.value;renderPurchase();return}if(!PF)return;if(xtInput(t,PF,puUpdTot))return;
   const tr=t.closest("[data-li]");if(tr&&t.dataset.pn2){PF.lines[+tr.dataset.li][t.dataset.pn2]=t.value;puUpdTot();return}
   if(t.id==="pfFrt"){PF.frt=t.value;puUpdTot()}else if(t.id==="pfBill")PF.bill=t.value;else if(t.id==="pfNt")PF.note=t.value});
@@ -2542,7 +2548,7 @@ function vfOnChange(e){const t=e.target;
     renderVF(VF.kind);return}
   const m={vfCust:"cust",vfSup:"sup",vfDt:"date",vfGst:"gst",vfPm:"payMode",vfPi:"payImp"}[t.id];if(m){VF[m]=m==="gst"?+t.value:t.value;if(m==="gst")vfTot()}}
 function vfOnClick(e){const b=e.target.closest("button");if(!b)return;const d=b.dataset,pg=b.closest(".pg"),k=pg&&pg.dataset.xk;
-  if(b.id===k+"New"){if(k==="dc")newVF(k);else newRF(k);renderVF(k);return}
+  if(b.id===k+"New"){if(k==="dc"){location.hash="newchallan";return}newRF(k);renderVF(k);return}
   if(d.xv){const [kk,id]=d.xv.split(":"),x=xList(kk).find(y=>y.id===id);if(x)openVch(kk,x);return}
   if(d.xx){const [kk,id]=d.xx.split(":");xDel(kk,id,b);return}
   if(!VF)return;
@@ -2572,6 +2578,43 @@ function renderPR(){loadX();renderVF("pr");if(!dbx){$("prList").innerHTML=`<div 
   if(!xLoaded){$("prList").innerHTML=`<div class="empty">Loading…</div>`;return}const list=PRT.filter(x=>!prMon||String(x.date).startsWith(prMon));
   $("prList").innerHTML=list.length?xTable("pr",list):`<div class="empty">No purchase return${prMon?" in this month":""} yet.</div>`}
 
+
+/* ---------- one editor, three documents: quotation, direct challan, purchase bill (each keeps its own draft) ---------- */
+function setDM(m){if(m===DM)return;save();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const qopt=JSON.parse(JSON.stringify(S.opt||{}));DM=m;let x=null;try{x=JSON.parse(localStorage.getItem(dmKey(m)))}catch(e){}
+  if(x&&typeof x==="object"){S=Object.assign(fresh(),x);["dAll","disc","qty","cq","off","pvOff","pvSec","img","on","col","scol","mo","pick","un"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});S.opt=Object.assign(fresh().opt,S.opt)}
+  else{S=fresh();S.opt=Object.assign(fresh().opt,qopt);S.cqMig=1;S.pkMig=1;S.taxMig=1;resetQuote();S.payMode="Cash";markSaved()}
+  S.cur=null;if(m!=="q")loadPS();document.body.classList.toggle("dmdc",m==="dc");document.body.classList.toggle("dmpu",m==="pu");full()}
+function dmHead(){const t=document.querySelector("#ed h1.qt");if(t)t.textContent=DM==="dc"?"New Direct Challan":DM==="pu"?"New Purchase Bill":"Royal Electricals Quotation";
+  const l=$("qhNoL");if(l)l.textContent=DM==="dc"?"Challan No.":DM==="pu"?"Entry":"Quotation No.";
+  if(DM==="pu"){const s=$("qhSup");if(s&&document.activeElement!==s){s.innerHTML=`<option value="">Choose supplier…</option><option value="_open">Opening stock (no supplier)</option>`+SUP.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");s.value=S.sup||""}const bl=$("qhBill");if(bl&&document.activeElement!==bl)bl.value=S.bill||""}
+  if(DM==="dc"){$("qhWalk").checked=!!S.walk;const el=$("dmPay"),a=document.activeElement;if(!(a&&el.contains(a)))el.innerHTML=`<h3>Payment received now <span class="note" style="margin:0;font-weight:400">(leave blank if not paid)</span></h3>
+    <label class="f">Amount (₹)<input id="dpA" type="number" min="0" step="0.01" value="${esc(S.payAmt||"")}" placeholder="0"></label>
+    <label class="f">Mode<select id="dpM">${MODES.map(x=>`<option ${x===(S.payMode||"Cash")?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label class="f">Received in<select id="dpI">${impOpts(S.payImp===undefined?myImp():S.payImp)}</select></label>`}}
+$("qhSup").addEventListener("change",e=>{S.sup=e.target.value;save();applySteps();renderSbar()});
+$("qhBill").addEventListener("input",e=>{S.bill=e.target.value.slice(0,40);save()});
+$("qhWalk").addEventListener("change",e=>{S.walk=e.target.checked;save()});
+$("dmPay").addEventListener("input",e=>{const t=e.target;if(t.id==="dpA")S.payAmt=t.value;else if(t.id==="dpM")S.payMode=t.value;else if(t.id==="dpI")S.payImp=t.value;save()});
+/* the editor's ticked items with Qty become the voucher lines (rate = MRP per unit, with the Disc % entered) */
+function edLines(){const L=[];CAT.secs.forEach(sec=>sel(sec).forEach(c=>sec.items.forEach(it=>{if(!has(c,it)||!picked(c,it))return;const q=qv(c,it);if(!(q>0))return;
+  L.push({sec:sec.id,ser:c.id,item:it.id,name:it.desc,co:c.name,hsn:it.hsn||"",code:codeOf(c,it),qty:q,unit:unOf(c,it),rate:Math.round(mrpU(c,it)*100)/100,disc:+dOf(c,it)||0,amt:Math.round(amt(c,it)*100)/100})})));return L}
+async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choose the date first");return}
+  if(DM==="pu"&&!S.sup){toast("Step 2: choose the supplier");return}if(DM==="dc"&&!(S.cust&&S.cust.trim())){toast("Step 2: enter the customer");return}
+  const lines=edLines();if(!lines.length){toast("Nothing to save — choose a company and enter Qty");return}
+  const T=quoteTotals(),base={date:S.dateY,lines,sub:Math.round(T.tot*100)/100,dsc:+S.dsc||0,frt:+S.frt||0,gst:gstP(),gstAmt:Math.round(T.tax*100)/100,tax:+S.tax||0,mot:S.mot||"",motd:String(S.motd||"").trim().slice(0,120),rnd:S.rnd!==false,total:Math.round(T.grand*100)/100,note:""};
+  const pa=Math.round((+S.payAmt||0)*100)/100;if(DM==="dc"&&pa<0){toast("Amount cannot be negative");return}
+  b.disabled=true;const now=Date.now(),by=ME.id;
+  try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
+      resetQuote();S.sup="";S.bill="";markSaved();toast("Purchase bill saved — stock and supplier ledger updated");location.hash="purchase";return}
+    let custId="";if(!S.walk){try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}
+    const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),grp:c?grpOf(c)||"":S.grp||""};
+    if(pa>0)doc.pay={amount:pa,mode:MODES.includes(S.payMode)?S.payMode:"Cash",imp:S.payImp===undefined?myImp():(S.payImp||"")};
+    const {n,fy,id}=await nextSeq("dc");doc.no=`RE/DC/${fy.label}/${n}`;doc.fy=fy.code;doc.seq=n;
+    await dbx.doc("challans/"+id).set({...doc,createdBy:by,createdAt:now});
+    if(custId){await dbx.collection("ledger").doc().set({type:"sale",custId,amount:doc.total,date:doc.date,chId:id,quoteNo:doc.no,note:"",createdBy:by,createdAt:now});
+      if(doc.pay)await dbx.collection("ledger").doc().set({type:"payment",custId,amount:pa,date:doc.date,mode:doc.pay.mode,ref:"",quoteId:"",quoteNo:doc.no,chId:id,imp:doc.pay.imp,note:"Paid with the challan",createdBy:by,createdAt:now+1})}
+    resetQuote();S.payAmt="";S.walk=false;markSaved();toast(`${doc.no} saved — stock updated`);location.hash="challan";openVch("dc",{...doc,id,createdBy:by,createdAt:now})}
+  catch(err){console.warn(err);toast("Could not save — try again");b.disabled=false}}
 /* ---------- quotation-style totals box (freight & transport, discount & tax, round off) for challan and purchase bill ---------- */
 function xtLine(f){const T=purTot(f);return `Items ${money2(T.sub)} − Discount ${money2(T.dsc)} + Freight ${money2(T.frt)} = Taxable value ${money2(T.taxable)}${+f.gst?` · Tax @ ${+f.gst}% = ${money2(T.g)}`:""}${Math.abs(T.ro)>=0.005?` · Round off ${money2(T.ro)}`:""} → Grand total ${money2(T.t)}`}
 const xtrasHTML=f=>`<div class="formcard extras xvx"><h3>Freight &amp; transport</h3>
@@ -2822,11 +2865,11 @@ $("dlgSave").onclick=async()=>{if(!canWrite())return;const v=k=>($(k)?$(k).value
       S.cust=name.slice(0,120);S.mob=mob;S.site=v("dAddr");S.grp=g?g.name:S.grp}
     save();closeDlg();syncQHead()}catch(e){wErr(e)}finally{b.disabled=false}};
 /* ---------- routes ---------- */
-const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",sreturn:"sr",preturn:"pr",imprest:"im"},PCLS=["dc","sr","pr","im","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
+const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",newchallan:"q",newpurchase:"q",sreturn:"sr",preturn:"pr",imprest:"im"},PCLS=["dc","sr","pr","im","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
 function drawPage(pg){switch(pg){case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"pu":renderPurchase();break;case"sa":renderSales();break;case"sp":renderSPay();break;case"sl":renderSLedger();break;case"su":renderSuppliers();break;case"st":renderStock();break;case"dc":renderDC();break;case"sr":renderSR();break;case"pr":renderPR();break;case"im":renderImp();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
 function route(){const h=location.hash.slice(1),b=document.body.classList;let pg=PAGES[h]??"q";
   if(lvSkip){lvSkip=false}
-  else if((curPg==="q"||curPg==="pv")&&pg!=="q"&&pg!=="pv"&&hasContent()){const target=location.hash||"#";history.replaceState(null,"",curPg==="pv"?"#preview":location.pathname+location.search);
+  else if((curPg==="q"||curPg==="pv")&&pg!=="q"&&pg!=="pv"&&DM==="q"&&hasContent()){const target=location.hash||"#";history.replaceState(null,"",curPg==="pv"?"#preview":location.pathname+location.search);
     askLeave(()=>{lvSkip=true;location.hash=target});return}
   if(pg==="qv"&&!vid){location.hash="saved";return}
   if(pg==="ce"&&!meReady){return}
@@ -2835,12 +2878,13 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if((pg==="hr"||pg==="bk")&&!staffReady){loadHR();return}
   if(pg==="bk"&&!isAdm()){lvSkip=true;location.hash="";toast("Backup is for admins only");return}
   if(pg==="hr"&&!canPunch()){lvSkip=true;location.hash="work";toast("Attendance is for admins and attendance in-charge only");return}
+  if(pg==="q"||pg==="pv"){const nm=pg==="q"&&h==="newchallan"?"dc":pg==="q"&&h==="newpurchase"?"pu":"q";if(nm!==DM)setDM(nm)}
   editN=pg==="ce";if(pg==="ce"&&!S.secSel)S.secSel=CAT.secs[0].id;
   if(pg!=="le")$("stD").hidden=true;
   if(pg==="le"&&curPg!=="le"){if(!lKeep){lcid="";lForm=false;lMode="i";lView="run";lFrom="";lTo=""}lKeep=false}
   curPg=pg;
   PCLS.forEach(k=>b.toggle(k,k===pg));
-  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");$("navSa").classList.toggle("on",pg==="sa");$("navDc").classList.toggle("on",pg==="dc");$("navSr").classList.toggle("on",pg==="sr");$("navPr").classList.toggle("on",pg==="pr");$("navIm").classList.toggle("on",pg==="im");$("navSp").classList.toggle("on",pg==="sp");$("navSl").classList.toggle("on",pg==="sl");setModule(pg);
+  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");$("navSa").classList.toggle("on",pg==="sa");$("navDc").classList.toggle("on",pg==="dc");$("navSr").classList.toggle("on",pg==="sr");$("navPr").classList.toggle("on",pg==="pr");$("navIm").classList.toggle("on",pg==="im");$("navSp").classList.toggle("on",pg==="sp");$("navSl").classList.toggle("on",pg==="sl");setModule(pg==="q"&&DM!=="q"?DM:pg);if(pg==="q"&&DM!=="q"){$("rHome").classList.remove("on");$(DM==="dc"?"navDc":"navPu").classList.add("on")}
   renderPills();drawPage(pg);window.scrollTo(0,0)}
 $("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navPu").onclick=()=>{location.hash="purchase"};$("navSu").onclick=()=>{location.hash="suppliers"};$("navSt").onclick=()=>{location.hash="stock"};$("navSa").onclick=()=>{location.hash="sales"};$("navSp").onclick=()=>{location.hash="spayments"};$("navSl").onclick=()=>{location.hash="sledger"};$("navDc").onclick=()=>{location.hash="challan"};$("navSr").onclick=()=>{location.hash="sreturn"};$("navPr").onclick=()=>{location.hash="preturn"};$("navIm").onclick=()=>{location.hash="imprest"};
 /* main menu: Quotation / Accounts / HR & Payroll — each opens the page last used in it */
