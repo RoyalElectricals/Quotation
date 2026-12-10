@@ -197,8 +197,8 @@ label.f input,label.f textarea{font:inherit;font-size:16px;padding:8px 12px;bord
 #sv,#qv{display:none}
 body.sv #ed,body.qv #ed,body.sv #pv,body.qv #pv{display:none}body.sv #sv,body.qv #qv{display:block}
 body:not(.q) .top .search,body:not(.q) .pills{visibility:hidden}
-.pg{display:none}body.up #pgU,body.cu #pgC,body.le #pgL,body.pa #pgP,body.mw #pgW,body.hr #pgH,body.bk #pgB,body.pu #pgPu,body.su #pgSu,body.st #pgSt,body.sa #pgSa,body.sp #pgSp,body.sl #pgSl,body.dc #pgDc,body.sr #pgSr,body.pr #pgPr,body.im #pgIm{display:block}
-body.up #ed,body.cu #ed,body.le #ed,body.pa #ed,body.mw #ed,body.hr #ed,body.bk #ed,body.pu #ed,body.su #ed,body.st #ed,body.sa #ed,body.sp #ed,body.sl #ed,body.dc #ed,body.sr #ed,body.pr #ed,body.im #ed{display:none}
+.pg{display:none}body.up #pgU,body.cu #pgC,body.le #pgL,body.pa #pgP,body.mw #pgW,body.hr #pgH,body.bk #pgB,body.pu #pgPu,body.su #pgSu,body.st #pgSt,body.sa #pgSa,body.sp #pgSp,body.ex #pgEx,body.sl #pgSl,body.dc #pgDc,body.sr #pgSr,body.pr #pgPr,body.im #pgIm{display:block}
+body.up #ed,body.cu #ed,body.le #ed,body.pa #ed,body.mw #ed,body.hr #ed,body.bk #ed,body.pu #ed,body.su #ed,body.st #ed,body.sa #ed,body.sp #ed,body.ex #ed,body.sl #ed,body.dc #ed,body.sr #ed,body.pr #ed,body.im #ed{display:none}
 .rail button{min-height:62px}
 .qhead{margin:0 0 12px;padding:12px 14px 14px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(18,53,90,.08)}
 .qhead .curbar{margin:0 0 10px;padding:0;background:none;border:0}
@@ -359,6 +359,8 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .mxt input{width:74px;font:inherit;font-size:13px;padding:5px 6px;border:1px solid #d5dde8;border-radius:7px;text-align:right}.mxt .mxq{border-color:#f2c94c;background:#fffbea}.mxt .mxa{font-size:12px;font-weight:700;color:#12355a;white-space:nowrap}
 #sec-misc .split{grid-template-columns:1fr}#sec-misc .cpick{display:none}
 .msc td{padding:5px 6px}.msc .mxd{min-width:260px}.msc tr.mfree td{background:#fffbea}.msc .fdi{width:100%;text-align:left;font:inherit;font-weight:600;padding:7px 9px;border:1.5px dashed #f2a93b;border-radius:8px;background:#fff}
+.imset{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.imset b{font-size:13px;color:#12355a}.imsep{width:10px}
+.exf{grid-template-columns:repeat(5,minmax(0,1fr))}.exh{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.exh span{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:13px}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -691,7 +693,8 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     <button id="navSl"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Supplier Ledger</span></button>
     <button id="navPu"><svg viewBox="0 0 24 24"><path d="M3 4h2l2.5 11h11L21 7H7"/><circle cx="9" cy="19" r="1.5"/><circle cx="17" cy="19" r="1.5"/></svg><span>Purchase</span></button>
     <button id="navPr"><svg viewBox="0 0 24 24"><path d="M15 14l5-5-5-5"/><path d="M20 9H10a6 6 0 0 0 0 12h3"/></svg><span>Purchase Return</span></button></span>
-    <span class="sgg"><button id="navIm"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.5"/><path d="M7 3h10"/></svg><span>Imprest A/c</span></button>
+    <span class="sgg"><button id="navEx"><svg viewBox="0 0 24 24"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6M9 16h3"/></svg><span>Expenses</span></button>
+    <button id="navIm"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18"/><circle cx="16" cy="14.5" r="1.5"/><path d="M7 3h10"/></svg><span>Imprest A/c</span></button>
     <button id="navSt"><svg viewBox="0 0 24 24"><path d="M3 7l9-4 9 4-9 4z"/><path d="M3 7v10l9 4 9-4V7"/><path d="M12 11v10"/></svg><span>Stock</span></button>
     <button id="navE" hidden><svg viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16z"/><path d="M13 7l4 4"/></svg><span>Rate List</span></button></span>
     </div>
@@ -869,6 +872,12 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       <div id="prForm"></div>
       <div class="svbar"><b style="align-self:center">Purchase returns</b><input type="month" id="prMon" class="sel" aria-label="Month"></div>
       <div id="prList"></div>
+    </section>
+    <section id="pgEx" class="pg">
+      <div class="hrow"><div><h1>Expenses</h1><p class="sub">Book every shop expense here. Paid from an employee's Imprest A/c, it comes off that employee's imprest balance; otherwise it is paid by the owner / bank.</p></div></div>
+      <div id="exForm"></div>
+      <div class="svbar"><b style="align-self:center">Expense list</b><select id="exHead" class="sel" aria-label="Expense head"></select><select id="exFrom" class="sel" aria-label="Paid from"></select><input type="month" id="exMon" class="sel" aria-label="Month"></div>
+      <div id="exList"></div>
     </section>
     <section id="pgIm" class="pg">
       <div class="hrow"><div><h1>Imprest A/c</h1><p class="sub">Shop money held by each employee: payments they receive come in; expenses, supplier payments, salary adjustment and cash handed over go out.</p></div></div>
@@ -2859,7 +2868,7 @@ function slipAll(){const ym=hMon||ymNow(),list=STAFF.filter(s=>+(SAL[s.id]||{}).
   openDoc(`Salary slips · ${ymLabel(ym)} · ${list.length} staff`,list.map(s=>slipHTML(s,ym)),`Salary-Slips-${ym}`)}
 
 /* ---------- Imprest A/c: money held by each employee ---------- */
-const IMPK={in:"Cash given to employee",expense:"Expense",salary:"Adjusted against salary",deposit:"Handed over to owner / bank",supplier:"Paid to supplier"};
+const IMPK={expense:"Expense",supplier:"Paid to supplier",salary:"Adjusted against salary",in:"Cash given to employee",deposit:"Handed over to owner / bank"};
 const EXPH=["Tea / refreshment","Transport / freight","Labour","Stationery","Electricity bill","Rent","Repair & maintenance","Petrol","Other"];
 function impRows(sid){const r=[],p=(d,a,dir,t,o)=>r.push({d:d||"",a:+a||0,dir,t,ts:(o&&o.createdAt)||0,...o});
   LED.forEach(e=>{if(e.type==="payment"&&e.imp===sid)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||"Cash"}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
@@ -2871,14 +2880,14 @@ function impRows(sid){const r=[],p=(d,a,dir,t,o)=>r.push({d:d||"",a:+a||0,dir,t,
 function impStat(sid){let i=0,o=0;impRows(sid).forEach(x=>{if(x.dir==="in")i+=x.a;else o+=x.a});return{i,o,bal:i-o}}
 function renderImp(){loadX();const el=$("imBody");if(!dbx){el.innerHTML=`<div class="empty">Please sign in.</div>`;return}
   if(!xLoaded||!psLoaded||!staffReady){el.innerHTML=`<div class="empty">Loading…</div>`;return}
-  const adm=isAdm(),me=myStaff(),list=adm?STAFF:STAFF.filter(s=>me&&s.id===me.id);
+  const adm=isAdm(),me=myStaff(),list=STAFF;
   if(!list.length){el.innerHTML=`<div class="empty">${adm?"Add staff in User Data first.":"Your account is not in the staff list yet — ask the admin."}</div>`;return}
-  if(!adm&&me)impSel=me.id;if(impSel&&!list.some(s=>s.id===impSel))impSel="";
+  if(impSel&&!list.some(s=>s.id===impSel))impSel="";
   const all=list.map(s=>({s,...impStat(s.id)})),tot=all.reduce((a,x)=>a+x.bal,0);
-  let h=`<div class="stats"><div class="stat"><span>${adm?"Cash with all staff":"Cash with you"}</span><b>${money(tot)}</b><small>imprest balance</small></div></div>
+  let h=`<div class="stats"><div class="stat"><span>Cash with all staff</span><b>${money(tot)}</b><small>imprest balance</small></div></div>
     <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Employee</th><th>Received in</th><th>Spent / adjusted</th><th>Balance with employee</th><th></th></tr></thead><tbody>${all.map(x=>`<tr class="${x.s.id===impSel?"sel":""}"><td class="l"><b>${esc(x.s.name)}</b><small>${esc(x.s.desig||x.s.role||"")}</small></td><td>${money(x.i)}</td><td>${money(x.o)}</td><td class="${x.bal<-0.5?"due":""}"><b>${money(x.bal)}</b></td><td class="acts"><button class="btn sm pri" data-ims="${esc(x.s.id)}">Open A/c</button></td></tr>`).join("")}</tbody></table></div></div>`;
   if(impSel){const s=SMAP[impSel],rows=impRows(impSel);let bal=0;const f=impF;
-    h+=`<div class="lcard" style="margin-top:14px"><div><b>${esc(s.name)} — Imprest A/c</b><small>Money received by ${esc(s.name)} for the shop, and how it was used</small></div><div class="cb"><button class="btn sm pri" data-imn="1">+ Record use / cash given</button></div></div>
+    h+=`<div class="lcard" style="margin-top:14px"><div><b>${esc(s.name)} — Imprest A/c</b><small>Money received by ${esc(s.name)} for the shop, and how it was used</small></div><div class="cb imset"><b>Settle:</b><button class="btn sm pri" data-imn="expense">Expense</button><button class="btn sm pri" data-imn="supplier">Supplier payment</button>${adm?`<button class="btn sm pri" data-imn="salary">Adjust in salary</button>`:""}<span class="imsep"></span><button class="btn sm" data-imn="in">+ Cash given</button><button class="btn sm" data-imn="deposit">Handed to owner / bank</button></div></div>
     ${f?`<div class="formcard"><h2>Imprest entry — ${esc(s.name)}</h2>
       <label class="f">Type<select id="imK">${Object.entries(IMPK).filter(([k])=>adm||k!=="salary").map(([k,v])=>`<option value="${k}" ${f.kind===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
       <label class="f">Date<input id="imD" type="date" value="${esc(f.date)}"></label><label class="f">Amount (₹) *<input id="imA" type="number" min="0" step="any" value="${esc(f.amount)}"></label>
@@ -2892,7 +2901,7 @@ function renderImp(){loadX();const el=$("imBody");if(!dbx){el.innerHTML=`<div cl
   el.innerHTML=h}
 $("pgIm").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.ims){impSel=d.ims;impF=null;renderImp();return}
-  if(d.imn){impF={kind:"expense",date:ymd(),amount:"",head:EXPH[0],ym:ymNow(),sup:"",note:""};renderImp();return}
+  if(d.imn){impF={kind:IMPK[d.imn]?d.imn:"expense",date:ymd(),amount:"",head:EXPH[0],ym:ymNow(),sup:"",note:""};renderImp();return}
   if(b.id==="imCx"){impF=null;renderImp();return}
   if(d.imx){if(!armed(b))return;try{await dbx.doc("imprest/"+d.imx).delete();toast("Entry deleted")}catch(err){toast("Could not delete")}return}
   if(b.id==="imSv"){if(!canWrite())return;const f=impF,amount=Math.round((+$("imA").value||0)*100)/100;f.note=$("imN").value;if(!(amount>0)){toast("Enter the amount");return}
@@ -2905,6 +2914,43 @@ $("pgIm").addEventListener("click",async e=>{const b=e.target.closest("button");
 $("pgIm").addEventListener("change",e=>{const t=e.target;if(!impF)return;if(t.id==="imK"){impF.kind=t.value;impF.date=$("imD").value;impF.amount=$("imA").value;impF.note=$("imN").value;renderImp()}else if(t.id==="imH")impF.head=t.value;else if(t.id==="imY")impF.ym=t.value;else if(t.id==="imS")impF.sup=t.value;else if(t.id==="imD")impF.date=t.value});
 $("pgIm").addEventListener("input",e=>{const t=e.target;if(!impF)return;if(t.id==="imA")impF.amount=t.value;else if(t.id==="imN")impF.note=t.value});
 
+
+/* ---------- Expenses: every expense, paid from an imprest or by the owner / bank ---------- */
+let exF=null,exHead="",exFrom="",exMon="";
+const exList=()=>IMP.filter(x=>x.kind==="expense");
+function renderExp(){loadX();if(!dbx){$("exList").innerHTML=`<div class="empty">Please sign in.</div>`;return}
+  if(!exF)exF={date:ymd(),head:EXPH[0],amount:"",from:myImp(),mode:"Cash",note:""};const f=exF,a=document.activeElement,fb=$("exForm");
+  if(!(a&&fb.contains(a)))fb.innerHTML=`<div class="formcard exf"><h2>Book an expense</h2>
+    <label class="f">Date<input id="efD" type="date" value="${esc(f.date)}"></label>
+    <label class="f">Expense head<select id="efH">${EXPH.map(x=>`<option ${x===f.head?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+    <label class="f">Amount (₹) *<input id="efA" type="number" min="0" step="0.01" value="${esc(f.amount)}" placeholder="0"></label>
+    <label class="f">Paid from<select id="efF">${impOpts(f.from)}</select></label>
+    <label class="f" ${f.from?"hidden":""}>Mode<select id="efM">${["Cash","UPI","Cheque","Bank Transfer","Other"].map(x=>`<option ${x===f.mode?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label class="f" style="grid-column:1/-1">Note / details<input id="efN" maxlength="200" value="${esc(f.note)}" placeholder="e.g. Tempo to Okhla site, tea for labour"></label>
+    <div class="facts"><button class="btn pri" id="efSv">Save expense</button></div></div>`;
+  const hs=[...new Set([...EXPH,...exList().map(x=>x.head).filter(Boolean)])];
+  $("exHead").innerHTML=`<option value="">All heads</option>`+hs.map(x=>`<option ${x===exHead?"selected":""}>${esc(x)}</option>`).join("");
+  $("exFrom").innerHTML=`<option value="">Paid from: all</option><option value="_own" ${exFrom==="_own"?"selected":""}>Owner / bank</option>`+STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===exFrom?"selected":""}>${esc(s.name)} — imprest</option>`).join("");
+  $("exMon").value=exMon;
+  if(!xLoaded){$("exList").innerHTML=`<div class="empty">Loading…</div>`;return}
+  const list=exList().filter(x=>(!exMon||String(x.date).startsWith(exMon))&&(!exHead||x.head===exHead)&&(!exFrom||(exFrom==="_own"?!x.staff:x.staff===exFrom)));
+  const tot=list.reduce((s,x)=>s+(+x.amount||0),0),byH={};list.forEach(x=>{const k=x.head||"Other";byH[k]=(byH[k]||0)+(+x.amount||0)});
+  const imp=list.filter(x=>x.staff).reduce((s,x)=>s+(+x.amount||0),0);
+  $("exList").innerHTML=`<div class="stats"><div class="stat"><span>Total expenses</span><b>${money(tot)}</b><small>${exMon?esc(ymLabel(exMon)):"all time"} · ${list.length} entries</small></div><div class="stat"><span>From imprest</span><b>${money(imp)}</b><small>paid by staff</small></div><div class="stat"><span>Owner / bank</span><b>${money(tot-imp)}</b><small>paid directly</small></div></div>
+    ${Object.keys(byH).length?`<div class="exh">${Object.entries(byH).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span><b>${esc(k)}</b> ${money(v)}</span>`).join("")}</div>`:""}
+    ${list.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Date</th><th>Head</th><th>Details</th><th>Paid from</th><th>Amount</th><th>Entered by</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td class="l">${esc(fmtD(x.date))}</td><td class="l"><b>${esc(x.head||"Other")}</b></td><td class="l">${esc(x.note||"—")}</td>
+      <td class="l">${x.staff?esc(staffName(x.staff))+"’s imprest":"Owner / bank"+(x.mode?" · "+esc(x.mode):"")}</td><td><b>${money2(+x.amount||0)}</b></td><td class="l">${esc(nameOf(x.createdBy))}<small>${esc(fmtTs(x.createdAt))}</small></td>
+      <td class="acts">${isAdm()?`<button class="del" data-exx="${esc(x.id)}">Delete</button>`:""}</td></tr>`).join("")}</tbody>
+      <tfoot><tr><td class="l" colspan="4">Total</td><td>${money2(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></div>`:`<div class="empty">No expense${exMon?" in this month":""} yet.</div>`}`}
+$("pgEx").addEventListener("input",e=>{const t=e.target;if(!exF)return;const m={efD:"date",efA:"amount",efN:"note"}[t.id];if(m)exF[m]=t.value});
+$("pgEx").addEventListener("change",e=>{const t=e.target;
+  if(t.id==="exHead"){exHead=t.value;renderExp();return}if(t.id==="exFrom"){exFrom=t.value;renderExp();return}if(t.id==="exMon"){exMon=t.value;renderExp();return}
+  if(!exF)return;if(t.id==="efH")exF.head=t.value;else if(t.id==="efM")exF.mode=t.value;else if(t.id==="efD")exF.date=t.value;else if(t.id==="efF"){exF.from=t.value;const m=$("efM");if(m)m.closest("label").hidden=!!t.value}});
+$("pgEx").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.exx){if(!isAdm()||!armed(b))return;try{await dbx.doc("imprest/"+b.dataset.exx).delete();toast("Expense deleted")}catch(err){toast("Could not delete")}return}
+  if(b.id==="efSv"){if(!canWrite())return;const f=exF,amount=Math.round((+$("efA").value||0)*100)/100;if(!(amount>0)){toast("Enter the amount");$("efA").focus();return}
+    b.disabled=true;try{await dbx.collection("imprest").doc().set({staff:f.from||"",kind:"expense",date:$("efD").value||ymd(),amount,head:f.head,mode:f.from?"":f.mode,ym:"",note:String($("efN").value||"").trim().slice(0,200),createdBy:ME.id,createdAt:Date.now()});
+      toast("Expense saved"+(f.from?" — taken from "+staffName(f.from)+"’s imprest":""));exF={date:f.date,head:f.head,amount:"",from:f.from,mode:f.mode,note:""};$("exForm").innerHTML="";renderExp()}catch(err){toast("Could not save");b.disabled=false}}});
 /* ---------- Customer Directory: bulk upload with an Excel template (admins only) ---------- */
 const BK_COLS=["Customer / Site Name *","Group / Builder","Mobile","Address","GSTIN","Note"];let BK=[];
 async function xlsxLib(){if(!window.XLSX)await loadJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");if(!window.XLSX)throw new Error("lib")}
@@ -2968,8 +3014,8 @@ $("dlgSave").onclick=async()=>{if(!canWrite())return;const v=k=>($(k)?$(k).value
       S.cust=name.slice(0,120);S.mob=mob;S.site=v("dAddr");S.grp=g?g.name:S.grp}
     save();closeDlg();syncQHead()}catch(e){wErr(e)}finally{b.disabled=false}};
 /* ---------- routes ---------- */
-const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",newchallan:"q",newpurchase:"q",sreturn:"sr",preturn:"pr",imprest:"im"},PCLS=["dc","sr","pr","im","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
-function drawPage(pg){switch(pg){case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"pu":renderPurchase();break;case"sa":renderSales();break;case"sp":renderSPay();break;case"sl":renderSLedger();break;case"su":renderSuppliers();break;case"st":renderStock();break;case"dc":renderDC();break;case"sr":renderSR();break;case"pr":renderPR();break;case"im":renderImp();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
+const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",newchallan:"q",newpurchase:"q",sreturn:"sr",preturn:"pr",imprest:"im",expenses:"ex"},PCLS=["dc","sr","pr","im","ex","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
+function drawPage(pg){switch(pg){case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"pu":renderPurchase();break;case"sa":renderSales();break;case"sp":renderSPay();break;case"sl":renderSLedger();break;case"su":renderSuppliers();break;case"st":renderStock();break;case"dc":renderDC();break;case"sr":renderSR();break;case"pr":renderPR();break;case"im":renderImp();break;case"ex":renderExp();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
 function route(){const h=location.hash.slice(1),b=document.body.classList;let pg=PAGES[h]??"q";
   if(lvSkip){lvSkip=false}
   else if((curPg==="q"||curPg==="pv")&&pg!=="q"&&pg!=="pv"&&DM==="q"&&hasContent()){const target=location.hash||"#";history.replaceState(null,"",curPg==="pv"?"#preview":location.pathname+location.search);
@@ -2987,12 +3033,12 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if(pg==="le"&&curPg!=="le"){if(!lKeep){lcid="";lForm=false;lMode="i";lView="run";lFrom="";lTo=""}lKeep=false}
   curPg=pg;
   PCLS.forEach(k=>b.toggle(k,k===pg));
-  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");$("navSa").classList.toggle("on",pg==="sa");$("navDc").classList.toggle("on",pg==="dc");$("navSr").classList.toggle("on",pg==="sr");$("navPr").classList.toggle("on",pg==="pr");$("navIm").classList.toggle("on",pg==="im");$("navSp").classList.toggle("on",pg==="sp");$("navSl").classList.toggle("on",pg==="sl");setModule(pg==="q"&&DM!=="q"?DM:pg);if(pg==="q"&&DM!=="q"){$("rHome").classList.remove("on");$(DM==="dc"?"navDc":"navPu").classList.add("on")}
+  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");$("navSa").classList.toggle("on",pg==="sa");$("navDc").classList.toggle("on",pg==="dc");$("navSr").classList.toggle("on",pg==="sr");$("navPr").classList.toggle("on",pg==="pr");$("navIm").classList.toggle("on",pg==="im");$("navEx").classList.toggle("on",pg==="ex");$("navSp").classList.toggle("on",pg==="sp");$("navSl").classList.toggle("on",pg==="sl");setModule(pg==="q"&&DM!=="q"?DM:pg);if(pg==="q"&&DM!=="q"){$("rHome").classList.remove("on");$(DM==="dc"?"navDc":"navPu").classList.add("on")}
   renderPills();drawPage(pg);window.scrollTo(0,0)}
-$("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navPu").onclick=()=>{location.hash="purchase"};$("navSu").onclick=()=>{location.hash="suppliers"};$("navSt").onclick=()=>{location.hash="stock"};$("navSa").onclick=()=>{location.hash="sales"};$("navSp").onclick=()=>{location.hash="spayments"};$("navSl").onclick=()=>{location.hash="sledger"};$("navDc").onclick=()=>{location.hash="challan"};$("navSr").onclick=()=>{location.hash="sreturn"};$("navPr").onclick=()=>{location.hash="preturn"};$("navIm").onclick=()=>{location.hash="imprest"};
+$("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navPu").onclick=()=>{location.hash="purchase"};$("navSu").onclick=()=>{location.hash="suppliers"};$("navSt").onclick=()=>{location.hash="stock"};$("navSa").onclick=()=>{location.hash="sales"};$("navSp").onclick=()=>{location.hash="spayments"};$("navSl").onclick=()=>{location.hash="sledger"};$("navDc").onclick=()=>{location.hash="challan"};$("navSr").onclick=()=>{location.hash="sreturn"};$("navPr").onclick=()=>{location.hash="preturn"};$("navIm").onclick=()=>{location.hash="imprest"};$("navEx").onclick=()=>{location.hash="expenses"};
 /* main menu: Quotation / Accounts / HR & Payroll — each opens the page last used in it */
-const MODP={q:["q","pv","sv","qv"],a:["cu","le","pa","sa","dc","sr","pu","su","sp","sl","pr","im","st","ce"],h:["mw","hr","up"]},MODH={q:"",a:"customers",h:"work"},MODLAST={};
-const PG2H={q:"",pv:"preview",sv:"saved",qv:"saved",cu:"customers",le:"ledger",pa:"payments",pu:"purchase",su:"suppliers",st:"stock",sa:"sales",sp:"spayments",sl:"sledger",dc:"challan",sr:"sreturn",pr:"preturn",im:"imprest",ce:"catalog",mw:"work",hr:"hr",up:"users"};
+const MODP={q:["q","pv","sv","qv"],a:["cu","le","pa","sa","dc","sr","pu","su","sp","sl","pr","ex","im","st","ce"],h:["mw","hr","up"]},MODH={q:"",a:"customers",h:"work"},MODLAST={};
+const PG2H={q:"",pv:"preview",sv:"saved",qv:"saved",cu:"customers",le:"ledger",pa:"payments",pu:"purchase",su:"suppliers",st:"stock",sa:"sales",sp:"spayments",sl:"sledger",dc:"challan",sr:"sreturn",pr:"preturn",im:"imprest",ex:"expenses",ce:"catalog",mw:"work",hr:"hr",up:"users"};
 function setModule(pg){const m=Object.keys(MODP).find(k=>MODP[k].includes(pg))||"";if(m)MODLAST[m]=PG2H[pg];
   [["q","mQ"],["a","mA"],["h","mH"]].forEach(([k,id])=>$(id).classList.toggle("on",k===m));
   document.querySelectorAll("#subnav .sng").forEach(x=>x.classList.toggle("on",x.dataset.mod===m));$("subnav").hidden=!m}
