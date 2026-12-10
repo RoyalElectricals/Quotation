@@ -361,6 +361,7 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .msc td{padding:5px 6px}.msc .mxd{min-width:260px}.msc tr.mfree td{background:#fffbea}.msc .fdi{width:100%;text-align:left;font:inherit;font-weight:600;padding:7px 9px;border:1.5px dashed #f2a93b;border-radius:8px;background:#fff}
 .imset{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.imset b{font-size:13px;color:#12355a}.imsep{width:10px}
 .exf{grid-template-columns:repeat(5,minmax(0,1fr))}.exh{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.exh span{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:13px}
+.nhrow{display:flex;gap:6px}.nhrow input{flex:1;min-width:0}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -2891,7 +2892,7 @@ function renderImp(){loadX();const el=$("imBody");if(!dbx){el.innerHTML=`<div cl
     ${f?`<div class="formcard"><h2>Imprest entry — ${esc(s.name)}</h2>
       <label class="f">Type<select id="imK">${Object.entries(IMPK).filter(([k])=>adm||k!=="salary").map(([k,v])=>`<option value="${k}" ${f.kind===k?"selected":""}>${esc(v)}</option>`).join("")}</select></label>
       <label class="f">Date<input id="imD" type="date" value="${esc(f.date)}"></label><label class="f">Amount (₹) *<input id="imA" type="number" min="0" step="any" value="${esc(f.amount)}"></label>
-      ${f.kind==="expense"?`<label class="f">Expense head<select id="imH">${EXPH.map(x=>`<option ${f.head===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`:""}
+      ${f.kind==="expense"?`<label class="f">Expense head<select id="imH">${exHeads().map(x=>`<option ${f.head===x?"selected":""}>${esc(x)}</option>`).join("")}</select></label>`:""}
       ${f.kind==="salary"?`<label class="f">Salary month<input id="imY" type="month" value="${esc(f.ym)}"></label>`:""}
       ${f.kind==="supplier"?`<label class="f">Supplier *<select id="imS">${supOpts(f.sup)}</select></label><label class="f">Mode<select id="imM"><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Other</option></select></label>`:""}
       <label class="f">Note<input id="imN" maxlength="200" value="${esc(f.note)}"></label>
@@ -2901,7 +2902,7 @@ function renderImp(){loadX();const el=$("imBody");if(!dbx){el.innerHTML=`<div cl
   el.innerHTML=h}
 $("pgIm").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.ims){impSel=d.ims;impF=null;renderImp();return}
-  if(d.imn){impF={kind:IMPK[d.imn]?d.imn:"expense",date:ymd(),amount:"",head:EXPH[0],ym:ymNow(),sup:"",note:""};renderImp();return}
+  if(d.imn){loadExh();impF={kind:IMPK[d.imn]?d.imn:"expense",date:ymd(),amount:"",head:EXPH[0],ym:ymNow(),sup:"",note:""};renderImp();return}
   if(b.id==="imCx"){impF=null;renderImp();return}
   if(d.imx){if(!armed(b))return;try{await dbx.doc("imprest/"+d.imx).delete();toast("Entry deleted")}catch(err){toast("Could not delete")}return}
   if(b.id==="imSv"){if(!canWrite())return;const f=impF,amount=Math.round((+$("imA").value||0)*100)/100;f.note=$("imN").value;if(!(amount>0)){toast("Enter the amount");return}
@@ -2916,41 +2917,51 @@ $("pgIm").addEventListener("input",e=>{const t=e.target;if(!impF)return;if(t.id=
 
 
 /* ---------- Expenses: every expense, paid from an imprest or by the owner / bank ---------- */
-let exF=null,exHead="",exFrom="",exMon="";
+let exF=null,exHead="",exFrom="",exMon="",EXH=[],exhOn=false,exNew=false;
 const exList=()=>IMP.filter(x=>x.kind==="expense");
-function renderExp(){loadX();if(!dbx){$("exList").innerHTML=`<div class="empty">Please sign in.</div>`;return}
-  if(!exF)exF={date:ymd(),head:EXPH[0],amount:"",from:myImp(),mode:"Cash",note:""};const f=exF,a=document.activeElement,fb=$("exForm");
+const exHeads=()=>[...new Set([...EXPH.filter(x=>x!=="Other"),...EXH.map(x=>x.name),...exList().map(x=>x.head).filter(Boolean),"Other"])];
+/* how an expense was paid: an employee's imprest, shop cash, or bank */
+const exPay=x=>x.staff?"imp":(x.mode||"Cash")==="Cash"?"cash":"bank";
+const BANKM=["UPI","Bank Transfer","Cheque","Card"];
+function loadExh(){if(!dbx||exhOn)return;exhOn=true;dbx.collection("exheads").onSnapshot(s=>{EXH=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).sort((a,b)=>String(a.name).localeCompare(b.name));if(curPg==="ex")renderExp()},()=>{})}
+function renderExp(){loadX();loadExh();if(!dbx){$("exList").innerHTML=`<div class="empty">Please sign in.</div>`;return}
+  if(!exF)exF={date:ymd(),head:EXPH[0],amount:"",from:myImp()||"_cash",mode:"UPI",note:""};const f=exF,a=document.activeElement,fb=$("exForm");
   if(!(a&&fb.contains(a)))fb.innerHTML=`<div class="formcard exf"><h2>Book an expense</h2>
     <label class="f">Date<input id="efD" type="date" value="${esc(f.date)}"></label>
-    <label class="f">Expense head<select id="efH">${EXPH.map(x=>`<option ${x===f.head?"selected":""}>${esc(x)}</option>`).join("")}</select></label>
+    <label class="f"><span class="lrow"><span>Expense head</span><button type="button" class="lnkb" id="efNH">+ New head</button></span>${exNew?`<span class="nhrow"><input id="efHN" maxlength="40" placeholder="New head, e.g. Mobile recharge"><button type="button" class="btn sm pri" id="efHS">Add</button><button type="button" class="btn sm" id="efHX">×</button></span>`:`<select id="efH">${exHeads().map(x=>`<option ${x===f.head?"selected":""}>${esc(x)}</option>`).join("")}</select>`}</label>
     <label class="f">Amount (₹) *<input id="efA" type="number" min="0" step="0.01" value="${esc(f.amount)}" placeholder="0"></label>
-    <label class="f">Paid from<select id="efF">${impOpts(f.from)}</select></label>
-    <label class="f" ${f.from?"hidden":""}>Mode<select id="efM">${["Cash","UPI","Cheque","Bank Transfer","Other"].map(x=>`<option ${x===f.mode?"selected":""}>${x}</option>`).join("")}</select></label>
+    <label class="f">Paid from<select id="efF"><optgroup label="Shop"><option value="_cash" ${f.from==="_cash"?"selected":""}>Cash</option><option value="_bank" ${f.from==="_bank"?"selected":""}>Bank</option></optgroup><optgroup label="Employee imprest">${STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===f.from?"selected":""}>${esc(s.name)} — imprest</option>`).join("")}</optgroup></select></label>
+    <label class="f" ${f.from==="_bank"?"":"hidden"}>Bank mode<select id="efM">${BANKM.map(x=>`<option ${x===f.mode?"selected":""}>${x}</option>`).join("")}</select></label>
     <label class="f" style="grid-column:1/-1">Note / details<input id="efN" maxlength="200" value="${esc(f.note)}" placeholder="e.g. Tempo to Okhla site, tea for labour"></label>
     <div class="facts"><button class="btn pri" id="efSv">Save expense</button></div></div>`;
-  const hs=[...new Set([...EXPH,...exList().map(x=>x.head).filter(Boolean)])];
+  const hs=exHeads();
   $("exHead").innerHTML=`<option value="">All heads</option>`+hs.map(x=>`<option ${x===exHead?"selected":""}>${esc(x)}</option>`).join("");
-  $("exFrom").innerHTML=`<option value="">Paid from: all</option><option value="_own" ${exFrom==="_own"?"selected":""}>Owner / bank</option>`+STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===exFrom?"selected":""}>${esc(s.name)} — imprest</option>`).join("");
+  $("exFrom").innerHTML=`<option value="">Paid from: all</option><option value="_cash" ${exFrom==="_cash"?"selected":""}>Cash</option><option value="_bank" ${exFrom==="_bank"?"selected":""}>Bank</option><option value="_imp" ${exFrom==="_imp"?"selected":""}>Any imprest</option>`+STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===exFrom?"selected":""}>${esc(s.name)} — imprest</option>`).join("");
   $("exMon").value=exMon;
   if(!xLoaded){$("exList").innerHTML=`<div class="empty">Loading…</div>`;return}
-  const list=exList().filter(x=>(!exMon||String(x.date).startsWith(exMon))&&(!exHead||x.head===exHead)&&(!exFrom||(exFrom==="_own"?!x.staff:x.staff===exFrom)));
+  const list=exList().filter(x=>(!exMon||String(x.date).startsWith(exMon))&&(!exHead||x.head===exHead)&&(!exFrom||(exFrom==="_cash"?exPay(x)==="cash":exFrom==="_bank"?exPay(x)==="bank":exFrom==="_imp"?!!x.staff:x.staff===exFrom)));
   const tot=list.reduce((s,x)=>s+(+x.amount||0),0),byH={};list.forEach(x=>{const k=x.head||"Other";byH[k]=(byH[k]||0)+(+x.amount||0)});
-  const imp=list.filter(x=>x.staff).reduce((s,x)=>s+(+x.amount||0),0);
-  $("exList").innerHTML=`<div class="stats"><div class="stat"><span>Total expenses</span><b>${money(tot)}</b><small>${exMon?esc(ymLabel(exMon)):"all time"} · ${list.length} entries</small></div><div class="stat"><span>From imprest</span><b>${money(imp)}</b><small>paid by staff</small></div><div class="stat"><span>Owner / bank</span><b>${money(tot-imp)}</b><small>paid directly</small></div></div>
+  const sum=k=>list.filter(x=>exPay(x)===k).reduce((s,x)=>s+(+x.amount||0),0),imp=sum("imp"),cash=sum("cash"),bank=sum("bank");
+  $("exList").innerHTML=`<div class="stats"><div class="stat"><span>Total expenses</span><b>${money(tot)}</b><small>${exMon?esc(ymLabel(exMon)):"all time"} · ${list.length} entries</small></div><div class="stat"><span>Cash</span><b>${money(cash)}</b><small>shop cash</small></div><div class="stat"><span>Bank</span><b>${money(bank)}</b><small>UPI / transfer / cheque / card</small></div><div class="stat"><span>From imprest</span><b>${money(imp)}</b><small>paid by staff</small></div></div>
     ${Object.keys(byH).length?`<div class="exh">${Object.entries(byH).sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<span><b>${esc(k)}</b> ${money(v)}</span>`).join("")}</div>`:""}
     ${list.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Date</th><th>Head</th><th>Details</th><th>Paid from</th><th>Amount</th><th>Entered by</th><th></th></tr></thead><tbody>${list.map(x=>`<tr><td class="l">${esc(fmtD(x.date))}</td><td class="l"><b>${esc(x.head||"Other")}</b></td><td class="l">${esc(x.note||"—")}</td>
-      <td class="l">${x.staff?esc(staffName(x.staff))+"’s imprest":"Owner / bank"+(x.mode?" · "+esc(x.mode):"")}</td><td><b>${money2(+x.amount||0)}</b></td><td class="l">${esc(nameOf(x.createdBy))}<small>${esc(fmtTs(x.createdAt))}</small></td>
+      <td class="l">${x.staff?esc(staffName(x.staff))+"’s imprest":exPay(x)==="cash"?"Cash":"Bank · "+esc(x.mode)}</td><td><b>${money2(+x.amount||0)}</b></td><td class="l">${esc(nameOf(x.createdBy))}<small>${esc(fmtTs(x.createdAt))}</small></td>
       <td class="acts">${isAdm()?`<button class="del" data-exx="${esc(x.id)}">Delete</button>`:""}</td></tr>`).join("")}</tbody>
       <tfoot><tr><td class="l" colspan="4">Total</td><td>${money2(tot)}</td><td colspan="2"></td></tr></tfoot></table></div></div>`:`<div class="empty">No expense${exMon?" in this month":""} yet.</div>`}`}
 $("pgEx").addEventListener("input",e=>{const t=e.target;if(!exF)return;const m={efD:"date",efA:"amount",efN:"note"}[t.id];if(m)exF[m]=t.value});
 $("pgEx").addEventListener("change",e=>{const t=e.target;
   if(t.id==="exHead"){exHead=t.value;renderExp();return}if(t.id==="exFrom"){exFrom=t.value;renderExp();return}if(t.id==="exMon"){exMon=t.value;renderExp();return}
-  if(!exF)return;if(t.id==="efH")exF.head=t.value;else if(t.id==="efM")exF.mode=t.value;else if(t.id==="efD")exF.date=t.value;else if(t.id==="efF"){exF.from=t.value;const m=$("efM");if(m)m.closest("label").hidden=!!t.value}});
+  if(!exF)return;if(t.id==="efH")exF.head=t.value;else if(t.id==="efM")exF.mode=t.value;else if(t.id==="efD")exF.date=t.value;else if(t.id==="efF"){exF.from=t.value;const m=$("efM");if(m)m.closest("label").hidden=t.value!=="_bank"}});
 $("pgEx").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.exx){if(!isAdm()||!armed(b))return;try{await dbx.doc("imprest/"+b.dataset.exx).delete();toast("Expense deleted")}catch(err){toast("Could not delete")}return}
-  if(b.id==="efSv"){if(!canWrite())return;const f=exF,amount=Math.round((+$("efA").value||0)*100)/100;if(!(amount>0)){toast("Enter the amount");$("efA").focus();return}
-    b.disabled=true;try{await dbx.collection("imprest").doc().set({staff:f.from||"",kind:"expense",date:$("efD").value||ymd(),amount,head:f.head,mode:f.from?"":f.mode,ym:"",note:String($("efN").value||"").trim().slice(0,200),createdBy:ME.id,createdAt:Date.now()});
-      toast("Expense saved"+(f.from?" — taken from "+staffName(f.from)+"’s imprest":""));exF={date:f.date,head:f.head,amount:"",from:f.from,mode:f.mode,note:""};$("exForm").innerHTML="";renderExp()}catch(err){toast("Could not save");b.disabled=false}}});
+  if(b.id==="efNH"){exNew=true;$("exForm").innerHTML="";renderExp();const x=$("efHN");if(x)x.focus();return}
+  if(b.id==="efHX"){exNew=false;$("exForm").innerHTML="";renderExp();return}
+  if(b.id==="efHS"){const v=String($("efHN").value||"").trim().replace(/\s+/g," ").slice(0,40);if(!v){toast("Type the head name");return}
+    if(exHeads().some(x=>x.toLowerCase()===v.toLowerCase())){exF.head=exHeads().find(x=>x.toLowerCase()===v.toLowerCase());exNew=false;$("exForm").innerHTML="";renderExp();toast("That head already exists — selected it");return}
+    b.disabled=true;try{await dbx.collection("exheads").doc().set({name:v,createdBy:ME.id,createdAt:Date.now()});EXH.push({name:v});exF.head=v;exNew=false;$("exForm").innerHTML="";renderExp();toast("Head “"+v+"” added")}catch(err){toast("Could not add the head");b.disabled=false}return}
+  if(b.id==="efSv"){if(!canWrite())return;if(exNew){toast("Add or cancel the new head first");return}const f=exF,amount=Math.round((+$("efA").value||0)*100)/100;if(!(amount>0)){toast("Enter the amount");$("efA").focus();return}
+    b.disabled=true;try{await dbx.collection("imprest").doc().set({staff:f.from&&f.from[0]!=="_"?f.from:"",kind:"expense",date:$("efD").value||ymd(),amount,head:f.head,mode:f.from==="_cash"?"Cash":f.from==="_bank"?f.mode:"",ym:"",note:String($("efN").value||"").trim().slice(0,200),createdBy:ME.id,createdAt:Date.now()});
+      toast("Expense saved"+(f.from&&f.from[0]!=="_"?" — taken from "+staffName(f.from)+"’s imprest":""));exF={date:f.date,head:f.head,amount:"",from:f.from,mode:f.mode,note:""};$("exForm").innerHTML="";renderExp()}catch(err){toast("Could not save");b.disabled=false}}});
 /* ---------- Customer Directory: bulk upload with an Excel template (admins only) ---------- */
 const BK_COLS=["Customer / Site Name *","Group / Builder","Mobile","Address","GSTIN","Note"];let BK=[];
 async function xlsxLib(){if(!window.XLSX)await loadJs("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js");if(!window.XLSX)throw new Error("lib")}
