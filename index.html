@@ -362,6 +362,8 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .imset{display:flex;flex-wrap:wrap;gap:6px;align-items:center}.imset b{font-size:13px;color:#12355a}.imsep{width:10px}
 .exf{grid-template-columns:repeat(5,minmax(0,1fr))}.exh{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 12px}.exh span{background:#fff;border:1px solid var(--bd);border-radius:999px;padding:6px 12px;font-size:13px}
 .nhrow{display:flex;gap:6px}.nhrow input{flex:1;min-width:0}
+.exman{grid-column:1/-1;border-top:1px dashed #c8d2de;padding-top:12px;margin-top:4px}.exhl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.exhc{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px}.exhc small{color:#64748b}.exhc.ed input{font:inherit;padding:4px 8px;border:1px solid #c8d2de;border-radius:8px;width:170px}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -2919,22 +2921,31 @@ $("pgIm").addEventListener("input",e=>{const t=e.target;if(!impF)return;if(t.id=
 /* ---------- Expenses: every expense, paid from an imprest or by the owner / bank ---------- */
 let exF=null,exHead="",exFrom="",exMon="",EXH=[],exhOn=false,exNew=false;
 const exList=()=>IMP.filter(x=>x.kind==="expense");
-const exHeads=()=>[...new Set([...EXPH.filter(x=>x!=="Other"),...EXH.map(x=>x.name),...exList().map(x=>x.head).filter(Boolean),"Other"])];
+/* heads = built-in list (minus removed, with renames) + heads added by users; "Other" always stays */
+const exHeads=()=>{const hide=new Set(EXH.filter(x=>x.hide).map(x=>x.hide)),ren=Object.fromEntries(EXH.filter(x=>x.from).map(x=>[x.from,x])),out=[];
+  EXPH.filter(x=>x!=="Other").forEach(b=>{if(!hide.has(b))out.push(ren[b]?ren[b].name:b)});EXH.filter(x=>x.name&&!x.from).forEach(x=>out.push(x.name));return[...new Set([...out,"Other"])]};
+const headSrc=n=>{const c=EXH.find(x=>x.name===n&&!x.from);if(c)return{t:"c",d:c};const r=EXH.find(x=>x.from&&x.name===n);if(r)return{t:"r",d:r};return EXPH.includes(n)?{t:"b",b:n}:null};
+let exMan=false,exEd="";
+async function exRename(old,v){const s=headSrc(old);if(!s)return;
+  if(s.t==="c")await dbx.doc("exheads/"+s.d.id).update({name:v});else if(s.t==="r")await dbx.doc("exheads/"+s.d.id).update({name:v});else await dbx.collection("exheads").doc().set({from:s.b,name:v,createdBy:ME.id,createdAt:Date.now()});
+  for(const x of IMP.filter(y=>y.kind==="expense"&&y.head===old))await dbx.doc("imprest/"+x.id).update({head:v})}
+async function exRemove(n){const s=headSrc(n);if(!s)return;if(s.t==="c")await dbx.doc("exheads/"+s.d.id).delete();else await dbx.collection("exheads").doc().set({hide:s.t==="r"?s.d.from:s.b,createdBy:ME.id,createdAt:Date.now()})}
 /* how an expense was paid: an employee's imprest, shop cash, or bank */
 const exPay=x=>x.staff?"imp":(x.mode||"Cash")==="Cash"?"cash":"bank";
 const BANKM=["UPI","Bank Transfer","Cheque","Card"];
-function loadExh(){if(!dbx||exhOn)return;exhOn=true;dbx.collection("exheads").onSnapshot(s=>{EXH=s.docs.map(d=>({...d.data(),id:d.id})).filter(x=>x.name).sort((a,b)=>String(a.name).localeCompare(b.name));if(curPg==="ex")renderExp()},()=>{})}
+function loadExh(){if(!dbx||exhOn)return;exhOn=true;dbx.collection("exheads").onSnapshot(s=>{EXH=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name||"").localeCompare(b.name||""));if(curPg==="ex")renderExp()},()=>{})}
 function renderExp(){loadX();loadExh();if(!dbx){$("exList").innerHTML=`<div class="empty">Please sign in.</div>`;return}
   if(!exF)exF={date:ymd(),head:EXPH[0],amount:"",from:myImp()||"_cash",mode:"UPI",note:""};const f=exF,a=document.activeElement,fb=$("exForm");
   if(!(a&&fb.contains(a)))fb.innerHTML=`<div class="formcard exf"><h2>Book an expense</h2>
     <label class="f">Date<input id="efD" type="date" value="${esc(f.date)}"></label>
-    <label class="f"><span class="lrow"><span>Expense head</span><button type="button" class="lnkb" id="efNH">+ New head</button></span>${exNew?`<span class="nhrow"><input id="efHN" maxlength="40" placeholder="New head, e.g. Mobile recharge"><button type="button" class="btn sm pri" id="efHS">Add</button><button type="button" class="btn sm" id="efHX">×</button></span>`:`<select id="efH">${exHeads().map(x=>`<option ${x===f.head?"selected":""}>${esc(x)}</option>`).join("")}</select>`}</label>
+    <label class="f"><span class="lrow"><span>Expense head</span><span><button type="button" class="lnkb" id="efNH">+ New head</button>${isAdm()?` · <button type="button" class="lnkb" id="efMH">${exMan?"Close":"Edit / remove heads"}</button>`:""}</span></span>${exNew?`<span class="nhrow"><input id="efHN" maxlength="40" placeholder="New head, e.g. Mobile recharge"><button type="button" class="btn sm pri" id="efHS">Add</button><button type="button" class="btn sm" id="efHX">×</button></span>`:`<select id="efH">${exHeads().map(x=>`<option ${x===f.head?"selected":""}>${esc(x)}</option>`).join("")}</select>`}</label>
     <label class="f">Amount (₹) *<input id="efA" type="number" min="0" step="0.01" value="${esc(f.amount)}" placeholder="0"></label>
     <label class="f">Paid from<select id="efF"><optgroup label="Shop"><option value="_cash" ${f.from==="_cash"?"selected":""}>Cash</option><option value="_bank" ${f.from==="_bank"?"selected":""}>Bank</option></optgroup><optgroup label="Employee imprest">${STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===f.from?"selected":""}>${esc(s.name)} — imprest</option>`).join("")}</optgroup></select></label>
     <label class="f" ${f.from==="_bank"?"":"hidden"}>Bank mode<select id="efM">${BANKM.map(x=>`<option ${x===f.mode?"selected":""}>${x}</option>`).join("")}</select></label>
     <label class="f" style="grid-column:1/-1">Note / details<input id="efN" maxlength="200" value="${esc(f.note)}" placeholder="e.g. Tempo to Okhla site, tea for labour"></label>
-    <div class="facts"><button class="btn pri" id="efSv">Save expense</button></div></div>`;
-  const hs=exHeads();
+    <div class="facts"><button class="btn pri" id="efSv">Save expense</button></div>
+    ${exMan&&isAdm()?`<div class="exman"><b>Expense heads</b> <span class="note" style="margin:0">Rename changes past expenses too. Removing a head hides it from the list; past expenses keep their head.</span><div class="exhl">${exHeads().map(n=>n==="Other"?`<span class="exhc"><b>Other</b><small>fixed</small></span>`:exEd===n?`<span class="exhc ed"><input id="ehIn" maxlength="40" value="${esc(n)}"><button type="button" class="btn sm pri" data-ehs="${esc(n)}">Save</button><button type="button" class="btn sm" data-ehc="1">×</button></span>`:`<span class="exhc"><b>${esc(n)}</b><button type="button" class="lnkb" data-ehe="${esc(n)}" aria-label="Edit ${esc(n)}">✎ Edit</button><button type="button" class="del" data-ehr="${esc(n)}">Remove</button></span>`).join("")}</div></div>`:""}</div>`;
+  const hs=[...new Set([...exHeads(),...exList().map(x=>x.head).filter(Boolean)])];
   $("exHead").innerHTML=`<option value="">All heads</option>`+hs.map(x=>`<option ${x===exHead?"selected":""}>${esc(x)}</option>`).join("");
   $("exFrom").innerHTML=`<option value="">Paid from: all</option><option value="_cash" ${exFrom==="_cash"?"selected":""}>Cash</option><option value="_bank" ${exFrom==="_bank"?"selected":""}>Bank</option><option value="_imp" ${exFrom==="_imp"?"selected":""}>Any imprest</option>`+STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===exFrom?"selected":""}>${esc(s.name)} — imprest</option>`).join("");
   $("exMon").value=exMon;
@@ -2954,6 +2965,13 @@ $("pgEx").addEventListener("change",e=>{const t=e.target;
   if(!exF)return;if(t.id==="efH")exF.head=t.value;else if(t.id==="efM")exF.mode=t.value;else if(t.id==="efD")exF.date=t.value;else if(t.id==="efF"){exF.from=t.value;const m=$("efM");if(m)m.closest("label").hidden=t.value!=="_bank"}});
 $("pgEx").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.exx){if(!isAdm()||!armed(b))return;try{await dbx.doc("imprest/"+b.dataset.exx).delete();toast("Expense deleted")}catch(err){toast("Could not delete")}return}
+  if(b.id==="efMH"){exMan=!exMan;exEd="";$("exForm").innerHTML="";renderExp();return}
+  if(b.dataset.ehe){exEd=b.dataset.ehe;$("exForm").innerHTML="";renderExp();const x=$("ehIn");if(x){x.focus();x.select()}return}
+  if(b.dataset.ehc){exEd="";$("exForm").innerHTML="";renderExp();return}
+  if(b.dataset.ehs){if(!isAdm())return;const old=b.dataset.ehs,v=String($("ehIn").value||"").trim().replace(/\s+/g," ").slice(0,40);if(!v){toast("Type the head name");return}
+    if(v!==old&&exHeads().some(x=>x.toLowerCase()===v.toLowerCase())){toast("A head with that name already exists");return}
+    b.disabled=true;try{if(v!==old)await exRename(old,v);if(exF&&exF.head===old)exF.head=v;exEd="";$("exForm").innerHTML="";toast("Head renamed");setTimeout(renderExp,300)}catch(err){toast("Could not rename");b.disabled=false}return}
+  if(b.dataset.ehr){if(!isAdm()||!armed(b))return;const n=b.dataset.ehr;try{await exRemove(n);if(exF&&exF.head===n)exF.head=exHeads().find(x=>x!==n)||"Other";$("exForm").innerHTML="";toast("“"+n+"” removed from the list");setTimeout(renderExp,300)}catch(err){toast("Could not remove")}return}
   if(b.id==="efNH"){exNew=true;$("exForm").innerHTML="";renderExp();const x=$("efHN");if(x)x.focus();return}
   if(b.id==="efHX"){exNew=false;$("exForm").innerHTML="";renderExp();return}
   if(b.id==="efHS"){const v=String($("efHN").value||"").trim().replace(/\s+/g," ").slice(0,40);if(!v){toast("Type the head name");return}
