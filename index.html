@@ -957,7 +957,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
 /* ---------- default catalog ---------- */
 const SIZES=["0.75 Sqmm","1.0 Sqmm","1.5 Sqmm","2.5 Sqmm","4.0 Sqmm","6.0 Sqmm","10 Sqmm","16 Sqmm"];
 const SECDEF=[{id:"wire",name:"Wires",color:"#d4141c",unit:"Coil"},{id:"sw",name:"Switch / Sockets / Plate",color:"#2f7bff",unit:"Nos"},{id:"light",name:"Lights",color:"#e09a00",unit:"Nos"},
-  {id:"wall",name:"Wall & Roof Materials",color:"#8a5a2b",unit:"Nos"},{id:"oth",name:"Others",color:"#6a4c93",unit:"Nos"},{id:"misc",name:"Misc Items",color:"#0f766e",unit:"Nos"}];
+  {id:"wall",name:"Wall & Roof Materials",color:"#8a5a2b",unit:"Nos"},{id:"oth",name:"MCB & MCB Box",color:"#6a4c93",unit:"Nos"},{id:"misc",name:"Misc Items",color:"#0f766e",unit:"Nos"}];
 const ICON={wire:'<path d="M3 12c3-6 6 6 9 0s6 6 9 0"/><path d="M3 17c3-6 6 6 9 0s6 6 9 0" opacity=".5"/>',
  sw:'<rect x="4" y="3" width="16" height="18" rx="3"/><rect x="9" y="7" width="6" height="10" rx="1.5"/><path d="M12 7v4"/>',
  light:'<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/>',
@@ -1115,7 +1115,8 @@ function patch9(cat){const o=cat.secs.find(s=>s.id==="oth"),m=cat.secs.find(s=>s
   m.subs=[{id:"msx",name:"Misc Items"}];m.series=[{id:"mpr",name:"Rate",brand:"",date:""}];
   let free=mv.find(it=>it.free);if(!free)free={id:"O4free",free:1};free.desc="Blank row — type any item";
   m.items=[free,...mv.filter(it=>!it.free)].map(it=>({...it,sub:"msx"}));m.mrp={mpr:{}};m.items.forEach(it=>{if(pr[it.id])m.mrp.mpr[it.id]=pr[it.id]})}
-function applyPatch(cat){if(!cat||(cat.patch||0)>=9)return false;if((cat.patch||0)>=3){if((cat.patch||0)<4)patch4(cat);if((cat.patch||0)<5)patch5(cat);if((cat.patch||0)<7)patch7(cat);if((cat.patch||0)<8)patch8(cat);patch9(cat);cat.patch=9;return true}if((cat.patch||0)<2){
+function patch10(cat){const o=cat.secs.find(s=>s.id==="oth");if(o)o.name="MCB & MCB Box"}
+function applyPatch(cat){if(!cat||(cat.patch||0)>=10)return false;if((cat.patch||0)>=3){if((cat.patch||0)<4)patch4(cat);if((cat.patch||0)<5)patch5(cat);if((cat.patch||0)<7)patch7(cat);if((cat.patch||0)<8)patch8(cat);if((cat.patch||0)<9)patch9(cat);patch10(cat);cat.patch=10;return true}if((cat.patch||0)<2){
   cat.secs.forEach(sec=>{const p=PATCH2[sec.id];if(!p)return;
     if(p.drop){const used=id=>Object.values(sec.mrp).some(r=>r&&r[id]);
       sec.items=sec.items.filter(it=>!(p.drop.items.includes(it.id)&&!used(it.id)));
@@ -1126,7 +1127,7 @@ function applyPatch(cat){if(!cat||(cat.patch||0)>=9)return false;if((cat.patch||
     p.series.forEach(([id,name])=>{const c=sec.series.find(x=>x.id===id);if(c)c.name=name;else sec.series.push({id,name,date:""})});
     Object.entries(p.mrp).forEach(([sid,m])=>{const r=sec.mrp[sid]||(sec.mrp[sid]={});Object.entries(m).forEach(([iid,v])=>{if(sec.items.some(it=>it.id===iid))r[iid]=v})})});
   }
-  patch3(cat);patch4(cat);patch5(cat);patch7(cat);patch8(cat);patch9(cat);cat.patch=9;return true}
+  patch3(cat);patch4(cat);patch5(cat);patch7(cat);patch8(cat);patch9(cat);patch10(cat);cat.patch=10;return true}
 let CAT=valid(S.cat2)||fromV1(S.cat)||defCat();
 applyPatch(CAT);
 if(!S.p2on){["wk10","wk12","wkr","wka","wbl","wbm","wbh","opr"].forEach(id=>{if(S.on[id]===undefined)S.on[id]=true});S.p2on=1}
@@ -1355,7 +1356,7 @@ function scrolls(){const m={};document.querySelectorAll("[data-sc]").forEach(x=>
 function tabsHTML(){return `<div class="stabs" role="tablist">`+CAT.secs.map(sec=>{const s=secSum(sec),on=S.secSel===sec.id;
   return `<button class="stab ${on?"on":""}" role="tab" aria-selected="${on}" data-stab="${sec.id}" style="--b:${sec.color}"><span class="sico"><svg viewBox="0 0 24 24">${ICON[sec.id]||ICON.oth}</svg></span><span class="stt"><b>${esc(sec.name)}</b><small data-tsum="${sec.id}">${editN?sec.series.length+" companies · "+sec.items.length+" items":s.best?money(s.best.a)+" · "+s.withQ+" items":s.cos.length?s.cos.length+" compan"+(s.cos.length>1?"ies":"y")+" selected":"Not started"}</small></span></button>`}).join("")+`</div>`}
 function renderSecs(){const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
-  $("secs").innerHTML=tabsHTML()+(cur?secHTML(cur):`<div class="stepmsg"><b>Step 3:</b> choose a section above — Wires, Switch / Sockets / Plate, Lights, Wall &amp; Roof or Others.</div>`);document.querySelectorAll("[data-sc]").forEach(x=>{if(m[x.dataset.sc])x.scrollLeft=m[x.dataset.sc]})}
+  $("secs").innerHTML=tabsHTML()+(cur?secHTML(cur):`<div class="stepmsg"><b>Step 3:</b> choose a section above — Wires, Switch / Sockets / Plate, Lights, Wall &amp; Roof, MCB &amp; MCB Box or Misc Items.</div>`);document.querySelectorAll("[data-sc]").forEach(x=>{if(m[x.dataset.sc])x.scrollLeft=m[x.dataset.sc]})}
 function full(){renderAtt();$("edN").classList.toggle("on",editN);$("qOnly").classList.toggle("on",!!S.qOnly);renderPills();renderCards();renderSecs();renderCur()}
 function refresh(){
   CAT.secs.forEach(sec=>{const s=secSum(sec),best=bestMap(s.cos,s.its),o=$("sec-"+sec.id);if(!o)return;
