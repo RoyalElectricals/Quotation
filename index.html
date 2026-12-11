@@ -364,6 +364,7 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .nhrow{display:flex;gap:6px}.nhrow input{flex:1;min-width:0}
 .exman{grid-column:1/-1;border-top:1px dashed #c8d2de;padding-top:12px;margin-top:4px}.exhl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .exhc{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px}.exhc small{color:#64748b}.exhc.ed input{font:inherit;padding:4px 8px;border:1px solid #c8d2de;border-radius:8px;width:170px}
+.bkcard.rst{border:1.5px solid #fecaca;background:#fff7f7}.rstl{margin:6px 0;padding-left:20px;columns:2;font-size:14px}.btn.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -2370,7 +2371,29 @@ function renderBackup(){if(!isAdm()){$("bBody").innerHTML=`<div class="empty">Ad
       <div class="bkcard"><b>3. Photos</b><p>All attachment photos and catalog images as picture files in one ZIP, plus a restore file for them.</p><button class="btn" data-bk="zip" ${bkBusy?"disabled":""}>⬇ Download photos (.zip)</button></div></div>
     <h2 class="lh2">Restore from a backup</h2><div class="bkcard"><p style="margin-top:0">Choose a full backup (.json) — or the photos restore file from inside the ZIP. Nothing is deleted: <b>Add back missing</b> only brings back records that are no longer here; <b>Overwrite</b> also replaces current records with the backup copy.</p>
       <label class="btn"${!canEd?" aria-disabled=\"true\"":""}>Choose backup file…<input type="file" id="bkIn" accept=".json,application/json" hidden ${!canEd?"disabled":""}></label>
-      <div id="bkPrev">${bkFile?bkPrevHTML():""}</div></div>`}
+      <div id="bkPrev">${bkFile?bkPrevHTML():""}</div></div>
+    ${ME.isOwner?`<h2 class="lh2" style="color:#b91c1c">Reset — start fresh</h2><div class="bkcard rst" id="rstBox">${rstHTML()}</div>`:""}`}
+/* ---------- owner-only reset: deletes vouchers + customer & supplier directories; items, MRP, staff, attendance, salary stay ---------- */
+const RST_COLL=[["quotes","Quotations"],["attach","Quotation photos (requirement slip / receiving copy)"],["ledger","Customer ledger (bills, payments, returns)"],["challans","Direct challans"],["sreturns","Sales returns"],["purchases","Purchase bills"],["preturns","Purchase returns"],["spay","Supplier payments"],["imprest","Imprest A/c & expenses"],["counters","Voucher numbering (starts again from 1)"],["customers","Customer Directory"],["groups","Customer groups"],["suppliers","Supplier Directory"]];
+let RST={cnt:null,busy:false,msg:""};
+function rstHTML(){const c=RST.cnt;
+  return `<p style="margin-top:0"><b>This permanently deletes</b> every record below. It cannot be undone. <b>Download the full backup and the photos above first.</b></p>
+  <ul class="rstl">${RST_COLL.map(([k,l])=>`<li>${esc(l)}${c?` — <b>${c[k]??0}</b>`:""}</li>`).join("")}</ul>
+  <p class="note" style="margin:6px 0 10px"><b>Kept:</b> items, MRP, Rate List, company photos, staff &amp; users, attendance, salary, tasks, expense heads.</p>
+  ${c?`<label class="f" style="max-width:340px">Type <b>RESET</b> to confirm<input id="rstIn" autocomplete="off" placeholder="RESET"></label>
+    <div class="facts"><button class="btn danger" data-rst="go" ${RST.busy?"disabled":""}>Delete ${Object.values(c).reduce((a,b)=>a+b,0)} records permanently</button><button class="btn" data-rst="cancel" ${RST.busy?"disabled":""}>Cancel</button></div>`
+   :`<button class="btn" data-rst="count" ${RST.busy?"disabled":""}>Check what will be deleted</button>`}
+  ${RST.msg?`<p class="note" style="margin:8px 0 0"><b>${esc(RST.msg)}</b></p>`:""}`}
+const rstDraw=()=>{const b=$("rstBox");if(b)b.innerHTML=rstHTML()};
+$("bBody").addEventListener("click",async e=>{const b=e.target.closest("[data-rst]");if(!b||!ME.isOwner)return;const k=b.dataset.rst;
+  if(k==="cancel"){RST={cnt:null,busy:false,msg:""};rstDraw();return}
+  if(k==="count"){RST.busy=true;RST.msg="Counting…";rstDraw();const c={};try{for(const [n] of RST_COLL)c[n]=(await dbx.collection(n).get()).docs.length;RST.cnt=c;RST.msg=""}catch(err){RST.msg="Could not read the records — check the internet"}RST.busy=false;rstDraw();return}
+  if(k==="go"){if(String($("rstIn").value||"").trim()!=="RESET"){toast("Type RESET in capitals to confirm");$("rstIn").focus();return}
+    RST.busy=true;let done=0,fail=0;const total=Object.values(RST.cnt).reduce((a,b)=>a+b,0);
+    for(const [n,l] of RST_COLL){let docs=[];try{docs=(await dbx.collection(n).get()).docs}catch(err){fail++;continue}
+      for(let i=0;i<docs.length;i+=400){const part=docs.slice(i,i+400);try{if(dbx.batch){const bt=dbx.batch();part.forEach(d=>bt.delete(d.ref||dbx.doc(n+"/"+d.id)));await bt.commit()}else for(const d of part)await dbx.doc(n+"/"+d.id).delete();done+=part.length}catch(err){fail+=part.length}
+        RST.msg=`Deleting ${l}… ${done} of ${total}`;rstDraw()}}
+    RST={cnt:null,busy:false,msg:fail?`Done with problems: ${done} deleted, ${fail} could not be deleted — run Reset again.`:`Reset complete — ${done} records deleted. Vouchers start again from number 1.`};rstDraw();toast(fail?"Some records could not be deleted":"Reset complete")}});
 function bkPrevHTML(){const f=bkFile,cnt=Object.entries(f.collections||{}).map(([c,m])=>[c,Object.keys(m).length]);let miss=0;
   cnt.forEach(([c])=>{const cur=new Set(bkFile._cur&&bkFile._cur[c]||[]);Object.keys(f.collections[c]).forEach(id=>{if(!cur.has(id))miss++})});Object.keys(f.docs||{}).forEach(p=>{if(!(bkFile._curDocs||{})[p])miss++});
   return `<div class="bkcard" style="margin-top:10px;background:#fbfdff"><b>Backup of ${esc(fmtTs(f.at))}${f.by?" · taken by "+esc(nameOf(f.by)):""}</b>
