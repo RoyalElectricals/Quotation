@@ -1175,8 +1175,9 @@ const codeOf=(c,it)=>{const sec=SER[c.id],r=sec&&sec.codes&&sec.codes[c.id];retu
 const baseMrp=(c,it)=>{const sec=SER[c.id],r=sec&&sec.mrp[c.id],v=r&&r[it.id];return typeof v==="number"&&v>0?v:null};
 /* Wall & Roof and Others: default MRP can be changed for this quotation only */
 const EDM={wall:1,oth:1,light:1,misc:1},OPENM={light:1,wall:1,oth:1,misc:1};
+const HOLE={sw:1},edmIt=(c,it)=>{const s=SER[c.id];return !!s&&(!!EDM[s.id]||(!!HOLE[s.id]&&baseMrp(c,it)==null))};
 const moOf=(c,it)=>{const r=S.mo&&S.mo[c.id],v=r&&r[it.id];return typeof v==="number"&&v>0?v:null};
-const mrpOf=(c,it)=>(SER[c.id]&&EDM[SER[c.id].id]&&moOf(c,it))||baseMrp(c,it)||(it.free||(SER[c.id]&&OPENM[SER[c.id].id])?0:null);
+const mrpOf=(c,it)=>(edmIt(c,it)&&moOf(c,it))||baseMrp(c,it)||(it.free||(SER[c.id]&&(OPENM[SER[c.id].id]||HOLE[SER[c.id].id]))?0:null);
 const catOK=(c,it)=>{if(it.cols&&it.cols.length&&!it.cols.includes(c.id)&&baseMrp(c,it)==null)return false;const sec=SER[c.id];if(!sec||!sec.cats||!sec.cats.length||!c.cat)return true;const sb=sec.subs.find(s=>s.id===it.sub);return !sb||!sb.cat||sb.cat===c.cat};
 const has=(c,it)=>it.free?(c.id==="mpr"||c.id==="opr"):!catOK(c,it)?false:(SER[c.id]&&OPENM[SER[c.id].id])?true:mrpOf(c,it)!=null;
 const vis=(c,it)=>it.free?(c.id==="mpr"||c.id==="opr"):catOK(c,it);
@@ -1320,7 +1321,7 @@ function tableHTML(sec){if(sec.id==="misc"&&!editN)return miscHTML(sec);{const m
     let h=`<div class="tablebox"><div class="scroll" data-sc="${bid}"><table><thead><tr class="co"><th class="sz" rowspan="2"><label class="szl"><input type="checkbox" data-sall="${sec.id}" data-blk="${bid}" ${allOn?"checked":""} aria-label="Select all items"> Item</label></th>`;
     h+=cos.map(c=>`<th colspan="${sub}" style="--b:${c.base}"><div class="chd"><div class="ct"><b>${esc(c.name)}</b><small>${c.date?"Price list "+esc(c.date):"&nbsp;"}</small></div>${IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}</div>
       ${editN?"":`<span class="hd">Disc % (all items) <input type="number" min="0" max="100" step="0.5" data-all="${c.id}" value="${esc(S.dAll[c.id]??"")}" placeholder="0" aria-label="${esc(c.name)} discount for all items"></span>`}</th>`).join("");
-    h+=`</tr><tr>`+cos.map(()=>editN?`<th>MRP · Brand code ✎</th>`:`<th>${EDM[sec.id]?"MRP ✎ (editable)":"MRP 🔒"}</th><th>Disc %</th><th>Net Price</th><th>Qty · Unit</th><th>Amount</th>`).join("")+`</tr></thead><tbody>`;
+    h+=`</tr><tr>`+cos.map(()=>editN?`<th>MRP · Brand code ✎</th>`:`<th>${EDM[sec.id]?"MRP ✎ (editable)":HOLE[sec.id]?"MRP 🔒 · ✎ if blank":"MRP 🔒"}</th><th>Disc %</th><th>Net Price</th><th>Qty · Unit</th><th>Amount</th>`).join("")+`</tr></thead><tbody>`;
     let rows=0;
     bk.subs.forEach(sb=>{
       const ec=editN&&!EDALL[sec.id]&&cos[0];
@@ -1341,7 +1342,7 @@ function tableHTML(sec){if(sec.id==="misc"&&!editN)return miscHTML(sec);{const m
           :`<label class="szl"><input type="checkbox" data-s="${bk.only?bk.only.id:""}" data-it="${it.id}" ${on?"checked":""} aria-label="Include ${esc(it.desc)}"><span class="sn">${SN[it.id]}.</span>${it.free?`<input class="fdi" data-fd="${it.id}" value="${esc((S.fd||{})[it.id]||"")}" maxlength="120" placeholder="Type any other item…" aria-label="Other item name">`:`<span>${esc(it.desc)}<span class="u">${esc(unitOf(it,sec))}</span></span>`}</label>`)+`</td>`;
         cos.forEach(c=>{const ok=has(c,it);
           h+=editN?`<td class="g"><div class="mcw"><input class="n mi" type="number" min="0" step="0.01" data-m="${c.id}" data-it="${it.id}" value="${baseMrp(c,it)!=null?esc(baseMrp(c,it)):""}" placeholder="MRP" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"><input class="mc" data-code="${c.id}" data-it="${it.id}" value="${esc(codeOf(c,it))}" placeholder="Brand code" maxlength="30" aria-label="${esc(c.name)} ${esc(it.desc)} brand code"></div></td>`
-            :EDM[sec.id]?`<td class="g"><input class="n mo" type="number" min="0" step="0.01" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??"")}" placeholder="${esc(baseMrp(c,it)??"MRP")}" title="Default MRP ${esc(baseMrp(c,it)??"—")} — type to change for this quotation" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"></td>`
+            :(EDM[sec.id]||(HOLE[sec.id]&&baseMrp(c,it)==null))?`<td class="g"><input class="n mo" type="number" min="0" step="0.01" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??"")}" placeholder="${esc(baseMrp(c,it)??"MRP")}" title="Default MRP ${esc(baseMrp(c,it)??"—")} — type to change for this quotation" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"></td>`
             :`<td class="g mrp ${!ok&&qv(c,it)>0?"miss":""}" data-mc="${c.id}-${it.id}">${ok?money2(mrpU(c,it)):qv(c,it)>0?"No MRP":"—"}</td>`;
           if(editN)return;
           const dov=S.disc[c.id]&&S.disc[c.id][it.id];
