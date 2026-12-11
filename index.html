@@ -1881,7 +1881,7 @@ function openGForm(g){gEdit=g?g.id:null;$("gForm").hidden=false;$("gfTitle").tex
 function openCForm(c,gid){cEdit=c?c.id:null;$("cForm").hidden=false;$("cfTitle").textContent=c?"Edit customer / site":"New customer / site";fillGrpSelects();
   [["cfName","name"],["cfMob","mob"],["cfAddr","addr"],["cfGst","gst"],["cfNote","note"]].forEach(([i,k])=>$(i).value=c?(c[k]||""):"");
   const g=c?(c.groupId&&GMAP[c.groupId]?GMAP[c.groupId]:gByName(c.group)):null;$("cfGrp").value=gid||(g?g.id:"");$("cfName").focus();$("cForm").scrollIntoView({behavior:"smooth",block:"center"})}
-function renderCustomers(){$("bulkBar").hidden=!isAdm();
+function renderCustomers(){$("bulkBar").hidden=!canBulk();
   syncLegacyGroups();
   $("tabG").classList.toggle("on",ctab==="g");$("tabC").classList.toggle("on",ctab==="c");$("tabG").textContent=`Groups / Builders (${GRP.length})`;$("tabC").textContent=`Customers / Sites (${CUST.length})`;
   $("cGrpF").style.display=ctab==="c"?"":"none";$("cQ").placeholder=ctab==="g"?"Search group, contact, mobile…":"Search name, group, mobile, address, GSTIN…";
@@ -2157,6 +2157,7 @@ const myEmail=()=>String(ME.email||"").toLowerCase();
 const myStaff=()=>STAFF.find(s=>s.email&&s.email.toLowerCase()===myEmail())||null;
 const isAdm=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role!=="User");
 const canPunch=()=>isAdm()||!!(myStaff()&&myStaff().punch);
+const canBulk=()=>isAdm()||!!(myStaff()&&myStaff().bulk);
 const canCat=()=>!!ME.isOwner||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
 function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;
@@ -2194,6 +2195,7 @@ function renderStaff(){const el=$("uStaff");if(!el)return;const adm=isAdm()&&can
       <label class="f">Designation (on salary slip)<input id="sfDesig" maxlength="60" value="${esc(sEdit!=="new"&&SMAP[sEdit]?SMAP[sEdit].desig||"":"")}" placeholder="e.g. Accountant, Salesman"></label>
       <label class="f">Role<select id="sfRole">${ROLES.map(r=>`<option ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].role===r?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfPunch" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].punch?"checked":""}> Can punch attendance <span class="note" style="margin:0">(for a User: opens only the Punch attendance screen — no register, no salary)</span></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfBulk" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].bulk?"checked":""}> Can use Customer Directory Excel template <span class="note" style="margin:0">(Download Template / Upload Template — admins always can)</span></label>
       <div class="facts"><button class="btn pri" id="sfSave">Save</button><button class="btn" id="sfCancel">Cancel</button></div></div>`:""}
     <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Name</th><th>Role</th><th>Login e-mail</th><th>Pending tasks</th><th></th></tr></thead><tbody>${STAFF.length?STAFF.map(s=>`<tr><td class="l"><b>${esc(s.name)}</b><small>${esc([s.desig,me&&me.id===s.id?"you":""].filter(Boolean).join(" · "))}</small></td><td class="l"><span class="rtag r${ROLES.indexOf(s.role)}">${esc(s.role||"User")}</span>${s.punch&&s.role==="User"?` <span class="rtag" style="background:#e7f6ee;color:#15803d">Punch attendance</span>`:""}</td>
       <td class="l">${s.email?esc(s.email):`<span class="note" style="margin:0;color:#b45309">not set — can't sign in yet</span>`}</td><td>${TASKS.filter(t=>t.to===s.id&&t.status!=="done").length}</td>
@@ -2203,10 +2205,10 @@ $("pgU").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.sadd){sEdit="new";renderStaff();$("sfName").focus();return}
   if(d.sed){sEdit=d.sed;renderStaff();return}
   if(b.id==="sfCancel"){sEdit=null;renderStaff();return}
-  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked,desig=$("sfDesig").value.trim().slice(0,60);
+  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked,bulk=$("sfBulk").checked,desig=$("sfDesig").value.trim().slice(0,60);
     if(!name){toast("Enter the name");return}if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Check the e-mail address");return}
     if(email&&STAFF.some(s=>s.id!==sEdit&&(s.email||"").toLowerCase()===email)){toast("This e-mail is already used by another staff member");return}
-    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,desig,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
+    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,bulk,desig,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
   if(d.sdel){if(!armed(b))return;try{await dbx.doc("staff/"+d.sdel).delete();toast("Removed")}catch(err){toast("Could not remove")}}});
 
 /* ---- My Work ---- */
