@@ -365,6 +365,7 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .exman{grid-column:1/-1;border-top:1px dashed #c8d2de;padding-top:12px;margin-top:4px}.exhl{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
 .exhc{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px}.exhc small{color:#64748b}.exhc.ed input{font:inherit;padding:4px 8px;border:1px solid #c8d2de;border-radius:8px;width:170px}
 .bkcard.rst{border:1.5px solid #fecaca;background:#fff7f7}.rstl{margin:6px 0;padding-left:20px;columns:2;font-size:14px}.btn.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
+.unitbox{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:0 0 14px}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -751,7 +752,8 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
         <button id="clrq"><svg viewBox="0 0 24 24"><path d="M20 20H8l-5-5 10-10 8 8-6 6"/><path d="M8 10l6 6"/></svg>Clear Qty</button>
         <button id="none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Clear all</button>
       </div>
-      <div id="secs"></div>
+      <div id="unitBox" hidden></div>
+<div id="secs"></div>
       <div class="formcard extras" id="extras"></div>
       <div class="formcard dmDc" id="dmPay"></div>
       <div class="sbar" id="sbar"></div>
@@ -1188,6 +1190,25 @@ const qOv=(c,it)=>{const o=S.qty[c.id]&&S.qty[c.id][it.id];return o!=null&&o!=="
 const qv=(c,it)=>{const o=qOv(c,it);return o!=null?o:(+S.cq[it.id]||0)};
 /* unit chosen next to Qty; a coil item sold in Meter is priced MRP ÷ coil length */
 const UNITS=["Coil","Bundle","Meter","Nos","Pcs","Kg","Ltr","Roll","Box","Set","Pair","Packet"];
+/* units list = built-in (minus removed, with renames) + units added in Rate List; Meter, Coil and Nos are fixed (coil ↔ meter pricing and section defaults use them) */
+const UNIT_BASE=[...UNITS],UNIT_FIX=["Meter","Coil","Nos"];let UDOC=[],uOn=false,uEd="";
+function unitsCalc(){const hide=new Set(UDOC.filter(x=>x.hide).map(x=>x.hide)),ren=Object.fromEntries(UDOC.filter(x=>x.from).map(x=>[x.from,x.name])),out=[];
+  UNIT_BASE.forEach(u=>{if(UNIT_FIX.includes(u))out.push(u);else if(!hide.has(u))out.push(ren[u]||u)});UDOC.filter(x=>x.name&&!x.from).forEach(x=>{if(!hide.has(x.name))out.push(x.name)});UNITS.length=0;[...new Set(out)].forEach(u=>UNITS.push(u))}
+function loadUnits(){if(!dbx||uOn)return;uOn=true;dbx.collection("units").onSnapshot(s=>{UDOC=s.docs.map(d=>({...d.data(),id:d.id}));unitsCalc();try{renderSecs()}catch(e){}},()=>{})}
+const unitSrc=n=>{const c=UDOC.find(x=>x.name===n&&!x.from);if(c)return{t:"c",d:c};const r=UDOC.find(x=>x.from&&x.name===n);if(r)return{t:"r",d:r};return UNIT_BASE.includes(n)?{t:"b",b:n}:null};
+function unitBoxHTML(){return `<div class="unitbox"><b>Units</b> <span class="note" style="margin:0">used in the Qty · Unit lists of quotations, challans and purchase. Meter, Coil and Nos are fixed.</span>
+  <div class="exhl">${UNITS.map(u=>UNIT_FIX.includes(u)?`<span class="exhc"><b>${esc(u)}</b><small>fixed</small></span>`:uEd===u?`<span class="exhc ed"><input id="unIn" maxlength="20" value="${esc(u)}"><button type="button" class="btn sm pri" data-uns="${esc(u)}">Save</button><button type="button" class="btn sm" data-unc="1">×</button></span>`:`<span class="exhc"><b>${esc(u)}</b><button type="button" class="lnkb" data-une="${esc(u)}">✎ Edit</button><button type="button" class="del" data-unr="${esc(u)}">Remove</button></span>`).join("")}
+  <span class="exhc ed"><input id="unNew" maxlength="20" placeholder="New unit, e.g. Dozen"><button type="button" class="btn sm pri" data-una="1">+ Add</button></span></div></div>`}
+function renderUnitBox(){const b=$("unitBox");if(!b)return;const on=editN&&isAdm();b.hidden=!on;if(on){const a=document.activeElement;if(!(a&&b.contains(a)&&a.tagName==="INPUT"))b.innerHTML=unitBoxHTML()}}
+$("unitBox").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!isAdm())return;const d=b.dataset,clean=v=>String(v||"").trim().replace(/\s+/g," ").slice(0,20),exists=v=>UNITS.some(x=>x.toLowerCase()===v.toLowerCase());
+  const redraw=()=>{$("unitBox").innerHTML=unitBoxHTML()};
+  if(d.une){uEd=d.une;redraw();const x=$("unIn");if(x){x.focus();x.select()}return}
+  if(d.unc){uEd="";redraw();return}
+  if(d.una){const v=clean($("unNew").value);if(!v){toast("Type the unit name");return}if(exists(v)){toast("That unit is already in the list");return}
+    b.disabled=true;try{const hid=UDOC.find(x=>x.hide&&x.hide.toLowerCase()===v.toLowerCase());if(hid)await dbx.doc("units/"+hid.id).delete();else await dbx.collection("units").doc().set({name:v,createdBy:ME.id,createdAt:Date.now()});toast("Unit “"+v+"” added")}catch(err){toast("Could not add");b.disabled=false}return}
+  if(d.uns){const old=d.uns,v=clean($("unIn").value);if(!v){toast("Type the unit name");return}if(v!==old&&exists(v)){toast("That unit is already in the list");return}
+    b.disabled=true;try{if(v!==old){const s=unitSrc(old);if(s.t==="b")await dbx.collection("units").doc().set({from:s.b,name:v,createdBy:ME.id,createdAt:Date.now()});else await dbx.doc("units/"+s.d.id).update({name:v})}uEd="";toast("Unit renamed")}catch(err){toast("Could not rename");b.disabled=false}return}
+  if(d.unr){if(!armed(b))return;const n=d.unr,s=unitSrc(n);try{if(s&&s.t==="c")await dbx.doc("units/"+s.d.id).delete();else await dbx.collection("units").doc().set({hide:s&&s.t==="r"?s.d.from:n,createdBy:ME.id,createdAt:Date.now()});toast("“"+n+"” removed from the list")}catch(err){toast("Could not remove")}}});
 const unOf=(c,it)=>{const r=S.un&&S.un[c.id],v=r&&r[it.id];return v||unitOf(it,SER[c.id]||{unit:"Nos"})};
 const coilLen=(it,sid)=>{const m=/\((\d+)\s*Mtr\)/i.exec(it.desc||"")||(sid&&/\((\d+)\s*Mtr\)/i.exec(((SER[sid]||{series:[]}).series.find(c=>c.id===sid)||{}).name||""));return m?+m[1]:0};
 const uf=(c,it)=>unOf(c,it)==="Meter"&&coilLen(it,c.id)&&unitOf(it,SER[c.id]||{})!=="Meter"?1/coilLen(it,c.id):1;
@@ -1378,7 +1399,7 @@ function secHTML(sec){
 function scrolls(){const m={};document.querySelectorAll("[data-sc]").forEach(x=>m[x.dataset.sc]=x.scrollLeft);return m}
 function tabsHTML(){return `<div class="stabs" role="tablist">`+CAT.secs.map(sec=>{const s=secSum(sec),on=S.secSel===sec.id;
   return `<button class="stab ${on?"on":""}" role="tab" aria-selected="${on}" data-stab="${sec.id}" style="--b:${sec.color}"><span class="sico"><svg viewBox="0 0 24 24">${ICON[sec.id]||ICON.oth}</svg></span><span class="stt"><b>${esc(sec.name)}</b><small data-tsum="${sec.id}">${editN?sec.series.length+" companies · "+sec.items.length+" items":s.best?money(s.best.a)+" · "+s.withQ+" items":s.cos.length?s.cos.length+" compan"+(s.cos.length>1?"ies":"y")+" selected":"Not started"}</small></span></button>`}).join("")+`</div>`}
-function renderSecs(){const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
+function renderSecs(){loadUnits();renderUnitBox();const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
   $("secs").innerHTML=tabsHTML()+(cur?secHTML(cur):`<div class="stepmsg"><b>Step 3:</b> choose a section above — Wires, Switch / Sockets / Plate, Lights, Wall &amp; Roof, MCB &amp; MCB Box or Misc Items.</div>`);document.querySelectorAll("[data-sc]").forEach(x=>{if(m[x.dataset.sc])x.scrollLeft=m[x.dataset.sc]})}
 function full(){renderAtt();$("edN").classList.toggle("on",editN);$("qOnly").classList.toggle("on",!!S.qOnly);renderPills();renderCards();renderSecs();renderCur()}
 function refresh(){
