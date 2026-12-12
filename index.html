@@ -1198,10 +1198,20 @@ function loadUnits(){if(!dbx||uOn)return;uOn=true;dbx.collection("units").onSnap
 const unitSrc=n=>{const c=UDOC.find(x=>x.name===n&&!x.from);if(c)return{t:"c",d:c};const r=UDOC.find(x=>x.from&&x.name===n);if(r)return{t:"r",d:r};return UNIT_BASE.includes(n)?{t:"b",b:n}:null};
 function unitBoxHTML(){return `<div class="unitbox"><b>Units</b> <span class="note" style="margin:0">used in the Qty · Unit lists of quotations, challans and purchase. Meter, Coil and Nos are fixed.</span>
   <div class="exhl">${UNITS.map(u=>UNIT_FIX.includes(u)?`<span class="exhc"><b>${esc(u)}</b><small>fixed</small></span>`:uEd===u?`<span class="exhc ed"><input id="unIn" maxlength="20" value="${esc(u)}"><button type="button" class="btn sm pri" data-uns="${esc(u)}">Save</button><button type="button" class="btn sm" data-unc="1">×</button></span>`:`<span class="exhc"><b>${esc(u)}</b><button type="button" class="lnkb" data-une="${esc(u)}">✎ Edit</button><button type="button" class="del" data-unr="${esc(u)}">Remove</button></span>`).join("")}
-  <span class="exhc ed"><input id="unNew" maxlength="20" placeholder="New unit, e.g. Dozen"><button type="button" class="btn sm pri" data-una="1">+ Add</button></span></div></div>`}
+  <span class="exhc ed"><input id="unNew" maxlength="20" placeholder="New unit, e.g. Dozen"><button type="button" class="btn sm pri" data-una="1">+ Add</button></span></div>
+  <div style="margin-top:14px"><b>Mode of transport</b> <span class="note" style="margin:0">list shown under Freight &amp; transport in quotations, challans and purchase.</span></div>
+  <div class="exhl">${MOTS.filter(Boolean).map(u=>mEd===u?`<span class="exhc ed"><input id="mtIn" maxlength="40" value="${esc(u)}"><button type="button" class="btn sm pri" data-mts="${esc(u)}">Save</button><button type="button" class="btn sm" data-mtc="1">×</button></span>`:`<span class="exhc"><b>${esc(u)}</b><button type="button" class="lnkb" data-mte="${esc(u)}">✎ Edit</button><button type="button" class="del" data-mtr="${esc(u)}">Remove</button></span>`).join("")}
+  <span class="exhc ed"><input id="mtNew" maxlength="40" placeholder="New mode, e.g. E-rickshaw"><button type="button" class="btn sm pri" data-mta="1">+ Add</button></span></div></div>`}
 function renderUnitBox(){const b=$("unitBox");if(!b)return;const on=editN&&isAdm();b.hidden=!on;if(on){const a=document.activeElement;if(!(a&&b.contains(a)&&a.tagName==="INPUT"))b.innerHTML=unitBoxHTML()}}
 $("unitBox").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b||!isAdm())return;const d=b.dataset,clean=v=>String(v||"").trim().replace(/\s+/g," ").slice(0,20),exists=v=>UNITS.some(x=>x.toLowerCase()===v.toLowerCase());
   const redraw=()=>{$("unitBox").innerHTML=unitBoxHTML()};
+  if(d.mte){mEd=d.mte;redraw();const x=$("mtIn");if(x){x.focus();x.select()}return}
+  if(d.mtc){mEd="";redraw();return}
+  if(d.mta){const v=String($("mtNew").value||"").trim().replace(/\s+/g," ").slice(0,40);if(!v){toast("Type the transport mode");return}if(MOTS.some(x=>x.toLowerCase()===v.toLowerCase())){toast("Already in the list");return}
+    b.disabled=true;try{const hid=MDOC.find(x=>x.hide&&x.hide.toLowerCase()===v.toLowerCase());if(hid)await dbx.doc("mots/"+hid.id).delete();else await dbx.collection("mots").doc().set({name:v,createdBy:ME.id,createdAt:Date.now()});toast("“"+v+"” added")}catch(err){toast("Could not add");b.disabled=false}return}
+  if(d.mts){const old=d.mts,v=String($("mtIn").value||"").trim().replace(/\s+/g," ").slice(0,40);if(!v){toast("Type the transport mode");return}if(v!==old&&MOTS.some(x=>x.toLowerCase()===v.toLowerCase())){toast("Already in the list");return}
+    b.disabled=true;try{if(v!==old){const s=motSrc(old);if(s.t==="b")await dbx.collection("mots").doc().set({from:s.b,name:v,createdBy:ME.id,createdAt:Date.now()});else await dbx.doc("mots/"+s.d.id).update({name:v})}mEd="";toast("Renamed")}catch(err){toast("Could not rename");b.disabled=false}return}
+  if(d.mtr){if(!armed(b))return;const n=d.mtr,s=motSrc(n);try{if(s&&s.t==="c")await dbx.doc("mots/"+s.d.id).delete();else await dbx.collection("mots").doc().set({hide:s&&s.t==="r"?s.d.from:n,createdBy:ME.id,createdAt:Date.now()});toast("“"+n+"” removed from the list")}catch(err){toast("Could not remove")}return}
   if(d.une){uEd=d.une;redraw();const x=$("unIn");if(x){x.focus();x.select()}return}
   if(d.unc){uEd="";redraw();return}
   if(d.una){const v=clean($("unNew").value);if(!v){toast("Type the unit name");return}if(exists(v)){toast("That unit is already in the list");return}
@@ -1399,7 +1409,7 @@ function secHTML(sec){
 function scrolls(){const m={};document.querySelectorAll("[data-sc]").forEach(x=>m[x.dataset.sc]=x.scrollLeft);return m}
 function tabsHTML(){return `<div class="stabs" role="tablist">`+CAT.secs.map(sec=>{const s=secSum(sec),on=S.secSel===sec.id;
   return `<button class="stab ${on?"on":""}" role="tab" aria-selected="${on}" data-stab="${sec.id}" style="--b:${sec.color}"><span class="sico"><svg viewBox="0 0 24 24">${ICON[sec.id]||ICON.oth}</svg></span><span class="stt"><b>${esc(sec.name)}</b><small data-tsum="${sec.id}">${editN?sec.series.length+" companies · "+sec.items.length+" items":s.best?money(s.best.a)+" · "+s.withQ+" items":s.cos.length?s.cos.length+" compan"+(s.cos.length>1?"ies":"y")+" selected":"Not started"}</small></span></button>`}).join("")+`</div>`}
-function renderSecs(){loadUnits();renderUnitBox();const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
+function renderSecs(){loadUnits();loadMots();renderUnitBox();const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
   $("secs").innerHTML=tabsHTML()+(cur?secHTML(cur):`<div class="stepmsg"><b>Step 3:</b> choose a section above — Wires, Switch / Sockets / Plate, Lights, Wall &amp; Roof, MCB &amp; MCB Box or Misc Items.</div>`);document.querySelectorAll("[data-sc]").forEach(x=>{if(m[x.dataset.sc])x.scrollLeft=m[x.dataset.sc]})}
 function full(){renderAtt();$("edN").classList.toggle("on",editN);$("qOnly").classList.toggle("on",!!S.qOnly);renderPills();renderCards();renderSecs();renderCur()}
 function refresh(){
@@ -1713,10 +1723,17 @@ function applySteps(){const s=stepOK();{const x=$("qhSup");if(x)x.disabled=!s.d;
   $("st1").classList.toggle("ok",s.d);$("st2").classList.toggle("ok",s.c);$("ed").classList.toggle("lk",!s.c);
   $("lockmsg").textContent=!s.d?(DM==="pu"?"Step 1: choose the date. Supplier and items unlock after that.":"Step 1: choose the date. Customer and items unlock after that."):!s.c?(DM==="pu"?"Step 2: choose the supplier. Sections unlock after that.":"Step 2: choose the customer / site. Sections unlock after that."):!S.secSel?"Step 3: choose a section below, then pick the company and fill the items.":"";$("lockmsg").hidden=s.c&&!!S.secSel}
 const MOTS=["","By Road","Tempo","Truck","Pickup / Loader","Courier","Hand Delivery","Self Pickup","Other"];
+/* transport list = built-in (minus removed, with renames) + added in Rate List; "" (Not set) always first */
+const MOT_BASE=MOTS.filter(Boolean);let MDOC=[],mOn=false,mEd="";
+function motsCalc(){const hide=new Set(MDOC.filter(x=>x.hide).map(x=>x.hide)),ren=Object.fromEntries(MDOC.filter(x=>x.from).map(x=>[x.from,x.name])),out=[];
+  MOT_BASE.forEach(u=>{if(!hide.has(u))out.push(ren[u]||u)});MDOC.filter(x=>x.name&&!x.from).forEach(x=>{if(!hide.has(x.name))out.push(x.name)});MOTS.length=0;["",...new Set(out)].forEach(u=>MOTS.push(u))}
+function loadMots(){if(!dbx||mOn)return;mOn=true;dbx.collection("mots").onSnapshot(s=>{MDOC=s.docs.map(d=>({...d.data(),id:d.id}));motsCalc();try{renderUnitBox();renderExtras()}catch(e){}},()=>{})}
+const motSrc=n=>{const c=MDOC.find(x=>x.name===n&&!x.from);if(c)return{t:"c",d:c};const r=MDOC.find(x=>x.from&&x.name===n);if(r)return{t:"r",d:r};return MOT_BASE.includes(n)?{t:"b",b:n}:null};
+const motOpts=cur=>(cur&&!MOTS.includes(cur)?[...MOTS,cur]:MOTS).map(v=>`<option value="${esc(v)}" ${v===(cur||"")?"selected":""}>${v?esc(v):"— Not set —"}</option>`).join("");
 function renderExtras(){const el=$("extras");if(!el)return;const a=document.activeElement;if(a&&el.contains(a))return;
   el.innerHTML=`<h3>Freight &amp; transport <button type="button" class="xclr" data-xc="f">Clear</button></h3>
    <label class="f">Freight amount (₹)<input data-x="frt" type="number" min="0" step="0.01" value="${esc(S.frt||"")}" placeholder="0"></label>
-   <label class="f">Mode of transport<select data-x="mot">${MOTS.map(v=>`<option value="${esc(v)}" ${v===(S.mot||"")?"selected":""}>${v||"— Not set —"}</option>`).join("")}</select></label>
+   <label class="f"><span class="lrow"><span>Mode of transport</span>${isAdm()?`<a class="lnkb" href="#catalog">✎ Edit list</a>`:""}</span><select data-x="mot">${motOpts(S.mot)}</select></label>
    <label class="f">Transport details<input data-x="motd" maxlength="120" value="${esc(S.motd||"")}" placeholder="Vehicle no., transporter, LR no."></label>
    <h3>Discount &amp; tax <button type="button" class="xclr" data-xc="d">Clear</button></h3>
    <label class="f">Discount amount (₹)<input data-x="dsc" type="number" min="0" step="0.01" value="${esc(S.dsc||"")}" placeholder="0"></label>
@@ -2781,7 +2798,7 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
 function xtLine(f){const T=purTot(f);return `Items ${money2(T.sub)} − Discount ${money2(T.dsc)} + Freight ${money2(T.frt)} = Taxable value ${money2(T.taxable)}${+f.gst?` · Tax @ ${+f.gst}% = ${money2(T.g)}`:""}${Math.abs(T.ro)>=0.005?` · Round off ${money2(T.ro)}`:""} → Grand total ${money2(T.t)}`}
 const xtrasHTML=f=>`<div class="formcard extras xvx"><h3>Freight &amp; transport</h3>
    <label class="f">Freight amount (₹)<input data-vx="frt" type="number" min="0" step="0.01" value="${+f.frt?esc(f.frt):""}" placeholder="0"></label>
-   <label class="f">Mode of transport<select data-vx="mot">${MOTS.map(v=>`<option value="${esc(v)}" ${v===(f.mot||"")?"selected":""}>${v||"— Not set —"}</option>`).join("")}</select></label>
+   <label class="f">Mode of transport<select data-vx="mot">${motOpts(f.mot)}</select></label>
    <label class="f">Transport details<input data-vx="motd" maxlength="120" value="${esc(f.motd||"")}" placeholder="Vehicle no., transporter, LR no."></label>
    <h3>Discount &amp; tax</h3>
    <label class="f">Discount amount (₹)<input data-vx="dsc" type="number" min="0" step="0.01" value="${+f.dsc?esc(f.dsc):""}" placeholder="0"></label>
