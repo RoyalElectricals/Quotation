@@ -367,6 +367,9 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .bkcard.rst{border:1.5px solid #fecaca;background:#fff7f7}.rstl{margin:6px 0;padding-left:20px;columns:2;font-size:14px}.btn.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
 .unitbox{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:0 0 14px}
 input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!important;font-weight:700}
+#dmPay{display:block}.dprows{display:grid;gap:8px;margin-top:8px}.dprow{display:grid;grid-template-columns:28px 1fr 1fr 1fr 1.4fr 36px;gap:10px;align-items:end}
+.dpn{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#eef3f8;font-weight:700;font-size:12px;margin-bottom:8px}.dpfoot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}.dpfoot b{color:#12355a}
+@media(max-width:760px){.dprow{grid-template-columns:28px 1fr 1fr}}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -1704,7 +1707,7 @@ async function saveQuote(asNew){
   finally{busy=false;redrawViews()}
 }
 function resetQuote(){S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
-function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
+function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
 function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;const st=q.state;S.mo={};S.pick={};S.un={};S.fd={};
   STATE_KEYS.forEach(k=>{if(st[k]&&typeof st[k]==="object")S[k]=clean(st[k])});S.opt=Object.assign(fresh().opt,S.opt);S.opt.cols=Object.assign(fresh().opt.cols,S.opt.cols);
   const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
@@ -1748,7 +1751,7 @@ function renderSbar(){const el=$("sbar");if(!el)return;renderExtras();const q=cu
   const g=gstP(),dirty=isDirty();
   const grand=quoteTotals().grand;fillTax();
   el.innerHTML=`<div class="sbt"><span>${n} item${n===1?"":"s"}${g?` · Tax ${g}%`:""}${(+S.frt||+S.dsc)?" · incl. freight / discount":""}</span><b>${money(grand)}</b><small>${q?esc(q.no)+(dirty?" · unsaved changes":" · saved"):dirty?"Not saved yet":"Nothing to save yet"}</small></div>
-    <div class="sbb">${DM!=="q"?`<button class="btn pri" data-sb="dmsave" ${stepOK().c?"":"disabled"}>Save ${DM==="dc"?"direct challan":"purchase bill"}</button>`:`<button class="btn" data-sb="pv">Print / Preview</button>${q&&canModify(q)?`<button class="btn" data-sb="saveNew">Save as new</button>`:""}<button class="btn pri" data-sb="save" ${stepOK().c?"":"disabled"}>${q&&canModify(q)?"Update quotation":"Save quotation"}</button>`}</div>`}
+    <div class="sbb">${DM!=="q"?`<button class="btn pri" data-sb="dmsave" ${stepOK().c?"":"disabled"}>${DM==="dc"&&S.editDc?"Update direct challan":"Save "+(DM==="dc"?"direct challan":"purchase bill")}</button>${DM==="dc"&&S.editDc?`<button class="btn" data-act="new">Cancel edit</button>`:""}`:`<button class="btn" data-sb="pv">Print / Preview</button>${q&&canModify(q)?`<button class="btn" data-sb="saveNew">Save as new</button>`:""}<button class="btn pri" data-sb="save" ${stepOK().c?"":"disabled"}>${q&&canModify(q)?"Update quotation":"Save quotation"}</button>`}</div>`}
 $("extras").addEventListener("click",e=>{const b=e.target.closest("[data-xc]");if(!b)return;
   if(b.dataset.xc==="f"){S.frt="";S.mot="";S.motd=""}else{S.dsc="";S.gst="";S.tax=""}save();document.activeElement&&document.activeElement.blur();renderExtras();renderSbar();toast(b.dataset.xc==="f"?"Freight & transport cleared":"Discount & tax cleared")});
 $("extras").addEventListener("input",e=>{const k=e.target.dataset.x;if(!k)return;S[k]=k==="rnd"?e.target.checked:String(e.target.value).slice(0,120);save();renderSbar()});
@@ -1764,7 +1767,7 @@ $("lvStay").onclick=()=>{$("lv").hidden=true;lvTarget=null};
 $("lvDiscard").onclick=()=>{const go=lvTarget;$("lv").hidden=true;lvTarget=null;blankQuote();if(go)go();else full()};
 $("lvSave").onclick=async()=>{const go=lvTarget;const r=isDirty()||!curQ()?await saveQuote(false):curQ();if(r){$("lv").hidden=true;lvTarget=null;blankQuote();if(go)go();else full()}else{$("lv").hidden=true}};
 function syncQHead(){const q=curQ(),fy=fyOf(new Date()),a=document.activeElement;
-  $("qhNo").value=DM==="dc"?"RE/DC/… — given automatically on save":DM==="pu"?"Purchase entry (supplier bill no. below)":q?q.no:(NEXTN?`RE/Q/${fy.label}/${NEXTN}  (given on save)`:"Given automatically on save");
+  $("qhNo").value=DM==="dc"?(S.editDc&&CHL.find(y=>y.id===S.editDc)?CHL.find(y=>y.id===S.editDc).no+" (editing)":"RE/DC/… — given automatically on save"):DM==="pu"?"Purchase entry (supplier bill no. below)":q?q.no:(NEXTN?`RE/Q/${fy.label}/${NEXTN}  (given on save)`:"Given automatically on save");
   fillGrpSelects();document.querySelectorAll("#qhead [data-k]").forEach(x=>{if(x!==a)x.value=S[x.dataset.k]||""});if(a!==$("qhDate"))$("qhDate").value=S.dateY||""}
 const parseDY=s=>{if(!s)return"";const t=Date.parse(String(s).replace(/-/g," "));return isNaN(t)?"":ymd(t)};
 function renderCur(){const el=$("cur");if(!el)return;const q=curQ();syncQHead();applySteps();renderSbar();
@@ -2729,6 +2732,7 @@ function vfOnChange(e){const t=e.target;
   const m={vfCust:"cust",vfSup:"sup",vfDt:"date",vfGst:"gst",vfPm:"payMode",vfPi:"payImp"}[t.id];if(m){VF[m]=m==="gst"?+t.value:t.value;if(m==="gst")vfTot()}}
 function vfOnClick(e){const b=e.target.closest("button");if(!b)return;const d=b.dataset,pg=b.closest(".pg"),k=pg&&pg.dataset.xk;
   if(b.id===k+"New"){if(k==="dc"){location.hash="newchallan";return}newRF(k);renderVF(k);return}
+  if(d.xe){dcEdit(d.xe);return}
   if(d.xv){const [kk,id]=d.xv.split(":"),x=xList(kk).find(y=>y.id===id);if(x)openVch(kk,x);return}
   if(d.xx){const [kk,id]=d.xx.split(":");xDel(kk,id,b);return}
   if(!VF)return;
@@ -2743,9 +2747,9 @@ function xTable(k,list){const cols=k==="pr"?["Date","No.","Supplier","Items","To
   return `<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}<th></th></tr></thead><tbody>${list.map(x=>{const items=(x.lines||[]).slice(0,3).map(l=>esc(l.name)+" × "+esc(l.qty)).join("<br>")+((x.lines||[]).length>3?`<small>+${x.lines.length-3} more</small>`:"");
     return `<tr><td class="l">${esc(fmtD(x.date))}</td><td class="l"><b>${esc(x.no)}</b></td>
       ${k==="pr"?`<td class="l">${esc(supName(x.sup))}</td><td class="l">${items}</td>`:`<td class="l"><b>${esc(x.cust||"")}</b><small>${x.custId?esc(x.grp||"Directory"):"Walk-in"}${x.mob?" · "+esc(x.mob):""}</small></td><td class="l">${k==="dc"?items:esc(x.ref||"—")}</td>`}
-      <td><b>${money(+x.total||0)}</b></td>${k==="dc"?`<td>${x.pay?money(x.pay.amount)+`<small>${esc(x.pay.mode)}${x.pay.imp?" · "+esc(staffName(x.pay.imp)):""}</small>`:"—"}</td>`:k==="sr"?`<td class="l">${x.custId?"Credited to ledger":x.refund?money(x.refund.amount)+`<small>${x.refund.imp?esc(staffName(x.refund.imp)):"Owner / bank"}</small>`:"—"}</td>`:""}
+      <td><b>${money(+x.total||0)}</b></td>${k==="dc"?`<td>${(ps=>ps.length?money(ps.reduce((s,p)=>s+(+p.amount||0),0))+`<small>${ps.map(p=>esc(p.mode)+(p.imp?" · "+esc(staffName(p.imp)):"")).join("<br>")}</small>`:"—")(chPays(x))}</td>`:k==="sr"?`<td class="l">${x.custId?"Credited to ledger":x.refund?money(x.refund.amount)+`<small>${x.refund.imp?esc(staffName(x.refund.imp)):"Owner / bank"}</small>`:"—"}</td>`:""}
       <td class="l">${esc(nameOf(x.createdBy))}<small>${esc(fmtTs(x.createdAt))}</small></td>
-      <td class="acts"><button class="btn sm" data-xv="${k}:${esc(x.id)}">View / print</button>${isAdm()?`<button class="del" data-xx="${k}:${esc(x.id)}">Delete</button>`:""}</td></tr>`}).join("")}</tbody>
+      <td class="acts"><button class="btn sm" data-xv="${k}:${esc(x.id)}">View / print</button>${k==="dc"&&isAdm()?`<button class="btn sm" data-xe="${esc(x.id)}">Edit</button>`:""}${isAdm()?`<button class="del" data-xx="${k}:${esc(x.id)}">Delete</button>`:""}</td></tr>`}).join("")}</tbody>
     <tfoot><tr><td class="l" colspan="${k==="pr"?4:4}">${list.length} voucher${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="${k==="pr"?2:3}"></td></tr></tfoot></table></div></div>`}
 function renderDC(){loadX();renderVF("dc");if(!dbx){$("dcList").innerHTML=`<div class="empty">Please sign in.</div>`;return}$("dcMon").value=dcMon;
   if(!xLoaded){$("dcList").innerHTML=`<div class="empty">Loading…</div>`;return}
@@ -2764,17 +2768,41 @@ function setDM(m){if(m===DM)return;save();if(document.activeElement&&document.ac
   if(x&&typeof x==="object"){S=Object.assign(fresh(),x);["dAll","disc","qty","cq","off","pvOff","pvSec","img","on","col","scol","mo","pick","un"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});S.opt=Object.assign(fresh().opt,S.opt)}
   else{S=fresh();S.opt=Object.assign(fresh().opt,qopt);S.cqMig=1;S.pkMig=1;S.taxMig=1;resetQuote();S.payMode="Cash";markSaved()}
   S.cur=null;if(m!=="q")loadPS();document.body.classList.toggle("dmdc",m==="dc");document.body.classList.toggle("dmpu",m==="pu");full()}
-function dmHead(){const t=document.querySelector("#ed h1.qt");if(t)t.textContent=DM==="dc"?"New Direct Challan":DM==="pu"?"New Purchase Bill":"Royal Electricals Quotation";
+function dmHead(){const t=document.querySelector("#ed h1.qt");if(t)t.textContent=DM==="dc"?(S.editDc?"Edit Direct Challan":"New Direct Challan"):DM==="pu"?"New Purchase Bill":"Royal Electricals Quotation";
   const l=$("qhNoL");if(l)l.textContent=DM==="dc"?"Challan No.":DM==="pu"?"Entry":"Quotation No.";
   if(DM==="pu"){const s=$("qhSup");if(s&&document.activeElement!==s){s.innerHTML=`<option value="">Choose supplier…</option><option value="_open">Opening stock (no supplier)</option>`+SUP.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");s.value=S.sup||""}const bl=$("qhBill");if(bl&&document.activeElement!==bl)bl.value=S.bill||""}
-  if(DM==="dc"){$("qhWalk").checked=!!S.walk;const el=$("dmPay"),a=document.activeElement;if(!(a&&el.contains(a)))el.innerHTML=`<h3>Payment received now <span class="note" style="margin:0;font-weight:400">(leave blank if not paid)</span></h3>
-    <label class="f">Amount (₹)<input id="dpA" type="number" min="0" step="0.01" value="${esc(S.payAmt||"")}" placeholder="0"></label>
-    <label class="f">Mode<select id="dpM">${MODES.map(x=>`<option ${x===(S.payMode||"Cash")?"selected":""}>${x}</option>`).join("")}</select></label>
-    <label class="f">Received in<select id="dpI">${impOpts(S.payImp===undefined?myImp():S.payImp)}</select></label>`}}
+  if(DM==="dc"){$("qhWalk").checked=!!S.walk;dmPayRender(false)}}
 $("qhSup").addEventListener("change",e=>{S.sup=e.target.value;save();applySteps();renderSbar()});
 $("qhBill").addEventListener("input",e=>{S.bill=e.target.value.slice(0,40);save()});
 $("qhWalk").addEventListener("change",e=>{S.walk=e.target.checked;save()});
-$("dmPay").addEventListener("input",e=>{const t=e.target;if(t.id==="dpA")S.payAmt=t.value;else if(t.id==="dpM")S.payMode=t.value;else if(t.id==="dpI")S.payImp=t.value;save()});
+/* challan payments: one or more lines (cash + UPI, part payments…) */
+const chPays=x=>Array.isArray(x.pays)?x.pays:(x.pay&&+x.pay.amount>0?[{...x.pay,date:x.date}]:[]);
+const dpRows=()=>{if(!Array.isArray(S.pays)||!S.pays.length)S.pays=[{d:S.dateY||ymd(),a:"",m:"Cash"}];return S.pays};
+function dpSumText(){const t=quoteTotals().grand,r=dpRows().reduce((s,p)=>s+(+p.a>0?+p.a:0),0);return `Received ${money2(r)} of ${money2(t)} · ${t-r>0.5?"Balance "+money2(t-r)+(S.walk?" (due from walk-in customer)":" goes to the customer's ledger"):t-r<-0.5?"Received more than the challan by "+money2(r-t):"Fully paid"}`}
+function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.activeElement;if(!force&&a&&el.contains(a)){const s=$("dpSum");if(s)s.textContent=dpSumText();return}
+  const rows=dpRows();el.innerHTML=`<h3>Payment received <span class="note" style="margin:0;font-weight:400">(leave the amount blank if not paid · a customer can pay in more than one entry)</span></h3>
+    <div class="dprows">${rows.map((p,i)=>`<div class="dprow"><span class="dpn">${i+1}</span>
+      <label class="f">Date<input type="date" data-dp="${i}:d" value="${esc(p.d||S.dateY||ymd())}"></label>
+      <label class="f">Amount (₹)<input type="number" min="0" step="0.01" data-dp="${i}:a" value="${esc(p.a||"")}" placeholder="0"></label>
+      <label class="f">Mode<select data-dp="${i}:m">${MODES.map(x=>`<option ${x===(p.m||"Cash")?"selected":""}>${x}</option>`).join("")}</select></label>
+      <label class="f">Received in<select data-dp="${i}:i">${impOpts(p.i===undefined?myImp():p.i)}</select></label>
+      ${rows.length>1?`<button type="button" class="del" data-dprm="${i}" aria-label="Remove payment ${i+1}">×</button>`:`<span></span>`}</div>`).join("")}</div>
+    <div class="dpfoot"><button type="button" class="btn sm pri" data-dpadd="1">+ Add payment</button><b id="dpSum">${dpSumText()}</b></div>`}
+$("dmPay").addEventListener("input",e=>{const t=e.target,k=t.dataset.dp;if(!k)return;const [i,f]=k.split(":"),r=dpRows()[+i];if(!r)return;r[f]=t.value;save();const s=$("dpSum");if(s)s.textContent=dpSumText()});
+$("dmPay").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
+  if(b.dataset.dpadd){const r=dpRows(),last=r[r.length-1]||{};r.push({d:S.dateY||ymd(),a:"",m:"UPI",...(last.i===undefined?{}:{i:last.i})});save();dmPayRender(true);const x=document.querySelector(`[data-dp="${r.length-1}:a"]`);if(x)x.focus();return}
+  if(b.dataset.dprm!==undefined){dpRows().splice(+b.dataset.dprm,1);save();dmPayRender(true)}});
+{const _rs=renderSbar;renderSbar=function(){_rs.apply(this,arguments);if(DM==="dc"){const s=$("dpSum");if(s)s.textContent=dpSumText()}}}
+/* open a saved direct challan in the editor (admins) — same number, ledger and stock are rewritten on save */
+function dcEdit(id){if(!isAdm()){toast("Only admins can edit a challan");return}const x=CHL.find(y=>y.id===id);if(!x)return;
+  setDM("dc");resetQuote();S.walk=!x.custId;S.cust=x.cust||"";S.mob=x.mob||"";S.site=x.site||"";S.grp=x.grp||"";S.dateY=x.date;S.date=fmtD(x.date);
+  S.frt=x.frt||"";S.dsc=x.dsc||"";S.gst=x.gst||"";S.tax=x.tax||"";S.mot=x.mot||"";S.motd=x.motd||"";S.rnd=x.rnd!==false;S.fd={};S.wcat={};
+  let nf=0;(x.lines||[]).forEach(l=>{const it=ITM[l.item],sec=SER[l.ser];if(!it||!sec)return;S.on[l.ser]=true;setPick(l.ser,l.item,true);
+    (S.qty[l.ser]||(S.qty[l.ser]={}))[l.item]=+l.qty||0;(S.un[l.ser]||(S.un[l.ser]={}))[l.item]=l.unit;if(+l.disc)(S.disc[l.ser]||(S.disc[l.ser]={}))[l.item]=+l.disc;
+    const bu=baseUnit(l.ser,l.item),cl=coilLen(it,l.ser),rb=l.unit==="Meter"&&bu!=="Meter"&&cl?(+l.rate||0)*cl:(+l.rate||0),bm=baseMrp({id:l.ser},it);if(rb>0&&Math.abs(rb-(bm||0))>0.004)(S.mo[l.ser]||(S.mo[l.ser]={}))[l.item]=Math.round(rb*100)/100;
+    if(it.free){S.fd[l.item]=l.name;nf++}const c=sec.series.find(s=>s.id===l.ser);if(c&&c.cat)S.wcat[sec.id]=c.cat;if(!S.secSel)S.secSel=sec.id});
+  if(nf>1)S.fd._n=nf;S.pays=chPays(x).map(p=>({d:p.date||x.date,a:p.amount,m:p.mode||"Cash",i:p.imp||""}));S.editDc=x.id;save();
+  if(location.hash==="#newchallan")full();else location.hash="newchallan";toast("Editing "+x.no+" — change it and press Update")}
 /* the editor's ticked items with Qty become the voucher lines (rate = MRP per unit, with the Disc % entered) */
 function edLines(){const L=[];CAT.secs.forEach(sec=>sel(sec).forEach(c=>sec.items.forEach(it=>{if(!has(c,it)||!picked(c,it))return;const q=qv(c,it);if(!(q>0))return;
   L.push({sec:sec.id,ser:c.id,item:it.id,name:dsc(it),co:c.name,hsn:it.hsn||"",code:codeOf(c,it),qty:q,unit:unOf(c,it),rate:Math.round(mrpU(c,it)*100)/100,disc:+dOf(c,it)||0,amt:Math.round(amt(c,it)*100)/100})})));return L}
@@ -2782,18 +2810,21 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
   if(DM==="pu"&&!S.sup){toast("Step 2: choose the supplier");return}if(DM==="dc"&&!(S.cust&&S.cust.trim())){toast("Step 2: enter the customer");return}
   const lines=edLines();if(!lines.length){toast("Nothing to save — choose a company and enter Qty");return}
   const T=quoteTotals(),base={date:S.dateY,lines,sub:Math.round(T.tot*100)/100,dsc:+S.dsc||0,frt:+S.frt||0,gst:gstP(),gstAmt:Math.round(T.tax*100)/100,tax:+S.tax||0,mot:S.mot||"",motd:String(S.motd||"").trim().slice(0,120),rnd:S.rnd!==false,total:Math.round(T.grand*100)/100,note:""};
-  const pa=Math.round((+S.payAmt||0)*100)/100;if(DM==="dc"&&pa<0){toast("Amount cannot be negative");return}
+  const pays=DM==="dc"?dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.i===undefined?myImp():(p.i||"")})):[];
+  if(DM==="dc"&&dpRows().some(p=>p.a!==""&&p.a!=null&&+p.a<0)){toast("Amount cannot be negative");return}
+  const ed=DM==="dc"&&S.editDc?CHL.find(y=>y.id===S.editDc):null;if(DM==="dc"&&S.editDc&&(!ed||!isAdm())){toast(ed?"Only admins can edit a challan":"This challan no longer exists");return}
   b.disabled=true;const now=Date.now(),by=ME.id;
   try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
       resetQuote();S.sup="";S.bill="";markSaved();toast("Purchase bill saved — stock and supplier ledger updated");location.hash="purchase";return}
     let custId="";if(!S.walk){try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}
     const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),grp:c?grpOf(c)||"":S.grp||""};
-    if(pa>0)doc.pay={amount:pa,mode:MODES.includes(S.payMode)?S.payMode:"Cash",imp:S.payImp===undefined?myImp():(S.payImp||"")};
-    const {n,fy,id}=await nextSeq("dc");doc.no=`RE/DC/${fy.label}/${n}`;doc.fy=fy.code;doc.seq=n;
-    await dbx.doc("challans/"+id).set({...doc,createdBy:by,createdAt:now});
-    if(custId){await dbx.collection("ledger").doc().set({type:"sale",custId,amount:doc.total,date:doc.date,chId:id,quoteNo:doc.no,note:"",createdBy:by,createdAt:now});
-      if(doc.pay)await dbx.collection("ledger").doc().set({type:"payment",custId,amount:pa,date:doc.date,mode:doc.pay.mode,ref:"",quoteId:"",quoteNo:doc.no,chId:id,imp:doc.pay.imp,note:"Paid with the challan",createdBy:by,createdAt:now+1})}
-    resetQuote();S.payAmt="";S.walk=false;markSaved();toast(`${doc.no} saved — stock updated`);location.hash="challan";openVch("dc",{...doc,id,createdBy:by,createdAt:now})}
+    doc.pays=pays;let id,cBy=by,cAt=now;
+    if(ed){id=ed.id;doc.no=ed.no;doc.fy=ed.fy;doc.seq=ed.seq;cBy=ed.createdBy||by;cAt=ed.createdAt||now;
+      await dbx.doc("challans/"+id).set({...doc,createdBy:cBy,createdAt:cAt,updatedBy:by,updatedAt:now});for(const e of LED.filter(e=>e.chId===id))await dbx.doc("ledger/"+e.id).delete()}
+    else{const s=await nextSeq("dc");id=s.id;doc.no=`RE/DC/${s.fy.label}/${s.n}`;doc.fy=s.fy.code;doc.seq=s.n;await dbx.doc("challans/"+id).set({...doc,createdBy:by,createdAt:now})}
+    if(custId){await dbx.collection("ledger").doc().set({type:"sale",custId,amount:doc.total,date:doc.date,chId:id,quoteNo:doc.no,note:"",createdBy:cBy,createdAt:cAt});
+      let k=1;for(const p of pays)await dbx.collection("ledger").doc().set({type:"payment",custId,amount:p.amount,date:p.date,mode:p.mode,ref:"",quoteId:"",quoteNo:doc.no,chId:id,imp:p.imp,note:"Paid with the challan",createdBy:by,createdAt:now+(k++)})}
+    resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.walk=false;markSaved();toast(`${doc.no} ${ed?"updated":"saved"} — stock${custId?" and ledger":""} updated`);location.hash="challan";openVch("dc",{...doc,id,createdBy:cBy,createdAt:cAt})}
   catch(err){console.warn(err);toast("Could not save — try again");b.disabled=false}}
 /* ---------- quotation-style totals box (freight & transport, discount & tax, round off) for challan and purchase bill ---------- */
 function xtLine(f){const T=purTot(f);return `Items ${money2(T.sub)} − Discount ${money2(T.dsc)} + Freight ${money2(T.frt)} = Taxable value ${money2(T.taxable)}${+f.gst?` · Tax @ ${+f.gst}% = ${money2(T.g)}`:""}${Math.abs(T.ro)>=0.005?` · Round off ${money2(T.ro)}`:""} → Grand total ${money2(T.t)}`}
@@ -2896,7 +2927,8 @@ function vchHTML(k,x){const hasH=(x.lines||[]).some(l=>l.hsn),hasC=(x.lines||[])
   const rows=(x.lines||[]).map((l,i)=>`<tr><td>${i+1}</td><td class="l">${esc(l.name)}<small class="vco">${esc(l.co||"")}</small></td>${hasC?`<td>${esc(l.code||"—")}</td>`:""}${hasH?`<td>${esc(l.hsn||"—")}</td>`:""}<td>${qfmt(+l.qty||0)}</td><td>${esc(l.unit||"")}</td><td>${money2(+l.rate||0)}</td><td>${+l.disc?esc(l.disc)+"%":"—"}</td><td>${money2(+l.amt||0)}</td></tr>`).join("");
   const span=6+(hasC?1:0)+(hasH?1:0)+1;
   const tl=vTotLines(x);
-  const extra=k==="dc"&&x.pay?`<p class="stnet">Received now: <b>${money2(x.pay.amount)}</b> (${esc(x.pay.mode)})${x.custId?` · Balance added to account: <b>${money2(x.total-x.pay.amount)}</b>`:x.total-x.pay.amount>0.5?` · Balance due: <b>${money2(x.total-x.pay.amount)}</b>`:""}</p>`
+  const ps=k==="dc"?chPays(x):[],pr=ps.reduce((s,p)=>s+(+p.amount||0),0);
+  const extra=k==="dc"&&ps.length?`<p class="stnet">Received: <b>${money2(pr)}</b> (${ps.map(p=>money2(p.amount)+" "+esc(p.mode)+(p.date&&p.date!==x.date?" on "+esc(fmtD(p.date)):"")).join(" + ")})${x.custId?` · Balance added to account: <b>${money2(x.total-pr)}</b>`:x.total-pr>0.5?` · Balance due: <b>${money2(x.total-pr)}</b>`:""}</p>`
     :k==="sr"?`<p class="stnet">${x.custId?"Credited to customer's account":x.refund?"Cash refunded: <b>"+money2(x.refund.amount)+"</b>":"Return value"}: <b>${money2(x.total)}</b></p>`:"";
   return docHead(XK[k].doc,[["No.",x.no],["Date",fmtD(x.date)],...(x.ref?[[k==="dc"?"Ref.":"Against",x.ref+(x.src&&x.src.date?" ("+fmtD(x.src.date)+")":"")]]:[]),...(x.mot?[["Transport",x.mot+(x.motd?" — "+x.motd:"")]]:[])])+party+
     `<table class="pt strun vch"><thead><tr><th>S.No.</th><th class="l">Description</th>${hasC?"<th>Brand code</th>":""}${hasH?"<th>HSN</th>":""}<th>Qty</th><th>Unit</th><th>Rate</th><th>Disc</th><th>Amount</th></tr></thead><tbody>${rows}</tbody>
@@ -2940,7 +2972,7 @@ const IMPK={expense:"Expense",supplier:"Paid to supplier",salary:"Adjusted again
 const EXPH=["Tea / refreshment","Transport / freight","Labour","Stationery","Electricity bill","Rent","Repair & maintenance","Petrol","Other"];
 function impRows(sid){const r=[],p=(d,a,dir,t,o)=>r.push({d:d||"",a:+a||0,dir,t,ts:(o&&o.createdAt)||0,...o});
   LED.forEach(e=>{if(e.type==="payment"&&e.imp===sid)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||"Cash"}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
-  CHL.forEach(x=>{if(!x.custId&&x.pay&&x.pay.imp===sid)p(x.date,x.pay.amount,"in",`Counter sale ${x.no} · ${x.cust} · ${x.pay.mode||"Cash"}`,{createdAt:x.createdAt})});
+  CHL.forEach(x=>{if(!x.custId)chPays(x).forEach(q=>{if(q.imp===sid)p(q.date||x.date,q.amount,"in",`Counter sale ${x.no} · ${x.cust} · ${q.mode||"Cash"}`,{createdAt:x.createdAt})})});
   SPAY.forEach(y=>{if(y.imp===sid)p(y.date,y.amount,"out",`Paid to supplier ${supName(y.sup)} · ${y.mode||"Cash"}${y.note?" — "+y.note:""}`,{createdAt:y.createdAt,spId:y.id})});
   SRT.forEach(x=>{if(!x.custId&&x.refund&&x.refund.imp===sid)p(x.date,x.refund.amount,"out",`Refund for ${x.no} · ${x.cust}`,{createdAt:x.createdAt})});
   IMP.forEach(x=>{if(x.staff!==sid)return;p(x.date,x.amount,x.kind==="in"?"in":"out",IMPK[x.kind]+(x.kind==="expense"&&x.head?" · "+x.head:"")+(x.kind==="salary"&&x.ym?" · "+ymLabel(x.ym):"")+(x.note?" — "+x.note:""),{createdAt:x.createdAt,impId:x.id})});
