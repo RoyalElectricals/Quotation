@@ -2757,7 +2757,7 @@ function xTable(k,list){const cols=k==="pr"?["Date","No.","Supplier","Items","To
       ${k==="pr"?`<td class="l">${esc(supName(x.sup))}</td><td class="l">${items}</td>`:`<td class="l"><b>${esc(x.cust||"")}</b><small>${x.custId?esc(x.grp||"Directory"):"Walk-in"}${x.mob?" · "+esc(x.mob):""}</small></td><td class="l">${k==="dc"?items:esc(x.ref||"—")}</td>`}
       <td><b>${money(+x.total||0)}</b></td>${k==="dc"?`<td>${(ps=>ps.length?money(ps.reduce((s,p)=>s+(+p.amount||0),0))+`<small>${ps.map(p=>esc(p.mode)+(supOf(p.imp)?" · → "+esc(supName(supOf(p.imp))):p.imp?" · "+esc(staffName(p.imp)):"")).join("<br>")}</small>`:"—")(chPays(x))}</td>`:k==="sr"?`<td class="l">${x.custId?"Credited to ledger":x.refund?money(x.refund.amount)+`<small>${x.refund.imp?esc(staffName(x.refund.imp)):"Owner / bank"}</small>`:"—"}</td>`:""}
       <td class="l">${esc(nameOf(x.createdBy))}<small>${esc(fmtTs(x.createdAt))}</small></td>
-      <td class="acts"><button class="btn sm" data-xv="${k}:${esc(x.id)}">View / print</button>${k==="dc"&&isAdm()?`<button class="btn sm" data-xe="${esc(x.id)}">Edit</button>`:""}${isAdm()?`<button class="del" data-xx="${k}:${esc(x.id)}">Delete</button>`:""}</td></tr>`}).join("")}</tbody>
+      <td class="acts"><button class="btn sm" data-xv="${k}:${esc(x.id)}">View / print</button>${k==="dc"?`<button class="btn sm" data-xe="${esc(x.id)}">Edit</button>`:""}${isAdm()?`<button class="del" data-xx="${k}:${esc(x.id)}">Delete</button>`:""}</td></tr>`}).join("")}</tbody>
     <tfoot><tr><td class="l" colspan="${k==="pr"?4:4}">${list.length} voucher${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="${k==="pr"?2:3}"></td></tr></tfoot></table></div></div>`}
 function renderDC(){loadX();renderVF("dc");if(!dbx){$("dcList").innerHTML=`<div class="empty">Please sign in.</div>`;return}$("dcMon").value=dcMon;
   if(!xLoaded){$("dcList").innerHTML=`<div class="empty">Loading…</div>`;return}
@@ -2802,7 +2802,7 @@ $("dmPay").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
   if(b.dataset.dprm!==undefined){dpRows().splice(+b.dataset.dprm,1);save();dmPayRender(true)}});
 {const _rs=renderSbar;renderSbar=function(){_rs.apply(this,arguments);if(DM==="dc"){const s=$("dpSum");if(s)s.textContent=dpSumText()}}}
 /* open a saved direct challan in the editor (admins) — same number, ledger and stock are rewritten on save */
-function dcEdit(id){if(!isAdm()){toast("Only admins can edit a challan");return}const x=CHL.find(y=>y.id===id);if(!x)return;
+function dcEdit(id){if(!canWrite())return;const x=CHL.find(y=>y.id===id);if(!x)return;
   setDM("dc");resetQuote();S.walk=!x.custId;S.cust=x.cust||"";S.mob=x.mob||"";S.site=x.site||"";S.grp=x.grp||"";S.dateY=x.date;S.date=fmtD(x.date);
   S.frt=x.frt||"";S.dsc=x.dsc||"";S.gst=x.gst||"";S.tax=x.tax||"";S.mot=x.mot||"";S.motd=x.motd||"";S.rnd=x.rnd!==false;S.fd={};S.wcat={};
   let nf=0;(x.lines||[]).forEach(l=>{const it=ITM[l.item],sec=SER[l.ser];if(!it||!sec)return;S.on[l.ser]=true;setPick(l.ser,l.item,true);
@@ -2825,11 +2825,12 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
     const rcv=Math.round(pays.reduce((s,p)=>s+p.amount,0)*100)/100,dif=Math.round((base.total-rcv)*100)/100;
     if(dif>0.5){toast(`Full payment needed before saving — received ${money2(rcv)} of ${money2(base.total)}, balance ${money2(dif)}`);dmPayRender(true);return}
     if(dif<-0.5){toast(`Received ${money2(-dif)} more than the challan value ${money2(base.total)} — please correct the payment`);dmPayRender(true);return}}
-  const ed=DM==="dc"&&S.editDc?CHL.find(y=>y.id===S.editDc):null;if(DM==="dc"&&S.editDc&&(!ed||!isAdm())){toast(ed?"Only admins can edit a challan":"This challan no longer exists");return}
+  const ed=DM==="dc"&&S.editDc?CHL.find(y=>y.id===S.editDc):null;if(DM==="dc"&&S.editDc&&!ed){toast("This challan no longer exists");return}
   b.disabled=true;const now=Date.now(),by=ME.id;
   try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
       resetQuote();S.sup="";S.bill="";markSaved();toast("Purchase bill saved — stock and supplier ledger updated");location.hash="purchase";return}
-    let custId="";if(!S.walk){try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}
+    let custId="";if(!S.walk){if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;
+      else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}}
     const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),grp:c?grpOf(c)||"":S.grp||""};
     doc.pays=pays;let id,cBy=by,cAt=now;
     if(ed){id=ed.id;doc.no=ed.no;doc.fy=ed.fy;doc.seq=ed.seq;cBy=ed.createdBy||by;cAt=ed.createdAt||now;
