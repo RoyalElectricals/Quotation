@@ -17,9 +17,13 @@ service cloud.firestore {
 
     // everyday data (quotations, ledger, purchase, stock, and anything added later): all staff
     match /{coll}/{id} {
-      allow read, write: if user() && !(coll in ['staff','attn','shared','images','meta','salary','access','profiles']);
+      allow read, write: if user() && !(coll in ['staff','attn','shared','images','meta','salary','access','profiles','customers','groups','suppliers']);
     }
     // special rules
+    // directories: any staff member can add; only admins can edit or delete
+    match /customers/{id} { allow read, create: if user(); allow update, delete: if admin(); }
+    match /groups/{id}    { allow read, create: if user(); allow update, delete: if admin(); }
+    match /suppliers/{id} { allow read, create: if user(); allow update, delete: if admin(); }
     match /staff/{id}     { allow read: if user(); allow write: if admin(); }
     match /attn/{id}      { allow read: if user(); allow write: if admin() || puncher(); }
     match /shared/{id}    { allow read: if user(); allow write: if admin(); }
