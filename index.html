@@ -1804,9 +1804,16 @@ const STATUSES=[["Draft","#6b7280"],["Final","#2563eb"],["Accepted","#16a34a"],[
 const STC=Object.fromEntries(STATUSES);
 const stOf=x=>STC[x.status]?x.status:"Draft";
 const daysAgo=ts=>{if(!ts)return"";const d=Math.floor((Date.now()-ts)/864e5);return d<=0?"today":d===1?"1 day":d+" days"};
+function quoteGaps(q){const rep=q.rep||{};let n=0;const noQ=[],noR=[];
+  (rep.parts||[]).forEach(p=>(p.subs||[]).forEach(s=>(s.rows||[]).forEach(r=>Object.values(r.c||{}).forEach(x=>{if(!x)return;n++;if(!(+x.q>0))noQ.push(r.desc);else if(!(+x.m>0))noR.push(r.desc)}))));
+  if(!n||!(+q.amount>0))return "it has no item with Qty and Rate";
+  const L=(a,w)=>`${a.length} item${a.length>1?"s":""} without ${w} (${a.slice(0,3).join(", ")}${a.length>3?"…":""})`;
+  return noQ.length?L(noQ,"Qty"):noR.length?L(noR,"Rate / MRP"):""}
 async function setStatus(id,st,ok){const q=QMAP[id];if(!q||!STC[st]||stOf(q)===st)return;
   if(isDel(q)){toast(q.no+" is Delivered — its status is locked");renderSaved();return}
   {const si=s=>STATUSES.findIndex(([x])=>x===s);if(si(st)<si(stOf(q))){toast("Status can only move forward — "+stOf(q)+" cannot go back to "+st);renderSaved();return}}
+  /* rule: a quotation leaves Draft (to Final or any later step, except Rejected) only when every line has Qty and Rate */
+  if(st!=="Rejected"&&st!=="Draft"){const g=quoteGaps(q);if(g){toast(q.no+" cannot move to "+st+" — "+g);renderSaved();return}}
   /* rule: Delivered only with a receiving copy attached */
   if(st==="Delivered"&&!ok){renderSaved();dlvOpen(id,"pending");return}
   if(st==="Delivered"&&!(Array.isArray(q.dAtt)&&q.dAtt.length)){toast("Attach the receiving copy first");return}
