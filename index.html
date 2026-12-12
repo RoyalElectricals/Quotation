@@ -663,7 +663,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     if(!u){show(`<p>Sign in with the Google account (Gmail) your admin added for you.</p><button class="btn pri fbg" onclick="fbSignIn()"><b>G</b> Sign in with Google</button>`);return}
     show(`<p>Checking your access…</p>`);const email=(u.email||"").toLowerCase();LV=await level(email);
     if(!LV){show(`<p class="fbe"><b>${email.replace(/[<>&"]/g,"")}</b> is not in the staff list yet.</p><p>Ask the admin to add this e-mail in <b>User Data → Staff &amp; roles</b>, then sign in again.</p><button class="btn" onclick="fbSignOut()">Use another account</button>`);return}
-    ME={id:u.uid,name:u.displayName||email,email,isOwner:LV>=3};prof[u.uid]={name:u.displayName||"",email};
+    ME={id:u.uid,name:u.displayName||email,email,isOwner:LV>=3};try{renderMe()}catch(e){};prof[u.uid]={name:u.displayName||"",email};
     try{await fs.doc("profiles/"+u.uid).set({name:u.displayName||"",email})}catch(e){}
     const b=box();if(b)b.hidden=true;res()});
 })();
@@ -718,7 +718,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     <div class="top">
       <label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="q" type="search" placeholder="Search items…" aria-label="Search items"></label>
       <div class="pills" id="pills"></div>
-      <div class="me"><span class="av">RE</span><span><b>Royal Electricals</b><small id="today"></small></span></div>
+      <div class="me" id="meChip" title=""><span class="av" id="meAv">RE</span><span><b id="meName">Royal Electricals</b><small><span id="meRole"></span><span id="today"></span></small></span></div>
     </div>
 
     <div id="ed">
@@ -1262,6 +1262,10 @@ function words(n){n=Math.round(n);if(n<=0)return "Zero";
 
 let gf="",qtxt="",editN=false;const EDS={},EDSUB={},EDALL={};
 $("today").textContent=today();
+/* who is signed in — name, role and e-mail on the chip at the top of every page */
+function renderMe(){if(!ME||!ME.id){$("meName").textContent="Royal Electricals";$("meAv").textContent="RE";$("meRole").textContent="";$("meChip").title="";return}
+  const s=typeof myStaff==="function"?myStaff():null,n=(s&&s.name)||ME.name||ME.email||"User",r=(s&&(s.role||s.desig))||(ME.isOwner?"Owner":isAdm()?"Admin":"User");
+  $("meName").textContent=n;$("meAv").textContent=n.split(/\s+/).filter(Boolean).slice(0,2).map(w=>w[0]).join("").toUpperCase()||"U";$("meRole").textContent=r+" · ";$("meChip").title="Signed in as "+n+" ("+(ME.email||"")+")"}
 const ICK='<svg viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></svg>',IPL='<svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>',CHV='<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>';
 
 /* ---------- catalog persistence ---------- */
@@ -1554,7 +1558,7 @@ async function askNames(){askT=null;if(!usr)return;const ids=[...askQ];askQ.clea
   try{const ps=await usr.profiles(ids);ids.forEach(i=>NM[i]=(ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>NM[i]="")}redrawViews()}
 async function names(ids){ids=ids.filter(Boolean);if(usr&&ids.length){try{const ps=await usr.profiles(ids);ids.forEach(i=>{NM[i]=(ps[i]&&ps[i].name)||"";EM[i]=((ps[i]&&ps[i].email)||"").toLowerCase()})}catch(e){}}}
 const EM={};
-function redrawViews(){const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
+function redrawViews(){try{renderMe()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
 const fmtTs=t=>t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}):"—";
 function fyOf(d){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1,a=String(s%100).padStart(2,"0"),b=String((s+1)%100).padStart(2,"0");return{code:a+b,label:a+"-"+b}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
