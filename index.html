@@ -370,6 +370,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 #dmPay{display:block}.dprows{display:grid;gap:8px;margin-top:8px}.dprow{display:grid;grid-template-columns:28px 1fr 1fr 1fr 1.4fr 36px;gap:10px;align-items:end}
 .dpn{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#eef3f8;font-weight:700;font-size:12px;margin-bottom:8px}.dpfoot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}.dpfoot b{color:#12355a}
 @media(max-width:760px){.dprow{grid-template-columns:28px 1fr 1fr}}
+#dpSum.bad{color:#b91c1c}#dpSum.ok{color:#15803d}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -2785,9 +2786,9 @@ $("qhWalk").addEventListener("change",e=>{S.walk=e.target.checked;save()});
 /* challan payments: one or more lines (cash + UPI, part payments…) */
 const chPays=x=>Array.isArray(x.pays)?x.pays:(x.pay&&+x.pay.amount>0?[{...x.pay,date:x.date}]:[]);
 const dpRows=()=>{if(!Array.isArray(S.pays)||!S.pays.length)S.pays=[{d:S.dateY||ymd(),a:"",m:"Cash"}];return S.pays};
-function dpSumText(){const t=quoteTotals().grand,r=dpRows().reduce((s,p)=>s+(+p.a>0?+p.a:0),0);return `Received ${money2(r)} of ${money2(t)} · ${t-r>0.5?"Balance "+money2(t-r)+(S.walk?" (due from walk-in customer)":" goes to the customer's ledger"):t-r<-0.5?"Received more than the challan by "+money2(r-t):"Fully paid"}`}
+function dpSumText(){const t=quoteTotals().grand,r=dpRows().reduce((s,p)=>s+(+p.a>0?+p.a:0),0),s=$("dpSum");if(s)s.className=Math.abs(t-r)<=0.5&&t>0?"ok":"bad";return `Received ${money2(r)} of ${money2(t)} · ${t-r>0.5?"Balance "+money2(t-r)+" — full payment is needed to save":t-r<-0.5?"Received more than the challan by "+money2(r-t):t>0?"Fully paid ✓":"Add items first"}`}
 function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.activeElement;if(!force&&a&&el.contains(a)){const s=$("dpSum");if(s)s.textContent=dpSumText();return}
-  const rows=dpRows();el.innerHTML=`<h3>Payment received <span class="note" style="margin:0;font-weight:400">(leave the amount blank if not paid · a customer can pay in more than one entry)</span></h3>
+  const rows=dpRows();el.innerHTML=`<h3>Payment received <span class="note" style="margin:0;font-weight:400">(the full challan value must be received to save · a customer can pay in more than one entry)</span></h3>
     <div class="dprows">${rows.map((p,i)=>`<div class="dprow"><span class="dpn">${i+1}</span>
       <label class="f">Date<input type="date" data-dp="${i}:d" value="${esc(p.d||S.dateY||ymd())}"></label>
       <label class="f">Amount (₹)<input type="number" min="0" step="0.01" data-dp="${i}:a" value="${esc(p.a||"")}" placeholder="0"></label>
@@ -2819,6 +2820,11 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
   const T=quoteTotals(),base={date:S.dateY,lines,sub:Math.round(T.tot*100)/100,dsc:+S.dsc||0,frt:+S.frt||0,gst:gstP(),gstAmt:Math.round(T.tax*100)/100,tax:+S.tax||0,mot:S.mot||"",motd:String(S.motd||"").trim().slice(0,120),rnd:S.rnd!==false,total:Math.round(T.grand*100)/100,note:""};
   const pays=DM==="dc"?dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.i===undefined?myImp():(p.i||"")})):[];
   if(DM==="dc"&&dpRows().some(p=>p.a!==""&&p.a!=null&&+p.a<0)){toast("Amount cannot be negative");return}
+  if(DM==="dc"){const z=lines.filter(l=>!(+l.rate>0)||!(+l.amt>0));if(z.length){toast(`MRP / value missing for ${z.length} item${z.length>1?"s":""}: ${z.slice(0,3).map(l=>l.name).join(", ")}${z.length>3?"…":""}`);return}
+    if(!(base.total>0)){toast("The challan value is zero — enter the items' MRP");return}
+    const rcv=Math.round(pays.reduce((s,p)=>s+p.amount,0)*100)/100,dif=Math.round((base.total-rcv)*100)/100;
+    if(dif>0.5){toast(`Full payment needed before saving — received ${money2(rcv)} of ${money2(base.total)}, balance ${money2(dif)}`);dmPayRender(true);return}
+    if(dif<-0.5){toast(`Received ${money2(-dif)} more than the challan value ${money2(base.total)} — please correct the payment`);dmPayRender(true);return}}
   const ed=DM==="dc"&&S.editDc?CHL.find(y=>y.id===S.editDc):null;if(DM==="dc"&&S.editDc&&(!ed||!isAdm())){toast(ed?"Only admins can edit a challan":"This challan no longer exists");return}
   b.disabled=true;const now=Date.now(),by=ME.id;
   try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
