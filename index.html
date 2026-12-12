@@ -2827,7 +2827,7 @@ function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.a
       <label class="f">Date<input type="date" data-dp="${i}:d" value="${esc(p.d||S.dateY||ymd())}"></label>
       <label class="f">Amount (₹)<input type="number" min="0" step="0.01" data-dp="${i}:a" value="${esc(p.a||"")}" placeholder="0"></label>
       <label class="f">Mode<select data-dp="${i}:m">${MODES.map(x=>`<option ${x===(p.m||"Cash")?"selected":""}>${x}</option>`).join("")}</select></label>
-      <label class="f">Received in / pay to<select data-dp="${i}:i">${payOpts(p.i===undefined?myImp():p.i)}</select></label>
+      <label class="f">Received in / pay to<select data-dp="${i}:i">${payOpts(p.i===undefined?"_cash":p.i)}</select></label>
       ${rows.length>1?`<button type="button" class="del" data-dprm="${i}" aria-label="Remove payment ${i+1}">×</button>`:`<span></span>`}</div>`).join("")}</div>
     <div class="dpfoot"><button type="button" class="btn sm pri" data-dpadd="1">+ Add payment</button><b id="dpSum">${dpSumText()}</b></div>`}
 $("dmPay").addEventListener("input",e=>{const t=e.target,k=t.dataset.dp;if(!k)return;const [i,f]=k.split(":"),r=dpRows()[+i];if(!r)return;r[f]=t.value;save();const s=$("dpSum");if(s)s.textContent=dpSumText()});
@@ -2852,7 +2852,7 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
   if(DM==="pu"&&!S.sup){toast("Step 2: choose the supplier");return}if(DM==="dc"&&!(S.cust&&S.cust.trim())){toast("Step 2: enter the customer");return}
   const lines=edLines();if(!lines.length){toast("Nothing to save — choose a company and enter Qty");return}
   const T=quoteTotals(),base={date:S.dateY,lines,sub:Math.round(T.tot*100)/100,dsc:+S.dsc||0,frt:+S.frt||0,gst:gstP(),gstAmt:Math.round(T.tax*100)/100,tax:+S.tax||0,mot:S.mot||"",motd:String(S.motd||"").trim().slice(0,120),rnd:S.rnd!==false,total:Math.round(T.grand*100)/100,note:""};
-  const pays=DM==="dc"?dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.i===undefined?myImp():(p.i||"")})):[];
+  const pays=DM==="dc"?dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.i===undefined?"_cash":(p.i||"_cash")})):[];
   if(DM==="dc"&&dpRows().some(p=>p.a!==""&&p.a!=null&&+p.a<0)){toast("Amount cannot be negative");return}
   if(DM==="dc"){const z=lines.filter(l=>!(+l.rate>0)||!(+l.amt>0));if(z.length){toast(`MRP / value missing for ${z.length} item${z.length>1?"s":""}: ${z.slice(0,3).map(l=>l.name).join(", ")}${z.length>3?"…":""}`);return}
     if(!(base.total>0)){toast("The challan value is zero — enter the items' MRP");return}
@@ -3133,11 +3133,13 @@ $("pgEx").addEventListener("click",async e=>{const b=e.target.closest("button");
 let CB=[],cbOn=false,cbAcc="_cash",cbMon="",cbF=null;
 function loadCB(){if(!dbx||cbOn)return;cbOn=true;dbx.collection("cashbook").onSnapshot(s=>{CB=s.docs.map(d=>({...d.data(),id:d.id}));if(curPg==="cb")renderCB()},()=>{})}
 const CBK={open:"Opening balance",contra:"Transfer",rcpt:"Other receipt",pay:"Other payment"};
+/* older entries saved with no account ("Owner / bank") count as Cash; payments passed straight to a supplier never touch cash or bank */
+const accOf=v=>!v?"_cash":v;
 function cbRows(acc){const r=[],p=(d,a,dir,t,o)=>r.push({d:d||"",a:+a||0,dir,t,ts:(o&&o.createdAt)||0,...o}),pk=acc==="_cash"?"cash":"bank";
-  LED.forEach(e=>{if(e.type==="payment"&&e.imp===acc)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||""}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
-  CHL.forEach(x=>{if(!x.custId)chPays(x).forEach(q=>{if(q.imp===acc)p(q.date||x.date,q.amount,"in",`Counter sale ${x.no} · ${x.cust} · ${q.mode||""}`,{createdAt:x.createdAt})})});
-  SPAY.forEach(y=>{if(y.imp===acc)p(y.date,y.amount,"out",`Paid to supplier ${supName(y.sup)} · ${y.mode||""}${y.note?" — "+y.note:""}`,{createdAt:y.createdAt})});
-  SRT.forEach(x=>{if(!x.custId&&x.refund&&x.refund.imp===acc)p(x.date,x.refund.amount,"out",`Refund ${x.no} · ${x.cust}`,{createdAt:x.createdAt})});
+  LED.forEach(e=>{if(e.type==="payment"&&!e.sup&&!supOf(e.imp)&&accOf(e.imp)===acc)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||""}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
+  CHL.forEach(x=>{if(!x.custId)chPays(x).forEach(q=>{if(!supOf(q.imp)&&accOf(q.imp)===acc)p(q.date||x.date,q.amount,"in",`Counter sale ${x.no} · ${x.cust} · ${q.mode||""}`,{createdAt:x.createdAt})})});
+  SPAY.forEach(y=>{if(y.via!=="customer"&&accOf(y.imp)===acc)p(y.date,y.amount,"out",`Paid to supplier ${supName(y.sup)} · ${y.mode||""}${y.note?" — "+y.note:""}`,{createdAt:y.createdAt})});
+  SRT.forEach(x=>{if(!x.custId&&x.refund&&accOf(x.refund.imp)===acc)p(x.date,x.refund.amount,"out",`Refund ${x.no} · ${x.cust}`,{createdAt:x.createdAt})});
   IMP.forEach(x=>{if(x.kind==="expense"&&!x.staff&&exPay(x)===pk)p(x.date,x.amount,"out",`Expense · ${x.head||"Other"}${x.mode&&x.mode!=="Cash"?" · "+x.mode:""}${x.note?" — "+x.note:""}`,{createdAt:x.createdAt});
     if(x.kind==="in"&&(x.from||"_cash")===acc)p(x.date,x.amount,"out",`Cash given to ${staffName(x.staff)} (imprest)${x.note?" — "+x.note:""}`,{createdAt:x.createdAt});
     if(x.kind==="deposit"&&(x.to||"_cash")===acc)p(x.date,x.amount,"in",`Handed over by ${staffName(x.staff)} (imprest)${x.note?" — "+x.note:""}`,{createdAt:x.createdAt})});
