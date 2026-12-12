@@ -366,6 +366,7 @@ body:not(.dmdc) .dmDc,body:not(.dmpu) .dmPu,body.dmpu .dmCu,body.dmdc #attRow,bo
 .exhc{display:inline-flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--bd);border-radius:999px;padding:5px 6px 5px 12px;font-size:13px}.exhc small{color:#64748b}.exhc.ed input{font:inherit;padding:4px 8px;border:1px solid #c8d2de;border-radius:8px;width:170px}
 .bkcard.rst{border:1.5px solid #fecaca;background:#fff7f7}.rstl{margin:6px 0;padding-left:20px;columns:2;font-size:14px}.btn.danger{background:#b91c1c;color:#fff;border-color:#b91c1c}
 .unitbox{background:#fff;border:1px solid var(--bd);border-radius:16px;padding:12px 14px;margin:0 0 14px}
+input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!important;font-weight:700}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -1177,7 +1178,7 @@ const codeOf=(c,it)=>{const sec=SER[c.id],r=sec&&sec.codes&&sec.codes[c.id];retu
 const baseMrp=(c,it)=>{const sec=SER[c.id],r=sec&&sec.mrp[c.id],v=r&&r[it.id];return typeof v==="number"&&v>0?v:null};
 /* Wall & Roof and Others: default MRP can be changed for this quotation only */
 const EDM={wall:1,oth:1,light:1,misc:1},OPENM={light:1,wall:1,oth:1,misc:1};
-const HOLE={sw:1},edmIt=(c,it)=>{const s=SER[c.id];return !!s&&(!!EDM[s.id]||(!!HOLE[s.id]&&baseMrp(c,it)==null))};
+const HOLE={sw:1,wire:1},edmIt=(c,it)=>!!SER[c.id];
 const moOf=(c,it)=>{const r=S.mo&&S.mo[c.id],v=r&&r[it.id];return typeof v==="number"&&v>0?v:null};
 const mrpOf=(c,it)=>(edmIt(c,it)&&moOf(c,it))||baseMrp(c,it)||(it.free||(SER[c.id]&&(OPENM[SER[c.id].id]||HOLE[SER[c.id].id]))?0:null);
 const catOK=(c,it)=>{if(it.cols&&it.cols.length&&!it.cols.includes(c.id)&&baseMrp(c,it)==null)return false;const sec=SER[c.id];if(!sec||!sec.cats||!sec.cats.length||!c.cat)return true;const sb=sec.subs.find(s=>s.id===it.sub);return !sb||!sb.cat||sb.cat===c.cat};
@@ -1318,7 +1319,7 @@ const mxCat=sec=>{const cc=curCat(sec);return cc&&!editN&&(sec.cats.find(x=>x.id
 function matrixHTML(sec,cc){const c=sec.series.find(x=>x.cat===cc);if(!c)return `<div class="empty">No column for this category.</div>`;
   return `<div class="mxw">`+sec.subs.filter(s=>s.cat===cc).map(sb=>{const groups=[];sec.items.filter(it=>it.sub===sb.id).forEach(it=>{const b=it.base||it.desc,g=groups.find(x=>x.b===b);if(g)g.l.push(it);else groups.push({b,l:[it]})});
     return `<h3 class="mxh">${esc(sb.name)}</h3>`+groups.map(g=>`<div class="mxt" data-sc="mx-${esc(g.l[0].id)}"><table><thead><tr><th class="mxd">Material Description</th>${g.l.map(it=>`<th>${esc(it.size||it.desc)}</th>`).join("")}</tr></thead>
-      <tbody><tr><td class="mxd" rowspan="3"><b>${esc(g.b)}</b></td>${g.l.map(it=>`<td><input class="n mxm" type="number" min="0" step="0.01" data-mx="${c.id}" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??"")}" placeholder="${esc(baseMrp(c,it)??"MRP")}" aria-label="${esc(it.desc)} MRP"></td>`).join("")}</tr>
+      <tbody><tr><td class="mxd" rowspan="3"><b>${esc(g.b)}</b></td>${g.l.map(it=>`<td><input class="n mxm" type="number" min="0" step="0.01" data-mx="${c.id}" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??baseMrp(c,it)??"")}" placeholder="MRP" data-def="${esc(baseMrp(c,it)??"")}" ${moOf(c,it)!=null&&moOf(c,it)!==baseMrp(c,it)?'data-ovr="1"':""} aria-label="${esc(it.desc)} MRP"></td>`).join("")}</tr>
       <tr>${g.l.map(it=>{const o=qOv(c,it);return `<td><input class="n mxq" type="number" min="0" step="any" data-mx="${c.id}" data-q="${c.id}" data-it="${it.id}" value="${o!=null?esc(o):""}" placeholder="Qty" aria-label="${esc(it.desc)} qty"></td>`}).join("")}</tr>
       <tr>${g.l.map(it=>`<td class="mxa" data-a="${c.id}-${it.id}">${qv(c,it)>0&&has(c,it)?money(amt(c,it)):"—"}</td>`).join("")}</tr></tbody></table></div>`).join("")}).join("")+`<p class="note">Row 1: MRP (type it for this quotation) · Row 2: Qty · Row 3: Amount. Each size prints as its own line, e.g. “CLIP 6MM”.</p></div>`}
 $("secs").addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.mx)return;setTimeout(()=>{const c=SER[t.dataset.mx]&&SER[t.dataset.mx].series.find(x=>x.id===t.dataset.mx),it=ITM[t.dataset.it],a=document.querySelector(`[data-a="${t.dataset.mx}-${t.dataset.it}"]`);if(c&&it&&a)a.textContent=qv(c,it)>0?money(amt(c,it)):"—";try{renderSbar()}catch(err){}},0)});
@@ -1327,7 +1328,7 @@ function miscHTML(sec){const c=sec.series[0];if(!c)return `<div class="empty">No
   const list=sec.items.filter(it=>it.free?showF.has(it.id):(!t||it.desc.toLowerCase().includes(t)));
   return `<div class="mxt msc"><table><thead><tr><th class="mxd">Item</th><th>MRP / Rate (₹)</th><th>Disc %</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody>${list.map(it=>{const o=qOv(c,it),dv=S.disc[c.id]&&S.disc[c.id][it.id];
     return `<tr class="${it.free?"mfree":""}"><td class="mxd">${it.free?`<input class="fdi" data-fd="${it.id}" value="${esc((S.fd||{})[it.id]||"")}" maxlength="120" placeholder="Blank row — type any item not in the list…" aria-label="Other item name">`:`<b>${esc(it.desc)}</b>`}</td>
-      <td><input class="n mxm" type="number" min="0" step="0.01" data-mx="${c.id}" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??"")}" placeholder="${esc(baseMrp(c,it)??"MRP")}" aria-label="${esc(it.desc)} rate"></td>
+      <td><input class="n mxm" type="number" min="0" step="0.01" data-mx="${c.id}" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??baseMrp(c,it)??"")}" placeholder="MRP" data-def="${esc(baseMrp(c,it)??"")}" ${moOf(c,it)!=null&&moOf(c,it)!==baseMrp(c,it)?'data-ovr="1"':""} aria-label="${esc(it.desc)} rate"></td>
       <td><input class="n" type="number" min="0" max="100" step="any" data-mx="${c.id}" data-d="${c.id}" data-it="${it.id}" value="${dv!=null?esc(dv):""}" placeholder="0" aria-label="${esc(it.desc)} discount"></td>
       <td><input class="n mxq" type="number" min="0" step="any" data-mx="${c.id}" data-q="${c.id}" data-it="${it.id}" value="${o!=null?esc(o):""}" placeholder="Qty" aria-label="${esc(it.desc)} qty"></td>
       <td>${esc(unitOf(it,sec))}</td><td class="mxa" data-a="${c.id}-${it.id}">${qv(c,it)>0?money(amt(c,it)):"—"}</td></tr>${it.free&&it.id===[...showF].pop()?`<tr class="mfree"><td colspan="6" style="text-align:left">${nShow<frees.length?`<button class="btn sm pri" data-addfree="1">+ Add blank row</button>`:`<span class="note" style="margin:0">Maximum ${frees.length} blank rows</span>`}${nShow>1&&nShow>used?` <button class="btn sm" data-addfree="-1">− Remove last blank row</button>`:""}</td></tr>`:""}`}).join("")}</tbody></table></div>
@@ -1352,7 +1353,7 @@ function tableHTML(sec){if(sec.id==="misc"&&!editN)return miscHTML(sec);{const m
     let h=`<div class="tablebox"><div class="scroll" data-sc="${bid}"><table><thead><tr class="co"><th class="sz" rowspan="2"><label class="szl"><input type="checkbox" data-sall="${sec.id}" data-blk="${bid}" ${allOn?"checked":""} aria-label="Select all items"> Item</label></th>`;
     h+=cos.map(c=>`<th colspan="${sub}" style="--b:${c.base}"><div class="chd"><div class="ct"><b>${esc(c.name)}</b><small>${c.date?"Price list "+esc(c.date):"&nbsp;"}</small></div>${IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}</div>
       ${editN?"":`<span class="hd">Disc % (all items) <input type="number" min="0" max="100" step="0.5" data-all="${c.id}" value="${esc(S.dAll[c.id]??"")}" placeholder="0" aria-label="${esc(c.name)} discount for all items"></span>`}</th>`).join("");
-    h+=`</tr><tr>`+cos.map(()=>editN?`<th>MRP · Brand code ✎</th>`:`<th>${EDM[sec.id]?"MRP ✎ (editable)":HOLE[sec.id]?"MRP 🔒 · ✎ if blank":"MRP 🔒"}</th><th>Disc %</th><th>Net Price</th><th>Qty · Unit</th><th>Amount</th>`).join("")+`</tr></thead><tbody>`;
+    h+=`</tr><tr>`+cos.map(()=>editN?`<th>MRP · Brand code ✎</th>`:`<th>MRP ✎ (editable)</th><th>Disc %</th><th>Net Price</th><th>Qty · Unit</th><th>Amount</th>`).join("")+`</tr></thead><tbody>`;
     let rows=0;
     bk.subs.forEach(sb=>{
       const ec=editN&&!EDALL[sec.id]&&cos[0];
@@ -1373,7 +1374,7 @@ function tableHTML(sec){if(sec.id==="misc"&&!editN)return miscHTML(sec);{const m
           :`<label class="szl"><input type="checkbox" data-s="${bk.only?bk.only.id:""}" data-it="${it.id}" ${on?"checked":""} aria-label="Include ${esc(it.desc)}"><span class="sn">${SN[it.id]}.</span>${it.free?`<input class="fdi" data-fd="${it.id}" value="${esc((S.fd||{})[it.id]||"")}" maxlength="120" placeholder="Type any other item…" aria-label="Other item name">`:`<span>${esc(it.desc)}<span class="u">${esc(unitOf(it,sec))}</span></span>`}</label>`)+`</td>`;
         cos.forEach(c=>{const ok=has(c,it);
           h+=editN?`<td class="g"><div class="mcw"><input class="n mi" type="number" min="0" step="0.01" data-m="${c.id}" data-it="${it.id}" value="${baseMrp(c,it)!=null?esc(baseMrp(c,it)):""}" placeholder="MRP" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"><input class="mc" data-code="${c.id}" data-it="${it.id}" value="${esc(codeOf(c,it))}" placeholder="Brand code" maxlength="30" aria-label="${esc(c.name)} ${esc(it.desc)} brand code"></div></td>`
-            :(EDM[sec.id]||(HOLE[sec.id]&&baseMrp(c,it)==null))?`<td class="g"><input class="n mo" type="number" min="0" step="0.01" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??"")}" placeholder="${esc(baseMrp(c,it)??"MRP")}" title="Default MRP ${esc(baseMrp(c,it)??"—")} — type to change for this quotation" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"></td>`
+            :true?`<td class="g"><input class="n mo" type="number" min="0" step="0.01" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??baseMrp(c,it)??"")}" placeholder="MRP" data-def="${esc(baseMrp(c,it)??"")}" ${moOf(c,it)!=null&&moOf(c,it)!==baseMrp(c,it)?'data-ovr="1"':""} title="Default MRP ${esc(baseMrp(c,it)??"—")} — type to change for this quotation" aria-label="${esc(c.name)} ${esc(it.desc)} MRP"></td>`
             :`<td class="g mrp ${!ok&&qv(c,it)>0?"miss":""}" data-mc="${c.id}-${it.id}">${ok?money2(mrpU(c,it)):qv(c,it)>0?"No MRP":"—"}</td>`;
           if(editN)return;
           const dov=S.disc[c.id]&&S.disc[c.id][it.id];
@@ -1486,7 +1487,7 @@ $("secs").addEventListener("input",e=>{
   if(d.code&&it){const sec=SER[d.code];sec.codes=sec.codes||{};const r=sec.codes[d.code]||(sec.codes[d.code]={}),v=t.value.trim().slice(0,30);if(v)r[it.id]=v;else delete r[it.id];persist();return}
   if(d.m&&it){const sec=SER[d.m],r=sec.mrp[d.m]||(sec.mrp[d.m]={}),v=+t.value;if(t.value!==""&&v>0)r[it.id]=Math.min(v,1e7);else delete r[it.id];persist();refresh();return}
   if(d.mx&&!S.on[d.mx]&&(d.q?+t.value>0:false)){S.on[d.mx]=true}
-  if(d.mo&&it){const r=S.mo[d.mo]||(S.mo[d.mo]={});if(t.value===""||!(+t.value>0))delete r[it.id];else r[it.id]=clamp(t.value,0,1e7)}
+  if(d.mo&&it){const r=S.mo[d.mo]||(S.mo[d.mo]={}),bm=baseMrp({id:d.mo},it);if(t.value===""||!(+t.value>0)||(bm!=null&&+t.value===bm))delete r[it.id];else r[it.id]=clamp(t.value,0,1e7);if(r[it.id]!=null)t.setAttribute("data-ovr","1");else t.removeAttribute("data-ovr")}
   else if(d.d&&it){const r=S.disc[d.d]||(S.disc[d.d]={});if(t.value==="")delete r[it.id];else r[it.id]=clamp(t.value,0,100)}
   else if(d.q&&it){const r=S.qty[d.q]||(S.qty[d.q]={});if(t.value==="")delete r[it.id];else r[it.id]=clamp(t.value,0,1e7);
     if(+t.value>0&&!picked({id:d.q},it)){setPick(d.q,it.id,true);const tr=t.closest("tr"),cb=tr&&tr.querySelector("[data-s]");if(cb)cb.checked=true;if(tr)tr.classList.remove("off")}}
