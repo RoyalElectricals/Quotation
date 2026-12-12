@@ -915,7 +915,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
         <label class="f">Amount received (₹) *<input id="pfAmt" type="number" min="0" step="0.01"></label>
         <label class="f">Mode<select id="pfMode"><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></label>
         <label class="f">Reference (UPI / cheque no.)<input id="pfRef" maxlength="80"></label><label class="f">Against quotation<select id="pfQuote"><option value="">— none —</option></select></label>
-        <label class="f">Received in (imprest)<select id="pfImp"></select></label><label class="f">Note<input id="pfNote" maxlength="200"></label>
+        <label class="f">Received in / pay to supplier<select id="pfImp"></select></label><label class="f">Note<input id="pfNote" maxlength="200"></label>
         <div class="facts"><button class="btn pri" id="pfSave">Save payment</button></div></div>
       <div class="stats" id="pStats"></div>
       <div class="svbar"><select id="pfFCust" class="sel" aria-label="Filter by customer"><option value="">All customers</option></select>
@@ -2136,7 +2136,7 @@ async function sumPdf(b){if(!dl){toast("Downloads are not available in this view
     await saveFile(`Outstanding-Summary-${ymd()}.pdf`,doc.output("blob"))}catch(e){toast("Could not make the PDF")}finally{b.disabled=false;b.textContent=lbl}}
 /* --- Payments --- */
 function renderPayments(){
-  if(!$("pfDate").value)$("pfDate").value=ymd();{const el=$("pfImp"),v=el.dataset.init?el.value:myImp();el.innerHTML=impOpts(v);el.value=v;if(staffReady)el.dataset.init=1}
+  if(!$("pfDate").value)$("pfDate").value=ymd();{loadPS();const el=$("pfImp"),v=el.dataset.init?el.value:myImp();el.innerHTML=payOpts(v);el.value=v;if(staffReady)el.dataset.init=1}
   const pays=LED.filter(e=>e.type==="payment"),fc=$("pfFCust").value,fm=$("pfFMode").value,td=ymd(),mo=td.slice(0,7);
   const sum=a=>a.reduce((x,e)=>x+e.amount,0);
   const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
@@ -2145,7 +2145,7 @@ function renderPayments(){
   if(!lLoaded){$("pList").innerHTML=`<div class="empty">Loading payments…</div>`;return}
   const list=pays.filter(e=>(!fc||e.custId===fc)&&(!fm||e.mode===fm)).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
   $("pList").innerHTML=list.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Date</th><th>Customer</th><th>Amount</th><th>Mode</th><th>Reference</th><th>Against</th><th>Received by</th><th></th></tr></thead><tbody>`+
-    list.map(e=>`<tr><td class="l">${esc(fmtD(e.date))}</td><td class="l"><button class="lnkb" data-po="${esc(e.custId)}">${esc(custName(e.custId))}</button></td><td><b>${money2(e.amount)}</b></td><td class="l">${esc(e.mode||"—")}</td><td class="l">${esc(e.ref||"—")}${e.note?`<small>${esc(e.note)}</small>`:""}</td><td class="l">${esc(e.quoteNo||"—")}</td><td class="l">${esc(nameOf(e.createdBy))}<small>${e.imp?"in "+esc(staffName(e.imp))+"’s imprest · ":""}${esc(fmtTs(e.createdAt))}</small></td><td class="acts">${e.chId?`<span class="lk">🔒 Challan</span>`:canEd?`<button class="del" data-px="${esc(e.id)}">Delete</button>`:""}</td></tr>`).join("")+
+    list.map(e=>`<tr><td class="l">${esc(fmtD(e.date))}</td><td class="l"><button class="lnkb" data-po="${esc(e.custId)}">${esc(custName(e.custId))}</button></td><td><b>${money2(e.amount)}</b></td><td class="l">${esc(e.mode||"—")}</td><td class="l">${esc(e.ref||"—")}${e.note?`<small>${esc(e.note)}</small>`:""}</td><td class="l">${esc(e.quoteNo||"—")}</td><td class="l">${esc(nameOf(e.createdBy))}<small>${e.sup?"→ paid to "+esc(supName(e.sup))+" · ":e.imp?"in "+esc(staffName(e.imp))+"’s imprest · ":""}${esc(fmtTs(e.createdAt))}</small></td><td class="acts">${e.chId?`<span class="lk">🔒 Challan</span>`:canEd?`<button class="del" data-px="${esc(e.id)}">Delete</button>`:""}</td></tr>`).join("")+
     `</tbody><tfoot><tr><td class="l" colspan="2">Total (${list.length})</td><td>${money2(sum(list))}</td><td colspan="5"></td></tr></tfoot></table></div></div>`:`<div class="empty">${pays.length?"No payment matches the filter.":"No payment recorded yet."}</div>`}
 $("pgP").addEventListener("change",e=>{const id=e.target.id;if(id==="pfCust")fillQuoteSelect("pfQuote",e.target.value);if(id==="pfFCust"||id==="pfFMode")renderPayments()});
 $("pgP").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -2153,9 +2153,11 @@ $("pgP").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(b.id==="pfSave"){if(!canWrite())return;const cid=$("pfCust").value,amt=Math.round(+$("pfAmt").value*100)/100;
     if(!cid){toast("Choose the customer");$("pfCust").focus();return}if(!(amt>0)){toast("Enter the amount received");$("pfAmt").focus();return}
     const qid=$("pfQuote").value,qq=QMAP[qid];
-    try{await dbx.collection("ledger").doc().set({type:"payment",custId:cid,amount:amt,date:$("pfDate").value||ymd(),mode:MODES.includes($("pfMode").value)?$("pfMode").value:"Cash",ref:$("pfRef").value.trim().slice(0,80),quoteId:qid||"",quoteNo:qq?qq.no:"",imp:$("pfImp").value||"",note:$("pfNote").value.trim().slice(0,200),createdBy:ME.id,createdAt:Date.now()});
-      toast(`${money(amt)} received from ${custName(cid)} — saved`);["pfAmt","pfRef","pfNote"].forEach(i=>$(i).value="");$("pfQuote").value=""}catch(err){wErr(err)}return}
-  if(d.px){if(!armed(b))return;try{await dbx.doc("ledger/"+d.px).delete();toast("Payment deleted")}catch(err){toast("Could not delete")}}});
+    const pv=$("pfImp").value||"",sp=supOf(pv),dt=$("pfDate").value||ymd(),md=MODES.includes($("pfMode").value)?$("pfMode").value:"Cash",ref=$("pfRef").value.trim().slice(0,80),nt=$("pfNote").value.trim().slice(0,200);
+    try{const lr=dbx.collection("ledger").doc();await lr.set({type:"payment",custId:cid,amount:amt,date:dt,mode:md,ref,quoteId:qid||"",quoteNo:qq?qq.no:"",imp:sp?"":pv,...(sp?{sup:sp}:{}),note:sp?("Paid directly to supplier "+supName(sp)+(nt?" — "+nt:"")).slice(0,200):nt,createdBy:ME.id,createdAt:Date.now()});
+      if(sp)await passToSup(sp,amt,dt,md,ref||(qq?qq.no:""),"Paid by customer "+custName(cid)+(qq?" against "+qq.no:""),{ledId:lr.id});
+      toast(sp?`${money(amt)} from ${custName(cid)} paid to ${supName(sp)} — both ledgers updated`:`${money(amt)} received from ${custName(cid)} — saved`);["pfAmt","pfRef","pfNote"].forEach(i=>$(i).value="");$("pfQuote").value=""}catch(err){wErr(err)}return}
+  if(d.px){if(!armed(b))return;try{await dbx.doc("ledger/"+d.px).delete();for(const y of SPAY.filter(y=>y.ledId===d.px))await dbx.doc("spay/"+y.id).delete();toast("Payment deleted")}catch(err){toast("Could not delete")}}});
 
 /* --- User Data --- */
 function renderUsers(){loadHR();renderStaff();
@@ -2486,7 +2488,7 @@ $("pgB").addEventListener("change",async e=>{if(e.target.id!=="bkIn")return;cons
 let PUR=[],SUP=[],SPAY=[],psLoaded=false,psOn=false,PF=null,puQ="",puSup="",puMon="",SF=null,supSel="",spForm=false,stQ="",stSec="",stShow="all";
 function loadPS(){if(!dbx||psOn)return;psOn=true;loadX();let n=0;const done=()=>{if(++n>=3)psLoaded=true;redrawViews()};
   dbx.collection("purchases").onSnapshot(s=>{PUR=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(b.date).localeCompare(String(a.date))||(b.createdAt||0)-(a.createdAt||0));done()},()=>done());
-  dbx.collection("suppliers").onSnapshot(s=>{SUP=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(b.name));done()},()=>done());
+  dbx.collection("suppliers").onSnapshot(s=>{SUP=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>String(a.name).localeCompare(b.name));try{if(DM==="dc")dmPayRender(false)}catch(e){}done()},()=>done());
   dbx.collection("spay").onSnapshot(s=>{SPAY=s.docs.map(d=>({...d.data(),id:d.id}));done()},()=>done())}
 const supName=id=>id==="_open"?"Opening stock":((SUP.find(s=>s.id===id)||{}).name||"—");
 const itemName=(ser,item)=>{const it=ITM[item],c=SER[ser]&&SER[ser].series.find(x=>x.id===ser);return{it,c,sec:SER[ser],name:it?it.desc:"(removed item)",co:c?c.name:"(removed company)"}};
@@ -2599,7 +2601,7 @@ function supLedger(){const x=SUP.find(s=>s.id===supSel),st=supStats(supSel);let 
     <div class="stats"><div class="stat"><span>Bills</span><b>${money(st.B)}</b><small>${st.bills.length} purchase bills</small></div><div class="stat"><span>Paid</span><b>${money(st.P)}</b><small>${st.pays.length} payments</small></div>${st.R?`<div class="stat"><span>Returned</span><b>${money(st.R)}</b><small>${st.rets.length} purchase returns</small></div>`:""}<div class="stat ${st.bal>0.5?"warn":""}"><span>Balance you owe</span><b>${money(st.bal)}</b><small>${x.open?"incl. opening "+money(+x.open):"to this supplier"}</small></div></div>
     <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Date</th><th>Particulars</th><th>Bill (you owe)</th><th>Paid / returned</th><th>Balance</th><th></th></tr></thead><tbody>
       ${x.open?`<tr class="ob"><td class="l">—</td><td class="l"><b>Opening balance</b></td><td>${money2(+x.open)}</td><td></td><td>${money2(bal)}</td><td></td></tr>`:""}
-      ${ev.map(v=>{bal+=v.t==="bill"?v.a:-v.a;return `<tr><td class="l">${esc(fmtD(v.d))}</td><td class="l">${v.t==="bill"?`Purchase bill <b>${esc(v.p.bill||"—")}</b> · ${(v.p.lines||[]).length} items`:v.t==="ret"?`Purchase return <b>${esc(v.y.no)}</b> · ${(v.y.lines||[]).length} items`:`Payment${v.y.imp?" from "+esc(staffName(v.y.imp))+"’s imprest":""} · ${esc(v.y.mode||"")}${v.y.ref?" · "+esc(v.y.ref):""}${v.y.note?" — "+esc(v.y.note):""}`}</td>
+      ${ev.map(v=>{bal+=v.t==="bill"?v.a:-v.a;return `<tr><td class="l">${esc(fmtD(v.d))}</td><td class="l">${v.t==="bill"?`Purchase bill <b>${esc(v.p.bill||"—")}</b> · ${(v.p.lines||[]).length} items`:v.t==="ret"?`Purchase return <b>${esc(v.y.no)}</b> · ${(v.y.lines||[]).length} items`:`Payment${v.y.imp?" from "+esc(staffName(v.y.imp))+"’s imprest":v.y.via==="customer"?" (paid by the customer directly)":""} · ${esc(v.y.mode||"")}${v.y.ref?" · "+esc(v.y.ref):""}${v.y.note?" — "+esc(v.y.note):""}`}</td>
         <td>${v.t==="bill"?money2(v.a):""}</td><td>${v.t!=="bill"?money2(v.a):""}</td><td><b>${money2(bal)}</b></td><td class="acts">${v.t==="pay"&&isAdm()?`<button class="del" data-spx="${esc(v.y.id)}">Delete</button>`:""}</td></tr>`}).join("")||`<tr><td colspan="6" class="l">No bills or payments yet.</td></tr>`}</tbody></table></div></div>`}
 $("suNew").onclick=()=>{SF={};renderSuppliers();$("sfN").focus()};
 $("pgSu").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -2662,6 +2664,11 @@ async function nextSeq(k){const fy=fyOf(new Date()),coll=XK[k].coll,ref=dbx.doc(
 const staffName=id=>(SMAP[id]||{}).name||"—";
 const impOpts=v=>`<option value="">Owner / bank (not an imprest)</option>`+STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===v?"selected":""}>${esc(s.name)} — imprest</option>`).join("");
 const myImp=()=>{const s=myStaff();return s?s.id:""};
+/* "Received in": an employee imprest, the owner / bank, or passed straight on to a supplier (value "sup:<id>") */
+const payOpts=v=>`<optgroup label="Received in">${impOpts(v)}</optgroup><optgroup label="Pay to supplier (customer pays the supplier directly)">${SUP.filter(s=>s.id!=="_open").map(s=>`<option value="sup:${esc(s.id)}" ${v==="sup:"+s.id?"selected":""}>→ ${esc(s.name)}</option>`).join("")||`<option disabled>No supplier in the directory yet</option>`}</optgroup>`;
+const supOf=v=>String(v||"").startsWith("sup:")?String(v).slice(4):"";
+/* supplier payment created from a customer's payment */
+async function passToSup(sup,amount,date,mode,ref,note,link){await dbx.collection("spay").doc().set({sup,date,amount,mode,ref:String(ref||"").slice(0,80),note:String(note||"").slice(0,200),imp:"",via:"customer",...link,createdBy:ME.id,createdAt:Date.now()})}
 /* sale rate = MRP of that company's price list; a coil item sold in metres is MRP ÷ coil length */
 function saleRate(ser,item,unit){const it=ITM[item];if(!it)return"";const m=baseMrp({id:ser},it);if(m==null)return"";if(unit==="Meter"&&baseUnit(ser,item)!=="Meter"&&coilLen(it,ser))return Math.round(m/coilLen(it,ser)*100)/100;return m}
 function setRate(l){if(!l.ser||!l.item)return;if(VF.mode==="pur"){const lr=lastRate(l.ser,l.item);if(lr&&lr.unit===l.unit){l.rate=lr.rate;l.disc=lr.disc||"";l.auto=true}}else{const r=saleRate(l.ser,l.item,l.unit);if(r!==""){l.rate=r;l.auto=true}}}
@@ -2718,7 +2725,7 @@ async function vfSave(b){const f=VF,k=f.kind,cfg=XK[k];if(!canWrite())return;
     toast(`${doc.no} saved — stock updated`);VF=null;cfg.render();openVch(k,{...doc,id,createdBy:by,createdAt:now})}
   catch(err){console.warn(err);toast("Could not save — try again");b.disabled=false}}
 async function xDel(k,id,b){if(!isAdm()){toast("Only admins can delete");return}if(!armed(b))return;
-  try{await dbx.doc(XK[k].coll+"/"+id).delete();for(const e of LED.filter(e=>e.chId===id||e.srId===id))await dbx.doc("ledger/"+e.id).delete();toast("Deleted — stock and ledger updated")}catch(err){toast("Could not delete")}}
+  try{await dbx.doc(XK[k].coll+"/"+id).delete();for(const e of LED.filter(e=>e.chId===id||e.srId===id))await dbx.doc("ledger/"+e.id).delete();for(const y of SPAY.filter(y=>y.chId===id))await dbx.doc("spay/"+y.id).delete();toast("Deleted — stock and ledger updated")}catch(err){toast("Could not delete")}}
 function vfOnInput(e){const t=e.target;if(t.id==="dcQ"){dcQ=t.value;renderDC();return}if(!VF)return;if(xtInput(t,VF,vfTot))return;
   const tr=t.closest("[data-xi]");if(tr&&t.dataset.xn){const l=VF.lines[+tr.dataset.xi];l[t.dataset.xn]=t.value;if(t.dataset.xn==="rate")l.auto=false;vfTot();return}
   const m={vfWn:"wname",vfWm:"wmob",vfRef:"ref",vfNt:"note",vfFrt:"frt",vfPa:"payAmt"}[t.id];if(m){VF[m]=t.value;if(m==="frt")vfTot()}}
@@ -2747,7 +2754,7 @@ function xTable(k,list){const cols=k==="pr"?["Date","No.","Supplier","Items","To
   return `<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr>${cols.map(c=>`<th>${c}</th>`).join("")}<th></th></tr></thead><tbody>${list.map(x=>{const items=(x.lines||[]).slice(0,3).map(l=>esc(l.name)+" × "+esc(l.qty)).join("<br>")+((x.lines||[]).length>3?`<small>+${x.lines.length-3} more</small>`:"");
     return `<tr><td class="l">${esc(fmtD(x.date))}</td><td class="l"><b>${esc(x.no)}</b></td>
       ${k==="pr"?`<td class="l">${esc(supName(x.sup))}</td><td class="l">${items}</td>`:`<td class="l"><b>${esc(x.cust||"")}</b><small>${x.custId?esc(x.grp||"Directory"):"Walk-in"}${x.mob?" · "+esc(x.mob):""}</small></td><td class="l">${k==="dc"?items:esc(x.ref||"—")}</td>`}
-      <td><b>${money(+x.total||0)}</b></td>${k==="dc"?`<td>${(ps=>ps.length?money(ps.reduce((s,p)=>s+(+p.amount||0),0))+`<small>${ps.map(p=>esc(p.mode)+(p.imp?" · "+esc(staffName(p.imp)):"")).join("<br>")}</small>`:"—")(chPays(x))}</td>`:k==="sr"?`<td class="l">${x.custId?"Credited to ledger":x.refund?money(x.refund.amount)+`<small>${x.refund.imp?esc(staffName(x.refund.imp)):"Owner / bank"}</small>`:"—"}</td>`:""}
+      <td><b>${money(+x.total||0)}</b></td>${k==="dc"?`<td>${(ps=>ps.length?money(ps.reduce((s,p)=>s+(+p.amount||0),0))+`<small>${ps.map(p=>esc(p.mode)+(supOf(p.imp)?" · → "+esc(supName(supOf(p.imp))):p.imp?" · "+esc(staffName(p.imp)):"")).join("<br>")}</small>`:"—")(chPays(x))}</td>`:k==="sr"?`<td class="l">${x.custId?"Credited to ledger":x.refund?money(x.refund.amount)+`<small>${x.refund.imp?esc(staffName(x.refund.imp)):"Owner / bank"}</small>`:"—"}</td>`:""}
       <td class="l">${esc(nameOf(x.createdBy))}<small>${esc(fmtTs(x.createdAt))}</small></td>
       <td class="acts"><button class="btn sm" data-xv="${k}:${esc(x.id)}">View / print</button>${k==="dc"&&isAdm()?`<button class="btn sm" data-xe="${esc(x.id)}">Edit</button>`:""}${isAdm()?`<button class="del" data-xx="${k}:${esc(x.id)}">Delete</button>`:""}</td></tr>`}).join("")}</tbody>
     <tfoot><tr><td class="l" colspan="${k==="pr"?4:4}">${list.length} voucher${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="${k==="pr"?2:3}"></td></tr></tfoot></table></div></div>`}
@@ -2768,7 +2775,7 @@ function setDM(m){if(m===DM)return;save();if(document.activeElement&&document.ac
   if(x&&typeof x==="object"){S=Object.assign(fresh(),x);["dAll","disc","qty","cq","off","pvOff","pvSec","img","on","col","scol","mo","pick","un"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});S.opt=Object.assign(fresh().opt,S.opt)}
   else{S=fresh();S.opt=Object.assign(fresh().opt,qopt);S.cqMig=1;S.pkMig=1;S.taxMig=1;resetQuote();S.payMode="Cash";markSaved()}
   S.cur=null;if(m!=="q")loadPS();document.body.classList.toggle("dmdc",m==="dc");document.body.classList.toggle("dmpu",m==="pu");full()}
-function dmHead(){const t=document.querySelector("#ed h1.qt");if(t)t.textContent=DM==="dc"?(S.editDc?"Edit Direct Challan":"New Direct Challan"):DM==="pu"?"New Purchase Bill":"Royal Electricals Quotation";
+function dmHead(){if(DM!=="q")loadPS();const t=document.querySelector("#ed h1.qt");if(t)t.textContent=DM==="dc"?(S.editDc?"Edit Direct Challan":"New Direct Challan"):DM==="pu"?"New Purchase Bill":"Royal Electricals Quotation";
   const l=$("qhNoL");if(l)l.textContent=DM==="dc"?"Challan No.":DM==="pu"?"Entry":"Quotation No.";
   if(DM==="pu"){const s=$("qhSup");if(s&&document.activeElement!==s){s.innerHTML=`<option value="">Choose supplier…</option><option value="_open">Opening stock (no supplier)</option>`+SUP.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");s.value=S.sup||""}const bl=$("qhBill");if(bl&&document.activeElement!==bl)bl.value=S.bill||""}
   if(DM==="dc"){$("qhWalk").checked=!!S.walk;dmPayRender(false)}}
@@ -2785,7 +2792,7 @@ function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.a
       <label class="f">Date<input type="date" data-dp="${i}:d" value="${esc(p.d||S.dateY||ymd())}"></label>
       <label class="f">Amount (₹)<input type="number" min="0" step="0.01" data-dp="${i}:a" value="${esc(p.a||"")}" placeholder="0"></label>
       <label class="f">Mode<select data-dp="${i}:m">${MODES.map(x=>`<option ${x===(p.m||"Cash")?"selected":""}>${x}</option>`).join("")}</select></label>
-      <label class="f">Received in<select data-dp="${i}:i">${impOpts(p.i===undefined?myImp():p.i)}</select></label>
+      <label class="f">Received in / pay to<select data-dp="${i}:i">${payOpts(p.i===undefined?myImp():p.i)}</select></label>
       ${rows.length>1?`<button type="button" class="del" data-dprm="${i}" aria-label="Remove payment ${i+1}">×</button>`:`<span></span>`}</div>`).join("")}</div>
     <div class="dpfoot"><button type="button" class="btn sm pri" data-dpadd="1">+ Add payment</button><b id="dpSum">${dpSumText()}</b></div>`}
 $("dmPay").addEventListener("input",e=>{const t=e.target,k=t.dataset.dp;if(!k)return;const [i,f]=k.split(":"),r=dpRows()[+i];if(!r)return;r[f]=t.value;save();const s=$("dpSum");if(s)s.textContent=dpSumText()});
@@ -2823,7 +2830,9 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
       await dbx.doc("challans/"+id).set({...doc,createdBy:cBy,createdAt:cAt,updatedBy:by,updatedAt:now});for(const e of LED.filter(e=>e.chId===id))await dbx.doc("ledger/"+e.id).delete()}
     else{const s=await nextSeq("dc");id=s.id;doc.no=`RE/DC/${s.fy.label}/${s.n}`;doc.fy=s.fy.code;doc.seq=s.n;await dbx.doc("challans/"+id).set({...doc,createdBy:by,createdAt:now})}
     if(custId){await dbx.collection("ledger").doc().set({type:"sale",custId,amount:doc.total,date:doc.date,chId:id,quoteNo:doc.no,note:"",createdBy:cBy,createdAt:cAt});
-      let k=1;for(const p of pays)await dbx.collection("ledger").doc().set({type:"payment",custId,amount:p.amount,date:p.date,mode:p.mode,ref:"",quoteId:"",quoteNo:doc.no,chId:id,imp:p.imp,note:"Paid with the challan",createdBy:by,createdAt:now+(k++)})}
+      let k=1;for(const p of pays){const sp=supOf(p.imp);await dbx.collection("ledger").doc().set({type:"payment",custId,amount:p.amount,date:p.date,mode:p.mode,ref:"",quoteId:"",quoteNo:doc.no,chId:id,imp:sp?"":p.imp,...(sp?{sup:sp}:{}),note:sp?"Paid directly to supplier "+supName(sp):"Paid with the challan",createdBy:by,createdAt:now+(k++)})}}
+    for(const y of SPAY.filter(y=>y.chId===id))await dbx.doc("spay/"+y.id).delete();
+    for(const p of pays){const sp=supOf(p.imp);if(sp)await passToSup(sp,p.amount,p.date,p.mode,doc.no,"Paid by customer "+doc.cust+" against challan "+doc.no,{chId:id})}
     resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.walk=false;markSaved();toast(`${doc.no} ${ed?"updated":"saved"} — stock${custId?" and ledger":""} updated`);location.hash="challan";openVch("dc",{...doc,id,createdBy:cBy,createdAt:cAt})}
   catch(err){console.warn(err);toast("Could not save — try again");b.disabled=false}}
 /* ---------- quotation-style totals box (freight & transport, discount & tax, round off) for challan and purchase bill ---------- */
@@ -2928,7 +2937,7 @@ function vchHTML(k,x){const hasH=(x.lines||[]).some(l=>l.hsn),hasC=(x.lines||[])
   const span=6+(hasC?1:0)+(hasH?1:0)+1;
   const tl=vTotLines(x);
   const ps=k==="dc"?chPays(x):[],pr=ps.reduce((s,p)=>s+(+p.amount||0),0);
-  const extra=k==="dc"&&ps.length?`<p class="stnet">Received: <b>${money2(pr)}</b> (${ps.map(p=>money2(p.amount)+" "+esc(p.mode)+(p.date&&p.date!==x.date?" on "+esc(fmtD(p.date)):"")).join(" + ")})${x.custId?` · Balance added to account: <b>${money2(x.total-pr)}</b>`:x.total-pr>0.5?` · Balance due: <b>${money2(x.total-pr)}</b>`:""}</p>`
+  const extra=k==="dc"&&ps.length?`<p class="stnet">Received: <b>${money2(pr)}</b> (${ps.map(p=>money2(p.amount)+" "+esc(p.mode)+(supOf(p.imp)?" paid to "+esc(supName(supOf(p.imp))):"")+(p.date&&p.date!==x.date?" on "+esc(fmtD(p.date)):"")).join(" + ")})${x.custId?` · Balance added to account: <b>${money2(x.total-pr)}</b>`:x.total-pr>0.5?` · Balance due: <b>${money2(x.total-pr)}</b>`:""}</p>`
     :k==="sr"?`<p class="stnet">${x.custId?"Credited to customer's account":x.refund?"Cash refunded: <b>"+money2(x.refund.amount)+"</b>":"Return value"}: <b>${money2(x.total)}</b></p>`:"";
   return docHead(XK[k].doc,[["No.",x.no],["Date",fmtD(x.date)],...(x.ref?[[k==="dc"?"Ref.":"Against",x.ref+(x.src&&x.src.date?" ("+fmtD(x.src.date)+")":"")]]:[]),...(x.mot?[["Transport",x.mot+(x.motd?" — "+x.motd:"")]]:[])])+party+
     `<table class="pt strun vch"><thead><tr><th>S.No.</th><th class="l">Description</th>${hasC?"<th>Brand code</th>":""}${hasH?"<th>HSN</th>":""}<th>Qty</th><th>Unit</th><th>Rate</th><th>Disc</th><th>Amount</th></tr></thead><tbody>${rows}</tbody>
