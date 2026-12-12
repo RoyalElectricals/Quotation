@@ -1638,7 +1638,7 @@ function sheetHTML(rep,inf){
     h+=`<div class="totw">`;
     if(o.summary&&parts.length)h+=`<div class="sumw"><div class="sumh">Summary</div><table class="sumt"><thead><tr><th class="sz">Section</th><th class="sz">Company / Series</th><th>Amount</th></tr></thead><tbody>`+
       parts.map(p=>p.cos.map((c,i)=>`<tr>${i?"":`<td class="sz" rowspan="${p.cos.length}">${esc(p.name)}</td>`}<td class="sz">${esc(c.name)}</td><td>${money2(ptot(p,c.id).a)}</td></tr>`).join("")).join("")+`</tbody></table></div>`;
-    h+=`<table class="tott"><tbody>${sm.lines.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${money2(v)}</td></tr>`).join("")}<tr class="gt"><td>Grand Total</td><td>${money2(sm.grand)}</td></tr></tbody></table></div>`;
+    {const tl=sm.lines.filter(([l],i)=>!(i===0&&l==="Sub Total"&&o.stot===false));h+=(tl.length||o.gtot!==false)?`<table class="tott"><tbody>${tl.map(([l,v])=>`<tr><td>${esc(l)}</td><td>${money2(v)}</td></tr>`).join("")}${o.gtot!==false?`<tr class="gt"><td>Grand Total</td><td>${money2(sm.grand)}</td></tr>`:""}</tbody></table></div>`:`</div>`}
     h+=`<div class="endb"><div class="endl">${o.words?`<div class="words"><b>Amount in words:</b> Rupees ${esc(words(sm.grand))} Only</div>`:""}${m.note?`<div class="pn">${esc(m.note)}</div>`:""}</div>${o.sig?`<div class="sig">For <b>Royal Electricals</b><span class="sgl"></span>Authorised Signatory</div>`:""}</div>`}
   h+=`<div class="pf"><div class="by">${esc(footLine(inf))}</div>Prices as per company price lists. Subject to change without notice.${o.best&&parts.some(p=>pblocks(p,o).some(b=>b.cos.length>1))?" Yellow ★ = lowest net rate for that item.":""}</div>`;
   return h;
@@ -1657,7 +1657,7 @@ function renderOpts(){
    <label class="f">Note / Terms<textarea data-f="note" rows="3" placeholder="Optional">${esc(S.note)}</textarea></label>
    <h2>Sections &amp; series to print</h2>${CAT.secs.map(sec=>`<h3>${ck("s:"+sec.id,esc(sec.name),S.pvSec[sec.id]!==false)}</h3>`+(S.pvSec[sec.id]!==false?(sel(sec).length?sel(sec).map(c=>ck("p:"+c.id,esc(c.name),!S.pvOff[c.id],"in")).join(""):'<p class="note" style="margin:0 0 4px 22px">No series selected in editor.</p>'):"")).join("")}
    <h2>Columns to show</h2>${COLS.map(([k,l])=>ck("c:"+k,l,o.cols[k])).join("")}
-   <h2>Rows &amp; extras</h2>${ck("onlyQty","Only items with Qty",o.onlyQty)}${ck("unit","Unit column",o.unit)}${ck("hsn","HSN code column",o.hsn)}${ck("code","Brand code column",o.code)}${ck("groups","Sub-category headings",o.groups)}${ck("total","Company total rows",o.total)}${ck("summary","Section / company summary",o.summary)}${ck("words","Amount in words",o.words)}${ck("dates","Price list date",o.dates)}${ck("imgs","Series images",o.imgs)}${ck("sig","Signature line",o.sig)}
+   <h2>Rows &amp; extras</h2>${ck("onlyQty","Only items with Qty",o.onlyQty)}${ck("unit","Unit column",o.unit)}${ck("hsn","HSN code column",o.hsn)}${ck("code","Brand code column",o.code)}${ck("groups","Sub-category headings",o.groups)}${ck("total","Company total rows",o.total)}${ck("summary","Section / company summary",o.summary)}${ck("stot","Sub Total line",o.stot!==false)}${ck("gtot","Grand Total line",o.gtot!==false)}${ck("words","Amount in words",o.words)}${ck("dates","Price list date",o.dates)}${ck("imgs","Series images",o.imgs)}${ck("sig","Signature line",o.sig)}
    <p class="note">Items follow your ticks in the editor. The quotation number is locked and given automatically when you save.</p>`;
 }
 const curQ=()=>S.cur&&QMAP[S.cur]||null;
@@ -1762,7 +1762,7 @@ $("extras").addEventListener("click",e=>{const b=e.target.closest("[data-xc]");i
 $("extras").addEventListener("input",e=>{const k=e.target.dataset.x;if(!k)return;S[k]=k==="rnd"?e.target.checked:String(e.target.value).slice(0,120);save();renderSbar()});
 $("sbar").addEventListener("click",e=>{const b=e.target.closest("[data-sb]");if(!b)return;const k=b.dataset.sb;if(k==="dmsave"){dmSave(b);return}if(k==="pv")location.hash="preview";else saveAndBlank(k==="saveNew")});
 async function saveAndBlank(asNew){const q=await saveQuote(asNew);if(!q)return;blankQuote();full();window.scrollTo(0,0);toast((asNew?"Saved as ":"Saved ")+q.no+" — find it in Saved Quotations. Page is ready for a new quotation")}
-$("qhDate").addEventListener("change",e=>{S.dateY=e.target.value;S.date=S.dateY?fmtD(S.dateY):"";save();applySteps();renderSbar();if(S.dateY&&!S.cust)setTimeout(()=>$("qhCust").focus(),50)});
+$("qhDate").addEventListener("change",e=>{{const y=+String(e.target.value).slice(0,4);if(e.target.value&&(y<2000||y>2100)){toast("Check the year — "+y+" is not right (type all 4 digits, e.g. 2026)");e.target.value=S.dateY||"";return}}S.dateY=e.target.value;S.date=S.dateY?fmtD(S.dateY):"";save();applySteps();renderSbar();if(S.dateY&&!S.cust)setTimeout(()=>$("qhCust").focus(),50)});
 $("qhToday").onclick=()=>{S.dateY=ymd();S.date=fmtD(S.dateY);$("qhDate").value=S.dateY;save();applySteps();renderSbar();if(!S.cust)$("qhCust").focus()};
 let lvTarget=null,lvSkip=false,curPg="q",meReady=false;
 function askLeave(go){const q=curQ(),d=isDirty();$("lvS").textContent=(q?(d?q.no+" has changes that are not saved.":q.no+" is saved."):"This quotation is not saved yet.")+(d||!q?" Save it, or discard it?":" Close it?")+" The quotation page will be blank for the next one.";
@@ -1869,7 +1869,7 @@ $("qv").addEventListener("click",async e=>{const b=e.target.closest("button");if
 /* ---------- customers, ledger, payments, users ---------- */
 let bizErr="",bizT0=Date.now(),CUST=[],CMAP={},LED=[],cLoaded=false,lLoaded=false,cEdit=null,lcid="",lForm=false;
 const ymd=t=>{const d=t?new Date(t):new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
-const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return s||"—";const [y,m,d]=s.split("-");return new Date(+y,+m-1,+d).toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).replace(/ /g,"-")};
+const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return s||"—";const [y,m,d]=s.split("-");const dt=new Date(2000,+m-1,+d);dt.setFullYear(+y);return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).replace(/ /g,"-")};
 const MODES=["Cash","UPI","Cheque","Bank Transfer","Card","Other"];
 function loadBiz(){
   dbx.collection("groups").onSnapshot(s=>{
@@ -3285,7 +3285,7 @@ async function pdfOut(rep,inf,b){
       const tw=250,nrow=Math.max(sm.lines.length+1,o.summary?parts.reduce((a,p)=>a+p.cos.length,0)+2:0);need(30+nrow*16);let y2=y;
       if(o.summary){const body=[];parts.forEach(p=>p.cos.forEach((c,i)=>{const row=[];if(!i)row.push({content:p.name,rowSpan:p.cos.length,styles:{halign:"left",valign:"middle"}});row.push({content:c.name,styles:{halign:"left"}},money2(ptot(p,c.id).a,1));body.push(row)}));
         doc.autoTable({...base,startY:y,margin:{left:36,right:W-36-(W-72-tw-16),bottom:50},tableWidth:W-72-tw-16,head:[[{content:"Summary — Section",styles:{halign:"left"}},{content:"Company / Series",styles:{halign:"left"}},"Amount"]],body,styles:{...base.styles,fontSize:9}});y2=doc.lastAutoTable.finalY}
-      doc.autoTable({...base,startY:y,margin:{left:W-36-tw,right:36,bottom:50},tableWidth:tw,body:[...sm.lines.map(([l,v])=>[{content:l,styles:{halign:"left"}},money2(v,1)]),[{content:"Grand Total",styles:{halign:"left",fillColor:[20,20,20],textColor:255,fontStyle:"bold"}},{content:money2(sm.grand,1),styles:{fillColor:[20,20,20],textColor:255,fontStyle:"bold"}}]],styles:{...base.styles,fontSize:9.5}});
+      doc.autoTable({...base,startY:y,margin:{left:W-36-tw,right:36,bottom:50},tableWidth:tw,body:[...sm.lines.filter(([l],i)=>!(i===0&&l==="Sub Total"&&o.stot===false)).map(([l,v])=>[{content:l,styles:{halign:"left"}},money2(v,1)]),...(o.gtot===false?[]:[[{content:"Grand Total",styles:{halign:"left",fillColor:[20,20,20],textColor:255,fontStyle:"bold"}},{content:money2(sm.grand,1),styles:{fillColor:[20,20,20],textColor:255,fontStyle:"bold"}}]])],styles:{...base.styles,fontSize:9.5}});
       y=Math.max(doc.lastAutoTable.finalY,y2)+16;doc.setFontSize(9.5);
       const LW=(W-72)*0.62,txt=[];if(o.words)txt.push(...doc.splitTextToSize("Amount in words: Rupees "+words(sm.grand)+" Only",LW));
 if(m.note)txt.push(...doc.splitTextToSize(m.note,LW));
