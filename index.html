@@ -371,6 +371,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .dpn{display:grid;place-items:center;width:26px;height:26px;border-radius:8px;background:#eef3f8;font-weight:700;font-size:12px;margin-bottom:8px}.dpfoot{display:flex;gap:14px;align-items:center;flex-wrap:wrap;margin-top:10px}.dpfoot b{color:#12355a}
 @media(max-width:760px){.dprow{grid-template-columns:28px 1fr 1fr}}
 #dpSum.bad{color:#b91c1c}#dpSum.ok{color:#15803d}
+.qobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff7d6;border:1.5px solid #f2c94c;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:#5a4300}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -758,6 +759,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
         <button id="none"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9l6 6M15 9l-6 6"/></svg>Clear all</button>
       </div>
       <div id="unitBox" hidden></div>
+<div id="qoBar" class="qobar" hidden></div>
 <div id="secs"></div>
       <div class="formcard extras" id="extras"></div>
       <div class="formcard dmDc" id="dmPay"></div>
@@ -1325,7 +1327,7 @@ function blocksOf(sec,cos){
   return out}
 const mxCat=sec=>{const cc=curCat(sec);return cc&&!editN&&(sec.cats.find(x=>x.id===cc)||{}).mx?cc:null};
 function matrixHTML(sec,cc){const c=sec.series.find(x=>x.cat===cc);if(!c)return `<div class="empty">No column for this category.</div>`;
-  return `<div class="mxw">`+sec.subs.filter(s=>s.cat===cc).map(sb=>{const groups=[];sec.items.filter(it=>it.sub===sb.id).forEach(it=>{const b=it.base||it.desc,g=groups.find(x=>x.b===b);if(g)g.l.push(it);else groups.push({b,l:[it]})});
+  return `<div class="mxw">`+sec.subs.filter(s=>s.cat===cc).map(sb=>{const groups=[];sec.items.filter(it=>it.sub===sb.id).forEach(it=>{const b=it.base||it.desc,g=groups.find(x=>x.b===b);if(g)g.l.push(it);else groups.push({b,l:[it]})});if(S.qOnly){for(let k=groups.length-1;k>=0;k--)if(!groups[k].l.some(it=>qv(c,it)>0))groups.splice(k,1);if(!groups.length)return""}
     return `<h3 class="mxh">${esc(sb.name)}</h3>`+groups.map(g=>`<div class="mxt" data-sc="mx-${esc(g.l[0].id)}"><table><thead><tr><th class="mxd">Material Description</th>${g.l.map(it=>`<th>${esc(it.size||it.desc)}</th>`).join("")}</tr></thead>
       <tbody><tr><td class="mxd" rowspan="3"><b>${esc(g.b)}</b></td>${g.l.map(it=>`<td><input class="n mxm" type="number" min="0" step="0.01" data-mx="${c.id}" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??baseMrp(c,it)??"")}" placeholder="MRP" data-def="${esc(baseMrp(c,it)??"")}" ${moOf(c,it)!=null&&moOf(c,it)!==baseMrp(c,it)?'data-ovr="1"':""} aria-label="${esc(it.desc)} MRP"></td>`).join("")}</tr>
       <tr>${g.l.map(it=>{const o=qOv(c,it);return `<td><input class="n mxq" type="number" min="0" step="any" data-mx="${c.id}" data-q="${c.id}" data-it="${it.id}" value="${o!=null?esc(o):""}" placeholder="Qty" aria-label="${esc(it.desc)} qty"></td>`}).join("")}</tr>
@@ -1333,7 +1335,7 @@ function matrixHTML(sec,cc){const c=sec.series.find(x=>x.cat===cc);if(!c)return 
 $("secs").addEventListener("input",e=>{const t=e.target;if(!t.dataset||!t.dataset.mx)return;setTimeout(()=>{const c=SER[t.dataset.mx]&&SER[t.dataset.mx].series.find(x=>x.id===t.dataset.mx),it=ITM[t.dataset.it],a=document.querySelector(`[data-a="${t.dataset.mx}-${t.dataset.it}"]`);if(c&&it&&a)a.textContent=qv(c,it)>0?money(amt(c,it)):"—";try{renderSbar()}catch(err){}},0)});
 function miscHTML(sec){const c=sec.series[0];if(!c)return `<div class="empty">No rate column.</div>`;const t=qtxt.trim().toLowerCase();
   const frees=sec.items.filter(it=>it.free),used=frees.reduce((a,it,i)=>((S.fd||{})[it.id]||qOv(c,it)!=null||moOf(c,it)!=null)?i+1:a,0),nShow=Math.min(frees.length,Math.max(+(S.fd||{})._n||1,used)),showF=new Set(frees.slice(0,nShow).map(it=>it.id));
-  const list=sec.items.filter(it=>it.free?showF.has(it.id):(!t||it.desc.toLowerCase().includes(t)));
+  const list=sec.items.filter(it=>it.free?showF.has(it.id):(!t||it.desc.toLowerCase().includes(t))&&(!S.qOnly||qv(c,it)>0));
   return `<div class="mxt msc"><table><thead><tr><th class="mxd">Item</th><th>MRP / Rate (₹)</th><th>Disc %</th><th>Qty</th><th>Unit</th><th>Amount</th></tr></thead><tbody>${list.map(it=>{const o=qOv(c,it),dv=S.disc[c.id]&&S.disc[c.id][it.id];
     return `<tr class="${it.free?"mfree":""}"><td class="mxd">${it.free?`<input class="fdi" data-fd="${it.id}" value="${esc((S.fd||{})[it.id]||"")}" maxlength="120" placeholder="Blank row — type any item not in the list…" aria-label="Other item name">`:`<b>${esc(it.desc)}</b>`}</td>
       <td><input class="n mxm" type="number" min="0" step="0.01" data-mx="${c.id}" data-mo="${c.id}" data-it="${it.id}" value="${esc(moOf(c,it)??baseMrp(c,it)??"")}" placeholder="MRP" data-def="${esc(baseMrp(c,it)??"")}" ${moOf(c,it)!=null&&moOf(c,it)!==baseMrp(c,it)?'data-ovr="1"':""} aria-label="${esc(it.desc)} rate"></td>
@@ -1418,7 +1420,13 @@ function secHTML(sec){
 function scrolls(){const m={};document.querySelectorAll("[data-sc]").forEach(x=>m[x.dataset.sc]=x.scrollLeft);return m}
 function tabsHTML(){return `<div class="stabs" role="tablist">`+CAT.secs.map(sec=>{const s=secSum(sec),on=S.secSel===sec.id;
   return `<button class="stab ${on?"on":""}" role="tab" aria-selected="${on}" data-stab="${sec.id}" style="--b:${sec.color}"><span class="sico"><svg viewBox="0 0 24 24">${ICON[sec.id]||ICON.oth}</svg></span><span class="stt"><b>${esc(sec.name)}</b><small data-tsum="${sec.id}">${editN?sec.series.length+" companies · "+sec.items.length+" items":s.best?money(s.best.a)+" · "+s.withQ+" items":s.cos.length?s.cos.length+" compan"+(s.cos.length>1?"ies":"y")+" selected":"Not started"}</small></span></button>`}).join("")+`</div>`}
-function renderSecs(){loadUnits();loadMots();renderUnitBox();const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
+/* show only the chosen items (those with Qty): section, category and groups that hold them are opened */
+function focusChosen(){let first=null,n=0;S.wcat=S.wcat||{};CAT.secs.forEach(sec=>{const cs=sel(sec);sec.subs.forEach(sb=>{const has=sec.items.some(it=>it.sub===sb.id&&anyQ(it,cs));if(has){S.scol[sb.id]=false;if(!first)first=sec.id}});
+    const c=cs.find(c=>c.cat&&sec.items.some(it=>anyQ(it,[c])));if(c)S.wcat[sec.id]=c.cat;n+=sec.items.filter(it=>anyQ(it,cs)).length});
+  if(n){S.qOnly=true;if(first)S.secSel=first}else S.qOnly=false;return n}
+function renderQoBar(){const b=$("qoBar");if(!b)return;const n=CAT.secs.reduce((a,sec)=>a+sec.items.filter(it=>anyQ(it,sel(sec))).length,0);b.hidden=editN||!S.qOnly;
+  if(!b.hidden)b.innerHTML=`<span>👁 Showing only the <b>${n}</b> item${n===1?"":"s"} chosen in this ${DM==="dc"?"challan":DM==="pu"?"bill":"quotation"} (with Qty).</span><button class="btn sm" data-qo="all">Show all items</button>`}
+function renderSecs(){renderQoBar();loadUnits();loadMots();renderUnitBox();const m=scrolls();const cur=CAT.secs.find(s=>s.id===S.secSel);
   $("secs").innerHTML=tabsHTML()+(cur?secHTML(cur):`<div class="stepmsg"><b>Step 3:</b> choose a section above — Wires, Switch / Sockets / Plate, Lights, Wall &amp; Roof, MCB &amp; MCB Box or Misc Items.</div>`);document.querySelectorAll("[data-sc]").forEach(x=>{if(m[x.dataset.sc])x.scrollLeft=m[x.dataset.sc]})}
 function full(){renderAtt();$("edN").classList.toggle("on",editN);$("qOnly").classList.toggle("on",!!S.qOnly);renderPills();renderCards();renderSecs();renderCur()}
 function refresh(){
@@ -1507,7 +1515,8 @@ $("secs").addEventListener("input",e=>{
 $("secs").addEventListener("change",e=>{const t=e.target;if(t.dataset.eds!==undefined){if(t.value){EDS[t.dataset.eds]=t.value;const sec=CAT.secs.find(s=>s.id===t.dataset.eds),c=sec&&sec.series.find(x=>x.id===t.value);if(c){S.bopen=S.bopen||{};const gp=brandGroups(sec).find(([,l])=>l.includes(c));if(gp)S.bopen["e|"+sec.id+"|"+gp[0]]=true}}else delete EDS[t.dataset.eds];renderSecs();return}
   if(t.dataset.edsub!==undefined){if(t.value)EDSUB[t.dataset.edsub]=t.value;else delete EDSUB[t.dataset.edsub];renderSecs()}});
 $("edN").onclick=()=>{if(document.body.classList.contains("pv"))location.hash="";editN=!editN;full()};
-$("qOnly").onclick=()=>{S.qOnly=!S.qOnly;save();full();toast(S.qOnly?"Showing only items with Qty":"Showing all items")};
+$("qOnly").onclick=()=>{S.qOnly=!S.qOnly;if(S.qOnly)focusChosen(),S.qOnly=true;save();full();toast(S.qOnly?"Showing only items with Qty":"Showing all items")};
+$("qoBar").addEventListener("click",e=>{const b=e.target.closest("[data-qo]");if(!b)return;S.qOnly=false;save();full();toast("Showing all items")});
 $("openAll").onclick=()=>{S.scol={};save();full();toast("All groups open")};
 $("hideAll").onclick=()=>{const sec=SEC[S.secSel];if(sec)sec.subs.forEach(s=>S.scol[s.id]=true);save();full();toast("All groups hidden")};
 $("none").onclick=()=>{S.on={};save();full();toast("All series unselected")};
@@ -1711,14 +1720,14 @@ async function saveQuote(asNew){
   }catch(e){toast(e&&e.code==="busy"?"Someone else is saving — try again in a moment":e&&e.code==="invalid_argument"?"Your access cannot save — ask the owner to make you a Contributor":e&&e.code==="quota_exceeded"?"Storage is full — delete old quotations":"Could not save — try again");return null}
   finally{busy=false;redrawViews()}
 }
-function resetQuote(){S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
+function resetQuote(){S.qOnly=false;S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
 function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
 function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;const st=q.state;S.mo={};S.pick={};S.un={};S.fd={};
   STATE_KEYS.forEach(k=>{if(st[k]&&typeof st[k]==="object")S[k]=clean(st[k])});S.opt=Object.assign(fresh().opt,S.opt);S.opt.cols=Object.assign(fresh().opt.cols,S.opt.cols);
   const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
   if(!st.pick){Object.entries(S.qty).forEach(([cid,r])=>Object.entries(r||{}).forEach(([iid,v])=>{if(+v>0)setPick(cid,iid,true)}))}
   S.att=asCopy?[]:(Array.isArray(q.att)?q.att.filter(a=>a&&typeof a.id==="string").slice(0,20):[]);
-  S.date=asCopy?"":str(q.date,20);S.dateY=asCopy?"":parseDY(S.date);S.cur=asCopy?null:q.id;save();if(!asCopy)markSaved();
+  S.date=asCopy?"":str(q.date,20);S.dateY=asCopy?"":parseDY(S.date);S.cur=asCopy?null:q.id;focusChosen();save();if(!asCopy)markSaved();
   if(quiet)return;if(location.hash){lvSkip=true;location.hash=""}full();
   toast(asCopy?"Copied — Save to give it a new number":"Opened "+q.no+(canModify(q)?"":" (read-only for you — saving makes a new one)"))}
 let NEXTN=0;
@@ -2820,7 +2829,7 @@ function dcEdit(id){if(!canWrite())return;const x=CHL.find(y=>y.id===id);if(!x)r
     (S.qty[l.ser]||(S.qty[l.ser]={}))[l.item]=+l.qty||0;(S.un[l.ser]||(S.un[l.ser]={}))[l.item]=l.unit;if(+l.disc)(S.disc[l.ser]||(S.disc[l.ser]={}))[l.item]=+l.disc;
     const bu=baseUnit(l.ser,l.item),cl=coilLen(it,l.ser),rb=l.unit==="Meter"&&bu!=="Meter"&&cl?(+l.rate||0)*cl:(+l.rate||0),bm=baseMrp({id:l.ser},it);if(rb>0&&Math.abs(rb-(bm||0))>0.004)(S.mo[l.ser]||(S.mo[l.ser]={}))[l.item]=Math.round(rb*100)/100;
     if(it.free){S.fd[l.item]=l.name;nf++}const c=sec.series.find(s=>s.id===l.ser);if(c&&c.cat)S.wcat[sec.id]=c.cat;if(!S.secSel)S.secSel=sec.id});
-  if(nf>1)S.fd._n=nf;S.pays=chPays(x).map(p=>({d:p.date||x.date,a:p.amount,m:p.mode||"Cash",i:p.imp||""}));S.editDc=x.id;save();
+  if(nf>1)S.fd._n=nf;S.pays=chPays(x).map(p=>({d:p.date||x.date,a:p.amount,m:p.mode||"Cash",i:p.imp||""}));S.editDc=x.id;focusChosen();save();
   if(location.hash==="#newchallan")full();else location.hash="newchallan";toast("Editing "+x.no+" — change it and press Update")}
 /* the editor's ticked items with Qty become the voucher lines (rate = MRP per unit, with the Disc % entered) */
 function edLines(){const L=[];CAT.secs.forEach(sec=>sel(sec).forEach(c=>sec.items.forEach(it=>{if(!has(c,it)||!picked(c,it))return;const q=qv(c,it);if(!(q>0))return;
