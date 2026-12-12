@@ -374,6 +374,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .qobar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:#fff7d6;border:1.5px solid #f2c94c;border-radius:14px;padding:10px 14px;margin:0 0 12px;font-size:14px;color:#5a4300}
 .stat.on{outline:2px solid var(--navy)}.cbform{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lockn{font-size:12.5px;color:#92400e;background:#fff7d6;border:1px solid #f2c94c;border-radius:10px;padding:6px 10px;max-width:420px}
+.pvwarn{background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px}.pvwarn div{margin-top:3px}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -1513,6 +1514,7 @@ $("secs").addEventListener("input",e=>{
   if(d.mo&&it){const r=S.mo[d.mo]||(S.mo[d.mo]={}),bm=baseMrp({id:d.mo},it);if(t.value===""||!(+t.value>0)||(bm!=null&&+t.value===bm))delete r[it.id];else r[it.id]=clamp(t.value,0,1e7);if(r[it.id]!=null)t.setAttribute("data-ovr","1");else t.removeAttribute("data-ovr")}
   else if(d.d&&it){const r=S.disc[d.d]||(S.disc[d.d]={});if(t.value==="")delete r[it.id];else r[it.id]=clamp(t.value,0,100)}
   else if(d.q&&it){const r=S.qty[d.q]||(S.qty[d.q]={});if(t.value==="")delete r[it.id];else r[it.id]=clamp(t.value,0,1e7);
+    if(+t.value>0){const sc=SER[d.q];if(S.pvOff[d.q])delete S.pvOff[d.q];if(sc&&S.pvSec[sc.id]===false)delete S.pvSec[sc.id]}
     if(+t.value>0&&!picked({id:d.q},it)){setPick(d.q,it.id,true);const tr=t.closest("tr"),cb=tr&&tr.querySelector("[data-s]");if(cb)cb.checked=true;if(tr)tr.classList.remove("off")}}
   else if(d.all){const id=d.all;S.dAll[id]=t.value===""?"":clamp(t.value,0,100);S.disc[id]={};$("secs").querySelectorAll(`[data-all="${id}"]`).forEach(x=>{if(x!==t)x.value=t.value});$("secs").querySelectorAll(`[data-d="${id}"]`).forEach(x=>{x.value="";x.placeholder=+S.dAll[id]||0})}
   else if(d.cq!=null){const k=d.cq,v=t.value===""?"":clamp(t.value,0,1e7);S.cq[k]=v;Object.values(S.qty).forEach(r=>delete r[k]);$("secs").querySelectorAll(`[data-q][data-it="${k}"]`).forEach(x=>{x.value="";x.placeholder=+v||0})}
@@ -1659,9 +1661,12 @@ function sheetHTML(rep,inf){
   h+=`<div class="pf"><div class="by">${esc(footLine(inf))}</div>Prices as per company price lists. Subject to change without notice.${o.best&&parts.some(p=>pblocks(p,o).some(b=>b.cos.length>1))?" Yellow ★ = lowest net rate for that item.":""}</div>`;
   return h;
 }
+function hiddenQty(){const out=[];CAT.secs.forEach(sec=>{sel(sec).forEach(c=>{const its=sec.items.filter(it=>has(c,it)&&picked(c,it)&&qv(c,it)>0);if(!its.length)return;
+  if(S.pvSec[sec.id]===false||S.pvOff[c.id])out.push({sec,c,n:its.length,a:totals(c,sec.items).a})})});return out}
 function renderOpts(){
   const o=S.opt,ck=(id,l,v,cl)=>`<label class="ck ${cl||""}"><input type="checkbox" data-o="${id}" ${v?"checked":""}> ${l}</label>`;
-  $("opts").innerHTML=`<h2>Details</h2>
+  const hq=hiddenQty();
+  $("opts").innerHTML=(hq.length?`<div class="pvwarn"><b>⚠ Not in the print / PDF:</b>${hq.map(x=>`<div>${esc(x.sec.name)} · ${esc(x.c.name)} — ${x.n} item${x.n>1?"s":""}, ${money(x.a)}</div>`).join("")}<p style="margin:6px 0">The editor total includes them, the printed Grand Total does not.</p><button class="btn sm pri" data-pvfix="1">Include them in the print</button></div>`:"")+`<h2>Details</h2>
    <label class="f">Title<input data-f="title" value="${esc(S.title)}"></label>
    
    
@@ -1695,6 +1700,7 @@ const drawPaper=()=>{const q=curQ();$("paper").innerHTML=sheetHTML(buildRep(),in
 function renderPvHead(){const q=curQ();
   $("pvSave").textContent=q&&canModify(q)?"Update "+q.no:"Save quotation";
   $("pvInfo").textContent=q?(canModify(q)?`Editing ${q.no}. Downloading saves your changes to it first.`:`${q.no} was made by ${nameOf(q.createdBy)} — saving makes a new quotation under your name.`):"Not saved yet — Save (or Download) gives it the next number."}
+$("opts").addEventListener("click",e=>{const b=e.target.closest("[data-pvfix]");if(!b)return;hiddenQty().forEach(x=>{delete S.pvOff[x.c.id];if(S.pvSec[x.sec.id]===false)delete S.pvSec[x.sec.id]});save();renderOpts();drawPaper();try{renderSbar()}catch(err){}toast("Included — press Update quotation to save it")});
 $("opts").addEventListener("input",e=>{const t=e.target;
   if(t.dataset.f){S[t.dataset.f]=t.value;if(t.dataset.f==="cust"){const c=CUST.find(x=>x.name===t.value);if(c){if(c.mob)S.mob=c.mob;if(c.addr)S.site=c.addr;const mi=$("opts").querySelector('[data-f="mob"]'),si=$("opts").querySelector('[data-f="site"]');if(mi)mi.value=S.mob;if(si)si.value=S.site}}}
   else if(t.dataset.o){const k=t.dataset.o;if(k.startsWith("c:"))S.opt.cols[k.slice(2)]=t.checked;else if(k.startsWith("p:"))S.pvOff[k.slice(2)]=!t.checked;
