@@ -1154,7 +1154,10 @@ function patch11(cat){const w=cat.secs.find(s=>s.id==="wire");if(!w)return;const
 /* up to 20 blank rows in Misc Items (a quotation shows as many as it needs, "+ Add blank row" shows the next) */
 function patch12(cat){const m=cat.secs.find(s=>s.id==="misc");if(!m)return;const have=new Set(m.items.map(it=>it.id)),add=[];for(let i=2;i<=20;i++){const id="MF"+i;if(!have.has(id))add.push({id,desc:"Blank row "+i,sub:"msx",unit:"",free:1})}
   const at=m.items.findIndex(it=>it.free);m.items.splice(at<0?0:at+1,0,...add)}
-function applyPatch(cat){if(!cat||(cat.patch||0)>=12)return false;if((cat.patch||0)>=3){if((cat.patch||0)<4)patch4(cat);if((cat.patch||0)<5)patch5(cat);if((cat.patch||0)<7)patch7(cat);if((cat.patch||0)<8)patch8(cat);if((cat.patch||0)<9)patch9(cat);if((cat.patch||0)<10)patch10(cat);if((cat.patch||0)<11)patch11(cat);patch12(cat);cat.patch=12;return true}if((cat.patch||0)<2){
+/* 14-Dec-26: Decorative Light — 4X2 UP DOWN LIGHT 8W 3000K */
+function patch13(cat){const L=cat.secs.find(s=>s.id==="light");if(!L)return;const N=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(L.items.some(it=>N(it.desc)===N("4X2 UP DOWN LIGHT 8W 3000K")))return;
+  const sub=(L.subs.find(s=>/decorative/i.test(s.name))||{}).id||"L4d",it={id:"L13a",desc:"4X2 UP DOWN LIGHT 8W 3000K",sub,unit:""};let at=-1;L.items.forEach((x,i)=>{if(x.sub===sub)at=i});L.items.splice(at<0?L.items.length:at+1,0,it)}
+function applyPatch(cat){if(!cat||(cat.patch||0)>=13)return false;if((cat.patch||0)>=3){if((cat.patch||0)<4)patch4(cat);if((cat.patch||0)<5)patch5(cat);if((cat.patch||0)<7)patch7(cat);if((cat.patch||0)<8)patch8(cat);if((cat.patch||0)<9)patch9(cat);if((cat.patch||0)<10)patch10(cat);if((cat.patch||0)<11)patch11(cat);if((cat.patch||0)<12)patch12(cat);patch13(cat);cat.patch=13;return true}if((cat.patch||0)<2){
   cat.secs.forEach(sec=>{const p=PATCH2[sec.id];if(!p)return;
     if(p.drop){const used=id=>Object.values(sec.mrp).some(r=>r&&r[id]);
       sec.items=sec.items.filter(it=>!(p.drop.items.includes(it.id)&&!used(it.id)));
@@ -1165,7 +1168,7 @@ function applyPatch(cat){if(!cat||(cat.patch||0)>=12)return false;if((cat.patch|
     p.series.forEach(([id,name])=>{const c=sec.series.find(x=>x.id===id);if(c)c.name=name;else sec.series.push({id,name,date:""})});
     Object.entries(p.mrp).forEach(([sid,m])=>{const r=sec.mrp[sid]||(sec.mrp[sid]={});Object.entries(m).forEach(([iid,v])=>{if(sec.items.some(it=>it.id===iid))r[iid]=v})})});
   }
-  patch3(cat);patch4(cat);patch5(cat);patch7(cat);patch8(cat);patch9(cat);patch10(cat);patch11(cat);patch12(cat);cat.patch=12;return true}
+  patch3(cat);patch4(cat);patch5(cat);patch7(cat);patch8(cat);patch9(cat);patch10(cat);patch11(cat);patch12(cat);patch13(cat);cat.patch=13;return true}
 let CAT=valid(S.cat2)||fromV1(S.cat)||defCat();
 applyPatch(CAT);
 if(!S.p2on){["wk10","wk12","wkr","wka","wbl","wbm","wbh","opr"].forEach(id=>{if(S.on[id]===undefined)S.on[id]=true});S.p2on=1}
