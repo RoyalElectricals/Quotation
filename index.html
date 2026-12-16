@@ -2259,6 +2259,7 @@ const myStaff=()=>STAFF.find(s=>s.email&&s.email.toLowerCase()===myEmail())||nul
 const isAdm=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role!=="User");
 const canPunch=()=>isAdm()||!!(myStaff()&&myStaff().punch);
 const canGst=()=>!!(myStaff()&&myStaff().gstb);
+const isBoss=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role==="Super Admin");
 const canBulk=()=>isAdm()||!!(myStaff()&&myStaff().bulk);
 const canCat=()=>!!ME.isOwner||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
@@ -2707,8 +2708,8 @@ function renderSales(){loadX();{const f=$("saGst");if(f)f.value=saG}if(!dbx){$("
     if(gEd===key)return `<div class="gform"><input id="gNo" maxlength="30" placeholder="Tally bill no." value="${esc((r.g&&r.g.no)||"")}"><input id="gDt" type="date" value="${esc((r.g&&r.g.date)||ymd())}"><button class="btn sm pri" data-gsv="${esc(key)}">Save</button><button class="btn sm" data-gcx="1">×</button></div>`;
     if(s==="done")return `<span class="gtag ok">✅ Done</span><small>${esc([r.g.no,r.g.date?fmtD(r.g.date):"",r.g.by?nameOf(r.g.by):""].filter(Boolean).join(" · "))}</small>${isAdm()?`<button class="lnkb" data-gun="${esc(key)}">Undo</button>`:""}`;
     if(s==="pend")return `<span class="gtag pend">🟠 Pending</span>${cg?`<button class="btn sm pri" data-gdn="${esc(key)}">Mark done</button><button class="lnkb" data-gne="${esc(key)}:0">not needed</button>`:""}`;
-    if(s==="na")return `<span class="gtag no">Not asked</span>${ME.isOwner?`<div class="gask"><span>GST bill required?</span><button class="btn sm" data-gne="${esc(key)}:1">Yes</button><button class="btn sm" data-gne="${esc(key)}:0">No</button></div>`:""}`;
-    return `<span class="gtag no">Not needed</span>${cg||ME.isOwner?`<button class="lnkb" data-gne="${esc(key)}:1">bill needed</button>`:""}`};
+    if(s==="na")return `<span class="gtag no">Not asked</span>${isBoss()?`<div class="gask"><span>GST bill required?</span><button class="btn sm" data-gne="${esc(key)}:1">Yes</button><button class="btn sm" data-gne="${esc(key)}:0">No</button></div>`:""}`;
+    return `<span class="gtag no">Not needed</span>${cg||isBoss()?`<button class="lnkb" data-gne="${esc(key)}:1">bill needed</button>`:""}`};
   const tot=list.reduce((s,r)=>s+(r.amt||0),0),nd=list.filter(r=>r.k==="dc").length;
   $("saBody").innerHTML=`<div class="stats"><div class="stat"><span>Challans</span><b>${list.length}</b><small>${saMon?esc(ymLabel(saMon)):"all time"} · ${nd} direct</small></div><div class="stat"><span>Sale value</span><b>${money(tot)}</b><small>delivered + direct</small></div><div class="stat"><span>Quotation challans</span><b>${list.length-nd}</b><small>delivered quotations</small></div><div class="stat"><span>Without receiving copy</span><b>${list.filter(r=>r.k==="q"&&!(r.q.dAtt&&r.q.dAtt.length)).length}</b><small>quotation challans · should be 0</small></div></div>
     <div class="stbh"><h2>GST bill monitoring</h2><span class="note" style="margin:0">Tap a box to see only those challans.</span></div><div class="stg gstg">${[["","All","#12355a"],["pend","Pending","#d97706"],["done","Done","#15803d"],["no","Not needed","#64748b"],["na","Not asked","#94a3b8"]].map(([k,l,c])=>{const arr=gbase.filter(r=>!k||gst(r)===k),v=arr.reduce((s,r)=>s+(r.amt||0),0);return `<button class="stc ${saG===k?"on":""}" data-gfil="${k||"all"}" style="--c:${c}"><span>${l}</span><b>${arr.length}</b><small>${money(v)}</small></button>`}).join("")}</div>
@@ -2724,7 +2725,7 @@ $("pgSa").addEventListener("click",async e=>{const g=e.target.closest("[data-gfi
     if(d.gdn){if(!canGst()){toast("Only staff allowed for GST bills can mark it done");return}gEd=d.gdn;renderSales();const x=$("gNo");if(x)x.focus();return}
     if(d.gsv){if(!canGst())return;const no=String($("gNo").value||"").trim().slice(0,30),dt=$("gDt").value||ymd(),key=d.gsv;gEd="";try{await gstSet(key,{need:true,done:true,no,date:dt,by:ME.id,at:Date.now()});renderSales();toast("GST bill marked done")}catch(err){toast("Could not save")}return}
     if(d.gun){if(!isAdm()||!armed(g))return;try{await gstSet(d.gun,{done:false,no:"",date:"",by:"",at:0});toast("Back to Pending")}catch(err){toast("Could not save")}return}
-    if(d.gne){if(!canGst()&&!ME.isOwner)return;const i=d.gne.lastIndexOf(":"),key=d.gne.slice(0,i),need=d.gne.slice(i+1)==="1";try{await gstSet(key,{need,done:false});toast(need?"Marked: GST bill needed (Pending)":"Marked: GST bill not needed")}catch(err){toast("Could not save")}return}}});
+    if(d.gne){if(!canGst()&&!isBoss())return;const i=d.gne.lastIndexOf(":"),key=d.gne.slice(0,i),need=d.gne.slice(i+1)==="1";try{await gstSet(key,{need,done:false});toast(need?"Marked: GST bill needed (Pending)":"Marked: GST bill not needed")}catch(err){toast("Could not save")}return}}});
 $("pgSa").addEventListener("click",e=>{const x=e.target.closest("[data-sax]");if(x){const c=CHL.find(y=>y.id===x.dataset.sax);if(c)openVch("dc",c);return}const b=e.target.closest("[data-sav]");if(b){vid=b.dataset.sav;location.hash="quote"}});
 /* ================= Direct challan, sales return, purchase return, imprest ================= */
 let CHL=[],SRT=[],PRT=[],IMP=[],xLoaded=false,xOn=false,VF=null,dcQ="",dcMon="",srMon="",prMon="",impSel="",impF=null;
