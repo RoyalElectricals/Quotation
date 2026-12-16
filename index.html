@@ -385,6 +385,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .ptbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ptbar label{display:flex;gap:6px;align-items:center;font-weight:600}.ptbar input{font:inherit;padding:6px 8px;border:1px solid #c8d2de;border-radius:8px}.ptbar .btn{margin-left:auto}
 .ptme{display:flex;gap:14px;align-items:baseline;background:#12355a;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px}.ptme b{font-size:28px}.ptme small{opacity:.8}
 .ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
+.obrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;grid-column:1/-1;background:#f8fbff;border:1px dashed #c8d2de;border-radius:12px;padding:8px 10px}@media(max-width:700px){.obrow{grid-template-columns:1fr}}
 .wmv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#ecfeff;border:1px solid #99f6e4;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px}
 .ptex{display:flex;flex-wrap:wrap;gap:6px 18px}.pttab{font-size:13px}
 .ptrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 16px}.ptr{display:flex;gap:8px;align-items:center;font-size:13px}.ptr span{flex:1}.ptr em{color:#b45309;font-style:normal;font-size:11px;font-weight:700}.ptr input[type=number]{width:64px;font:inherit;padding:4px 6px;border:1px solid #c8d2de;border-radius:7px}
@@ -844,6 +845,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       <div class="formcard" id="cForm" hidden><h2 id="cfTitle">New customer</h2>
         <label class="f">Customer / Site name *<input id="cfName" maxlength="120"></label><label class="f">Mobile<input id="cfMob" inputmode="tel" maxlength="30"></label>
         <label class="f">Group / Builder<span class="gsel"><select id="cfGrp"><option value="">— No group (individual customer) —</option></select><button class="btn sm" id="cfNewGrp" type="button">+ New group</button></span></label><label class="f">Address / Site<input id="cfAddr" maxlength="300"></label><label class="f">GSTIN<input id="cfGst" maxlength="20"></label><label class="f">Note<input id="cfNote" maxlength="300"></label>
+        <div class="obrow"><label class="f">Opening balance (₹)<input id="cfOb" type="number" min="0" step="0.01" inputmode="decimal" placeholder="0"></label><label class="f">Type<select id="cfObT"><option value="dr">Dr — customer has to pay us</option><option value="cr">Cr — advance / we owe the customer</option></select></label><label class="f">As on date<input id="cfObD" type="date"></label></div>
         <div class="facts"><button class="btn pri" id="cfSave">Save customer</button><button class="btn" id="cfCancel">Cancel</button></div></div>
       <div class="stats" id="cStats"></div>
       <p class="cstat" id="cStatus"></p>
@@ -1990,6 +1992,8 @@ function openGForm(g){gEdit=g?g.id:null;$("gForm").hidden=false;$("gfTitle").tex
   [["gfName","name"],["gfPerson","person"],["gfMob","mob"],["gfAddr","addr"],["gfGst","gst"],["gfNote","note"]].forEach(([i,k])=>$(i).value=g?(g[k]||""):"");$("gfName").focus();$("gForm").scrollIntoView({behavior:"smooth",block:"center"})}
 function openCForm(c,gid){cEdit=c?c.id:null;$("cForm").hidden=false;$("cfTitle").textContent=c?"Edit customer / site":"New customer / site";fillGrpSelects();
   [["cfName","name"],["cfMob","mob"],["cfAddr","addr"],["cfGst","gst"],["cfNote","note"]].forEach(([i,k])=>$(i).value=c?(c[k]||""):"");
+  {const ob=c?LED.find(e=>e.ob&&e.custId===c.id):null,fy=fyOf(new Date());$("cfOb").value=ob?ob.amount:"";$("cfObT").value=ob&&ob.type==="payment"?"cr":"dr";$("cfObD").value=ob?ob.date:"20"+fy.code.slice(0,2)+"-04-01";
+   const lock=!!c&&!isAdm();["cfOb","cfObT","cfObD"].forEach(i=>$(i).disabled=lock)}
   const g=c?(c.groupId&&GMAP[c.groupId]?GMAP[c.groupId]:gByName(c.group)):null;$("cfGrp").value=gid||(g?g.id:"");$("cfName").focus();$("cForm").scrollIntoView({behavior:"smooth",block:"center"})}
 function renderCustomers(){$("bulkBar").hidden=!canBulk();
   syncLegacyGroups();
@@ -2041,8 +2045,13 @@ $("pgC").addEventListener("click",async e=>{const b=e.target.closest("button");i
     const gid=$("cfGrp").value,g=GMAP[gid];
     const body={name:name.slice(0,120),mob:v("cfMob").slice(0,30),groupId:g?gid:"",group:g?g.name:"",addr:v("cfAddr").slice(0,300),gst:v("cfGst").slice(0,20).toUpperCase(),note:v("cfNote").slice(0,300)};
     if(!cEdit&&CUST.some(c=>c.name.trim().toLowerCase()===name.toLowerCase()&&(c.mob||"")===body.mob)){toast("This customer is already in the directory");return}
-    try{if(cEdit&&CMAP[cEdit]){const o=CMAP[cEdit];await dbx.doc("customers/"+cEdit).set({...body,createdBy:o.createdBy||ME.id,createdAt:o.createdAt||Date.now(),updatedBy:ME.id,updatedAt:Date.now()})}
-      else await dbx.collection("customers").doc().set({...body,createdBy:ME.id,createdAt:Date.now()});
+    const obA=Math.round((+$("cfOb").value||0)*100)/100,obT=$("cfObT").value,obD=$("cfObD").value;if(obA<0){toast("Opening balance can't be negative — choose Cr instead");return}if(obA>0&&!(/^\d{4}-\d\d-\d\d$/.test(obD)&&+obD.slice(0,4)>=2000&&+obD.slice(0,4)<=2100)){toast("Enter the opening balance date");$("cfObD").focus();return}
+    try{let cid=cEdit;if(cEdit&&CMAP[cEdit]){const o=CMAP[cEdit];await dbx.doc("customers/"+cEdit).set({...body,...(o.walk?{walk:true}:{}),createdBy:o.createdBy||ME.id,createdAt:o.createdAt||Date.now(),updatedBy:ME.id,updatedAt:Date.now()})}
+      else{const ref=dbx.collection("customers").doc();cid=ref.id;await ref.set({...body,createdBy:ME.id,createdAt:Date.now()})}
+      if(!cEdit||isAdm()){const old=LED.find(e=>e.ob&&e.custId===cid);
+        if(obA>0){const e={type:obT==="cr"?"payment":"sale",ob:true,custId:cid,amount:obA,date:obD,note:"Opening balance",quoteNo:"",mode:"Opening",createdBy:old?old.createdBy:ME.id,createdAt:old?old.createdAt:Date.now(),...(old?{updatedBy:ME.id,updatedAt:Date.now()}:{})};
+          if(!old||old.amount!==obA||old.type!==e.type||old.date!==obD)await dbx.doc("ledger/"+(old?old.id:"ob_"+cid)).set(e)}
+        else if(old)await dbx.doc("ledger/"+old.id).delete()}
       toast(cEdit?"Customer updated":"Customer added"+(g?" to "+g.name:""));$("cForm").hidden=true;cEdit=null;ctab="c";renderCustomers()}catch(err){wErr(err)}return}
   if(d.ga)return openCForm(null,d.ga);
   if(d.ge){if(!isAdm()){toast("Only admins can edit groups");return}return openGForm(GMAP[d.ge])}
@@ -2080,7 +2089,7 @@ function idStats(id){if(!isG(id))return custStats(id);return membersOf(id.slice(
 const ledGst=e=>{if(!e||e.type!=="sale")return null;if(e.chId){const x=CHL.find(y=>y.id===e.chId);return x&&x.gstb||null}const q=e.quoteId&&QMAP[e.quoteId];return q&&isDel(q)&&q.gstb||null};
 const gstTxt=e=>{const g=ledGst(e);if(!g||!g.need)return"";return g.done?"GST bill: "+(g.no||"done")+(g.date?" · "+fmtD(g.date):""):"GST bill: Pending"};
 const gstSide=e=>{const g=ledGst(e);if(!g||!g.need)return"";return g.done?"GST bill: "+esc(g.no||"done")+(g.date?"<br>"+esc(fmtD(g.date)):""):"GST bill: Pending"};
-const partic=e=>e.type==="return"?"Sales return "+(e.quoteNo||"")+(e.note?" — "+e.note:""):e.type==="sale"?(e.chId?"Direct challan "+e.quoteNo:e.quoteNo?"Quotation "+e.quoteNo:"Bill / Sale")+(e.note?" — "+e.note:""):`Payment received · ${e.mode||"Cash"}${e.ref?" · "+e.ref:""}${e.quoteNo?" (against "+e.quoteNo+")":""}${e.note?" — "+e.note:""}`;
+const partic=e=>e.ob?(e.type==="payment"?"Opening balance (Cr — advance)":"Opening balance"):e.type==="return"?"Sales return "+(e.quoteNo||"")+(e.note?" — "+e.note:""):e.type==="sale"?(e.chId?"Direct challan "+e.quoteNo:e.quoteNo?"Quotation "+e.quoteNo:"Bill / Sale")+(e.note?" — "+e.note:""):`Payment received · ${e.mode||"Cash"}${e.ref?" · "+e.ref:""}${e.quoteNo?" (against "+e.quoteNo+")":""}${e.note?" — "+e.note:""}`;
 function renderLedger(){loadX();
   if(lcid&&cLoaded&&(isG(lcid)?!membersOf(lcid.slice(2)).length:!CMAP[lcid]))lcid="";
   syncLsel();
@@ -2214,7 +2223,7 @@ async function sumPdf(b){if(!dl){toast("Downloads are not available in this view
 /* --- Payments --- */
 function renderPayments(){
   if(!$("pfDate").value)$("pfDate").value=ymd();{loadPS();const el=$("pfImp"),v=el.dataset.init?el.value:myImp();el.innerHTML=payOpts(v);el.value=v;if(staffReady)el.dataset.init=1}
-  const pays=LED.filter(e=>e.type==="payment"),fc=$("pfFCust").value,fm=$("pfFMode").value,td=ymd(),mo=td.slice(0,7);
+  const pays=LED.filter(e=>e.type==="payment"&&!e.ob),fc=$("pfFCust").value,fm=$("pfFMode").value,td=ymd(),mo=td.slice(0,7);
   const sum=a=>a.reduce((x,e)=>x+e.amount,0);
   const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
   $("pStats").innerHTML=stat("Received today",money(sum(pays.filter(e=>e.date===td))),pays.filter(e=>e.date===td).length+" payments")+stat("This month",money(sum(pays.filter(e=>(e.date||"").startsWith(mo)))),"all modes")+stat("By you this month",money(sum(pays.filter(e=>e.createdBy===ME.id&&(e.date||"").startsWith(mo)))),ME.name?esc(ME.name):"your account")+stat("Total receivable",money(CUST.reduce((a,c)=>a+Math.max(0,custStats(c.id).bal),0)),"all customers");
@@ -2243,7 +2252,7 @@ function renderUsers(){loadHR();renderStaff();
   const U={},u=id=>U[id]||(U[id]={id,q:0,qv:0,p:0,pv:0,s:0,sv:0,c:0,last:0});
   if(ME.id)u(ME.id);
   QUOTES.forEach(q=>{if(!q.createdBy)return;const r=u(q.createdBy);r.last=Math.max(r.last,q.updatedBy===q.createdBy?q.updatedAt||0:0,q.createdAt||0);if(inP(q.createdAt||0)){r.q++;r.qv+=typeof q.amount==="number"?q.amount:0}});
-  LED.forEach(e=>{if(!e.createdBy)return;const r=u(e.createdBy);r.last=Math.max(r.last,e.createdAt||0);if(!inP(e.createdAt||0))return;if(e.type==="payment"){r.p++;r.pv+=e.amount}else if(e.type==="sale"){r.s++;r.sv+=e.amount}});
+  LED.forEach(e=>{if(!e.createdBy||e.ob)return;const r=u(e.createdBy);r.last=Math.max(r.last,e.createdAt||0);if(!inP(e.createdAt||0))return;if(e.type==="payment"){r.p++;r.pv+=e.amount}else if(e.type==="sale"){r.s++;r.sv+=e.amount}});
   CUST.forEach(c=>{if(!c.createdBy)return;const r=u(c.createdBy);r.last=Math.max(r.last,c.createdAt||0);if(inP(c.createdAt||0))r.c++});
   const rows=Object.values(U).sort((a,b)=>b.qv-a.qv||b.q-a.q);
   const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
@@ -2314,7 +2323,7 @@ function ptCalc(ym){ptWatch();const U={};STAFF.forEach(s=>uidsOf(s).forEach(u=>U
   QUOTES.forEach(q=>{ids.add(q.createdBy);const hs=Array.isArray(q.stHist)?q.stHist:[],f=hs.find(x=>x.s&&x.s!=="Draft"&&x.s!=="Rejected"),at=f?f.at:(stOf(q)!=="Draft"&&stOf(q)!=="Rejected"&&!hs.length?q.statusAt:0);if(inM(at))byU(q.createdBy,"final");if(inM(q.createdAt))byU(q.createdBy,"draft");
     [["Ready To Dispatch","rtd"],["Dispatched","disp"],["Delivered","dlv"]].forEach(([st,k])=>{const x=hs.find(y=>y.s===st);if(x&&inM(x.at)&&(k!=="dlv"||(q.dAtt&&q.dAtt.length)))byU(x.by,k)});if(q.gstb&&q.gstb.done&&inM(q.gstb.at))byU(q.gstb.by,"gst")});
   CHL.forEach(x=>{ids.add(x.createdBy);if(inM(x.createdAt))byU(x.createdBy,"dc");if(x.gstb&&x.gstb.done&&inM(x.gstb.at))byU(x.gstb.by,"gst")});
-  LED.forEach(e=>{if(e.type==="payment"&&!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"rcpt")}});
+  LED.forEach(e=>{if(e.type==="payment"&&!e.chId&&!e.ob&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"rcpt")}});
   (typeof SPAY!=="undefined"?SPAY:[]).forEach(e=>{if(!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,e.imp&&e.imp[0]!=="_"?"imclr":"spay")}});
   SRT.forEach(x=>{if(inM(x.createdAt)){ids.add(x.createdBy);byU(x.createdBy,"sret")}});PRT.forEach(x=>{if(inM(x.createdAt)){ids.add(x.createdBy);byU(x.createdBy,"pret")}});
   IMP.forEach(x=>{if(!inM(x.createdAt))return;ids.add(x.createdBy);if(x.kind==="expense")byU(x.createdBy,"exp");else if(x.staff&&["supplier","salary","deposit"].includes(x.kind))byU(x.createdBy,"imclr")});
@@ -2420,7 +2429,7 @@ function workTasks(s,adm){const mine=TASKS.filter(t=>t.to===s.id),today=ymd(),pe
       <div class="tact">${t.status!=="done"?`<button class="btn sm pri" data-tdone="${esc(t.id)}">Mark done</button>`:adm?`<button class="btn sm" data-topen="${esc(t.id)}">Reopen</button>`:`<span class="lk">✓ Done</span>`}${adm?`<button class="del" data-tdel="${esc(t.id)}">Delete</button>`:""}</div></div>`}).join(""):`<div class="empty">${wTF==="pending"?"No pending tasks 🎉":"Nothing here."}</div>`}</div>`}
 function workPerf(s){const [f,t]=perRange(wPer),inP=ts=>{const d=ymd(ts||0);return d>=f&&d<=t},u=uidsOf(s);
   const qs=QUOTES.filter(q=>u.includes(q.createdBy)&&inP(q.createdAt)),won=qs.filter(q=>["Accepted","Ready To Dispatch","Dispatched","Delivered"].includes(stOf(q))),del=qs.filter(q=>stOf(q)==="Delivered");
-  const val=a=>a.reduce((x,q)=>x+(typeof q.amount==="number"?q.amount:0),0),pays=LED.filter(e=>e.type==="payment"&&u.includes(e.createdBy)&&inP(e.createdAt)),cust=CUST.filter(c=>u.includes(c.createdBy)&&inP(c.createdAt));
+  const val=a=>a.reduce((x,q)=>x+(typeof q.amount==="number"?q.amount:0),0),pays=LED.filter(e=>e.type==="payment"&&!e.ob&&u.includes(e.createdBy)&&inP(e.createdAt)),cust=CUST.filter(c=>u.includes(c.createdBy)&&inP(c.createdAt));
   const tk=TASKS.filter(x=>x.to===s.id&&inP(x.createdAt)),td=tk.filter(x=>x.status==="done"),ontime=td.filter(x=>!x.due||ymd(x.doneAt)<=x.due).length,od=tk.filter(x=>x.status!=="done"&&x.due&&x.due<ymd()).length;
   let P=0,H=0,M=0;Object.values(ATTN).forEach(d=>{if(d.sid!==s.id)return;Object.entries(d.days||{}).forEach(([dd,x])=>{const dt=d.ym+"-"+dd;if(dt<f||dt>t||x.s==="W"||!x.s)return;M++;if(x.s==="P"||x.s==="L")P++;else if(x.s==="H")H++})});
   const card=(l,v,x,cl)=>`<div class="stat ${cl||""}"><span>${l}</span><b>${v}</b><small>${x}</small></div>`;
@@ -3151,7 +3160,7 @@ function slipAll(){const ym=hMon||ymNow(),list=STAFF.filter(s=>+(SAL[s.id]||{}).
 const IMPK={expense:"Expense",supplier:"Paid to supplier",salary:"Adjusted against salary",in:"Cash given to employee",deposit:"Handed over to owner / bank"};
 const EXPH=["Tea / refreshment","Transport / freight","Labour","Stationery","Electricity bill","Rent","Repair & maintenance","Petrol","Other"];
 function impRows(sid){const r=[],p=(d,a,dir,t,o)=>r.push({d:d||"",a:+a||0,dir,t,ts:(o&&o.createdAt)||0,...o});
-  LED.forEach(e=>{if(e.type==="payment"&&e.imp===sid)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||"Cash"}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
+  LED.forEach(e=>{if(e.type==="payment"&&!e.ob&&e.imp===sid)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||"Cash"}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
   CHL.forEach(x=>{if(!x.custId)chPays(x).forEach(q=>{if(q.imp===sid)p(q.date||x.date,q.amount,"in",`Counter sale ${x.no} · ${x.cust} · ${q.mode||"Cash"}`,{createdAt:x.createdAt})})});
   SPAY.forEach(y=>{if(y.imp===sid)p(y.date,y.amount,"out",`Paid to supplier ${supName(y.sup)} · ${y.mode||"Cash"}${y.note?" — "+y.note:""}`,{createdAt:y.createdAt,spId:y.id})});
   SRT.forEach(x=>{if(!x.custId&&x.refund&&x.refund.imp===sid)p(x.date,x.refund.amount,"out",`Refund for ${x.no} · ${x.cust}`,{createdAt:x.createdAt})});
@@ -3266,7 +3275,7 @@ const CBK={open:"Opening balance",contra:"Transfer",rcpt:"Other receipt",pay:"Ot
 /* older entries saved with no account ("Owner / bank") count as Cash; payments passed straight to a supplier never touch cash or bank */
 const accOf=v=>!v?"_cash":v;
 function cbRows(acc){const r=[],p=(d,a,dir,t,o)=>r.push({d:d||"",a:+a||0,dir,t,ts:(o&&o.createdAt)||0,...o}),pk=acc==="_cash"?"cash":"bank";
-  LED.forEach(e=>{if(e.type==="payment"&&!e.sup&&!supOf(e.imp)&&accOf(e.imp)===acc)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||""}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
+  LED.forEach(e=>{if(e.type==="payment"&&!e.ob&&!e.sup&&!supOf(e.imp)&&accOf(e.imp)===acc)p(e.date,e.amount,"in",`Received from ${custName(e.custId)} · ${e.mode||""}${e.quoteNo?" ("+e.quoteNo+")":""}`,{createdAt:e.createdAt})});
   CHL.forEach(x=>{if(!x.custId)chPays(x).forEach(q=>{if(!supOf(q.imp)&&accOf(q.imp)===acc)p(q.date||x.date,q.amount,"in",`Counter sale ${x.no} · ${x.cust} · ${q.mode||""}`,{createdAt:x.createdAt})})});
   SPAY.forEach(y=>{if(y.via!=="customer"&&accOf(y.imp)===acc)p(y.date,y.amount,"out",`Paid to supplier ${supName(y.sup)} · ${y.mode||""}${y.note?" — "+y.note:""}`,{createdAt:y.createdAt})});
   SRT.forEach(x=>{if(!x.custId&&x.refund&&accOf(x.refund.imp)===acc)p(x.date,x.refund.amount,"out",`Refund ${x.no} · ${x.cust}`,{createdAt:x.createdAt})});
