@@ -385,6 +385,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .ptbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ptbar label{display:flex;gap:6px;align-items:center;font-weight:600}.ptbar input{font:inherit;padding:6px 8px;border:1px solid #c8d2de;border-radius:8px}.ptbar .btn{margin-left:auto}
 .ptme{display:flex;gap:14px;align-items:baseline;background:#12355a;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px}.ptme b{font-size:28px}.ptme small{opacity:.8}
 .ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
+.ptex{display:flex;flex-wrap:wrap;gap:6px 18px}.pttab{font-size:13px}
 .ptrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 16px}.ptr{display:flex;gap:8px;align-items:center;font-size:13px}.ptr span{flex:1}.ptr em{color:#b45309;font-style:normal;font-size:11px;font-weight:700}.ptr input[type=number]{width:64px;font:inherit;padding:4px 6px;border:1px solid #c8d2de;border-radius:7px}
 .gcell small{display:block;color:#64748b}.gform input{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #c8d2de;border-radius:8px}.stat.warn b{color:#b45309}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
@@ -2277,36 +2278,43 @@ const canCat=()=>isBoss()||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
 /* ================= points ================= */
 const PT_RULES=[
-  ["P","Attendance — Present (per day)",10,1],["H","Attendance — Half day (per day)",5,1],
-  ["daily","Daily task done — attendance punched for everyone (per day)",5,1],
+  ["P","Attendance — Present (per day)",20,1],["H","Attendance — Half day (per day)",10,1],
+  ["daily","Attendance marked for everyone — to each puncher (per day)",5,1],
+  ["draft","Quotation made (Draft)",5,1],["final","Quotation moved to Final (to who made it)",5,1],
+  ["rtd","Quotation moved to Ready To Dispatch",5,1],["disp","Quotation moved to Dispatched",5,1],["dlv","Quotation Delivered with receiving copy",10,1],
+  ["gst","GST bill (Tally) status updated",10,1],
+  ["rcpt","Payment received entry (customer, not from Direct Challan)",5,1],["spay","Payment entry to supplier (not from Direct Challan)",5,1],
+  ["dc","Direct Challan made",10,1],["sret","Sales Return made",5,1],["pur","Purchase bill entered",10,1],["pret","Purchase Return made",5,1],
+  ["exp","Expense entry",5,1],["imclr","Imprest cleared (supplier / salary / handed over)",5,1],
   ["task","Assigned task done on time",5,1],["taskLate","Assigned task done late",2,1],
-  ["final","Quotation moved to Final (to who made it)",5,1],["dc","Direct Challan made",5,1],
-  ["rcpt","Payment received entry (customer)",5,1],["spay","Payment entry to supplier",5,1],
-  ["dlv","Quotation Delivered with receiving copy",5,0],["gst","GST bill (Tally) marked done",3,0],["pur","Purchase bill entered",5,0],["cust","New customer added",2,0],
-  ["overdue","Task still pending after due date (minus)",-2,0],["missed","Attendance not punched for everyone on a working day (minus, to the punchers)",-5,0]];
+  ["cust","New customer added",2,0],["overdue","Task still pending after due date (minus)",-2,0],["missed","Attendance not punched for everyone on a working day (minus, to the punchers)",-5,0]];
+const PT_VER=2;
 let PTS=null,ptMon="",ptEdit=false;
-const ptVal=k=>{const r=PT_RULES.find(x=>x[0]===k),c=PTS&&PTS.r&&PTS.r[k];if(c&&typeof c.v==="number")return c.on?c.v:0;return r&&r[3]?r[2]:0};
+const ptVal=k=>{const r=PT_RULES.find(x=>x[0]===k),c=PTS&&PTS.ver===PT_VER&&PTS.r&&PTS.r[k];if(c&&typeof c.v==="number")return c.on?c.v:0;return r&&r[3]?r[2]:0};
 function ptWatch(){if(!dbx||ptWatch.on)return;ptWatch.on=true;dbx.doc("meta/points").onSnapshot(s=>{const d=s&&(typeof s.data==="function"?s.data():s);PTS=d||{};redrawViews()},()=>{PTS={}})}
-function ptCalc(ym){ptWatch();const U={};STAFF.forEach(s=>uidsOf(s).forEach(u=>U[u]=s.id));const R={};STAFF.forEach(s=>R[s.id]={tot:0});
+const ptOut=s=>{const ex=PTS&&PTS.ver===PT_VER&&Array.isArray(PTS.ex)?PTS.ex:null;return ex?ex.includes(s.id):/naeem|^\s*(shiraz|sheeraz)\b/i.test(String(s.name||""))};
+function ptCalc(ym){ptWatch();const U={};STAFF.forEach(s=>uidsOf(s).forEach(u=>U[u]=s.id));const R={};STAFF.filter(s=>!ptOut(s)).forEach(s=>R[s.id]={tot:0});
   const add=(sid,k,n)=>{const v=ptVal(k)*(n||1);if(!sid||!R[sid]||!v)return;R[sid][k]=(R[sid][k]||0)+v;R[sid].tot+=v};
   const byU=(u,k)=>add(U[u],k),inM=ts=>!!ts&&ymd(ts).slice(0,7)===ym,last=ym===ymNow()?ymd():ym+"-"+String(daysIn(ym)).padStart(2,"0");
   const ids=new Set();
   STAFF.forEach(s=>{const d=(ATTN[s.id+"_"+ym]||{}).days||{};Object.entries(d).forEach(([dd,x])=>{if(x&&x.s==="P")add(s.id,"P");else if(x&&x.s==="H")add(s.id,"H");if(x&&x.by)ids.add(x.by)})});
   const ps=punchers();for(let i=1;i<=daysIn(ym);i++){const d=ym+"-"+String(i).padStart(2,"0");if(d>last)break;if(new Date(d+"T00:00").getDay()===0)continue;const st=dayState(d);
-    if(st.done){const c={};STAFF.forEach(s=>{const x=attDay(s.id,d);if(x&&x.by)c[x.by]=(c[x.by]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top)byU(top[0],"daily")}
+    if(st.done)ps.forEach(p=>add(p.id,"daily"))
     else if(d<ymd())ps.forEach(p=>add(p.id,"missed"))}
   TASKS.forEach(t=>{if(t.status==="done"&&inM(t.doneAt))add(t.to,!t.due||ymd(t.doneAt)<=t.due?"task":"taskLate");else if(t.status!=="done"&&t.due&&t.due<ymd()&&t.due.slice(0,7)===ym)add(t.to,"overdue")});
-  QUOTES.forEach(q=>{ids.add(q.createdBy);const hs=Array.isArray(q.stHist)?q.stHist:[],f=hs.find(x=>x.s&&x.s!=="Draft"&&x.s!=="Rejected"),at=f?f.at:(stOf(q)!=="Draft"&&stOf(q)!=="Rejected"&&!hs.length?q.statusAt:0);if(inM(at))byU(q.createdBy,"final");
-    if(isDel(q)){const dh=hs.find(x=>x.s==="Delivered");if(dh&&inM(dh.at))byU(dh.by||q.statusBy,"dlv")}if(q.gstb&&q.gstb.done&&inM(q.gstb.at))byU(q.gstb.by,"gst")});
+  QUOTES.forEach(q=>{ids.add(q.createdBy);const hs=Array.isArray(q.stHist)?q.stHist:[],f=hs.find(x=>x.s&&x.s!=="Draft"&&x.s!=="Rejected"),at=f?f.at:(stOf(q)!=="Draft"&&stOf(q)!=="Rejected"&&!hs.length?q.statusAt:0);if(inM(at))byU(q.createdBy,"final");if(inM(q.createdAt))byU(q.createdBy,"draft");
+    [["Ready To Dispatch","rtd"],["Dispatched","disp"],["Delivered","dlv"]].forEach(([st,k])=>{const x=hs.find(y=>y.s===st);if(x&&inM(x.at)&&(k!=="dlv"||(q.dAtt&&q.dAtt.length)))byU(x.by,k)});if(q.gstb&&q.gstb.done&&inM(q.gstb.at))byU(q.gstb.by,"gst")});
   CHL.forEach(x=>{ids.add(x.createdBy);if(inM(x.createdAt))byU(x.createdBy,"dc");if(x.gstb&&x.gstb.done&&inM(x.gstb.at))byU(x.gstb.by,"gst")});
   LED.forEach(e=>{if(e.type==="payment"&&!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"rcpt")}});
-  (typeof SPAY!=="undefined"?SPAY:[]).forEach(e=>{if(!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"spay")}});
+  (typeof SPAY!=="undefined"?SPAY:[]).forEach(e=>{if(!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,e.imp&&e.imp[0]!=="_"?"imclr":"spay")}});
+  SRT.forEach(x=>{if(inM(x.createdAt)){ids.add(x.createdBy);byU(x.createdBy,"sret")}});PRT.forEach(x=>{if(inM(x.createdAt)){ids.add(x.createdBy);byU(x.createdBy,"pret")}});
+  IMP.forEach(x=>{if(!inM(x.createdAt))return;ids.add(x.createdBy);if(x.kind==="expense")byU(x.createdBy,"exp");else if(x.staff&&["supplier","salary","deposit"].includes(x.kind))byU(x.createdBy,"imclr")});
   (typeof PUR!=="undefined"?PUR:[]).forEach(e=>{if(inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"pur")}});
   CUST.forEach(c=>{if(inM(c.createdAt))byU(c.createdBy,"cust")});
   const need=[...ids].filter(i=>i&&!emAsked.has(i));if(need.length){need.forEach(i=>emAsked.add(i));names(need).then(redrawViews)}
-  return STAFF.map(s=>({s,...R[s.id]})).sort((a,b)=>b.tot-a.tot||String(a.s.name).localeCompare(b.s.name))}
+  return STAFF.filter(s=>R[s.id]).map(s=>({s,...R[s.id]})).sort((a,b)=>b.tot-a.tot||String(a.s.name).localeCompare(b.s.name))}
 function workPoints(s,adm){loadX();ptWatch();const ym=ptMon||ymNow();ptMon=ym;const rows=ptCalc(ym),me=myStaff(),mx=rows.length?rows[0].tot:0;
-  const cols=[["Attendance",["P","H"]],["Daily task",["daily","missed"]],["Tasks",["task","taskLate","overdue"]],["Final quotations",["final"]],["Direct Challan",["dc"]],["Payments",["rcpt","spay"]],["Other",["dlv","gst","pur","cust"]]].filter(([l,ks],i)=>i<6||rows.some(r=>ks.some(k=>r[k])));
+  const cols=[["Attendance",["P","H"]],["Attendance marking",["daily","missed"]],["Quotations",["draft","final","rtd","disp","dlv"]],["GST bill",["gst"]],["Payments",["rcpt","spay"]],["Challan & returns",["dc","sret"]],["Purchase",["pur","pret"]],["Expense & imprest",["exp","imclr"]],["Tasks",["task","taskLate","overdue"]],["Other",["cust"]]].filter(([l,ks],i)=>i<9||rows.some(r=>ks.some(k=>r[k])));
   const sum=(r,ks)=>ks.reduce((a,k)=>a+(r[k]||0),0),medal=i=>["🥇","🥈","🥉"][i]||String(i+1);
   const myR=me?rows.findIndex(r=>r.s.id===me.id):-1;
   $("wBody").innerHTML=`<div class="ptbar"><label>Month <input type="month" id="ptMon" value="${esc(ym)}" max="${ymNow()}"></label><span class="note" style="margin:0">${ym===ymNow()?"Running total so far this month — final at month end.":"Final points for "+esc(ymLabel(ym))+"."}</span>${adm?`<button class="btn sm" data-ptedit="1">${ptEdit?"Close points rules":"⚙ Points rules"}</button>`:""}</div>
@@ -2316,7 +2324,8 @@ function workPoints(s,adm){loadX();ptWatch();const ym=ptMon||ymNow();ptMon=ym;co
     ${rows.map((r,i)=>`<tr class="${me&&r.s.id===me.id?"ptmy":""} ${i<3&&r.tot>0?"pttop":""}"><td class="rk">${r.tot>0?medal(i):i+1}</td><td class="l"><b>${esc(r.s.name)}</b><small>${esc(r.s.desig||r.s.role||"")}</small><div class="ptbarm"><i style="width:${mx>0?Math.max(0,r.tot)*100/mx:0}%"></i></div></td>${cols.map(([l,ks])=>{const v=sum(r,ks);return `<td class="${v<0?"neg":""}">${v||"—"}</td>`}).join("")}<td class="pttot">${r.tot}</td></tr>`).join("")||`<tr><td colspan="9">No staff yet.</td></tr>`}</tbody></table></div></div>
     <p class="note">How points are earned: ${PT_RULES.filter(r=>ptVal(r[0])).map(r=>`${esc(r[1])} <b>${ptVal(r[0])>0?"+":""}${ptVal(r[0])}</b>`).join(" · ")}.</p>`}
 function ptRulesHTML(){return `<div class="formcard ptrules"><h2>Points rules</h2><p class="note" style="margin:0 0 8px">Tick a rule to use it and set its points. Changes apply to every month, including past months.</p>
-  <div class="ptrl">${PT_RULES.map(([k,l,d,on])=>{const c=PTS&&PTS.r&&PTS.r[k],v=c&&typeof c.v==="number"?c.v:d,o=c&&typeof c.on==="boolean"?c.on:!!on;return `<label class="ptr"><input type="checkbox" data-pton="${k}" ${o?"checked":""}><span>${esc(l)}${on?"":` <em>suggested</em>`}</span><input type="number" step="1" data-ptv="${k}" value="${v}"></label>`}).join("")}</div>
+  <div class="ptrl">${PT_RULES.map(([k,l,d,on])=>{const c=PTS&&PTS.ver===PT_VER&&PTS.r&&PTS.r[k],v=c&&typeof c.v==="number"?c.v:d,o=c&&typeof c.on==="boolean"?c.on:!!on;return `<label class="ptr"><input type="checkbox" data-pton="${k}" ${o?"checked":""}><span>${esc(l)}${on?"":` <em>suggested</em>`}</span><input type="number" step="1" data-ptv="${k}" value="${v}"></label>`}).join("")}</div>
+  <h2 style="margin-top:14px">Leave out of the points table</h2><div class="ptex">${STAFF.map(s=>`<label class="chk"><input type="checkbox" data-ptex="${esc(s.id)}" ${ptOut(s)?"checked":""}> ${esc(s.name)}</label>`).join("")}</div>
   <div class="facts"><button class="btn pri" id="ptSave">Save points rules</button></div></div>`}
 function draftsFor(s){if(!s)return[];const u=uidsOf(s);return QUOTES.filter(q=>stOf(q)==="Draft"&&(s.draftAll||u.includes(q.createdBy))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
 function taskBadge(){const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length+draftsFor(me).length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;return a}
@@ -2420,7 +2429,7 @@ function workAtt(s){const ym=wMon||ymNow();wMon=ym;const n=daysIn(ym),d=(ATTN[s.
 $("pgW").addEventListener("change",e=>{if(e.target.id==="ptMon"){ptMon=e.target.value||ymNow();renderWork();return}if(e.target.id==="wWho"){wWho=e.target.value;tForm=false;renderWork()}else if(e.target.id==="wMon"){wMon=e.target.value||ymNow();renderWork()}});
 $("pgW").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.dqv){vid=d.dqv;location.hash="quote";return}if(d.dqe){const q=QMAP[d.dqe];if(q)loadQuote(q,false);return}
   if(d.wt){wTab=d.wt;renderWork();return}if(d.ptedit){ptEdit=!ptEdit;renderWork();return}
-  if(b.id==="ptSave"){if(!isAdm())return;const r={};PT_RULES.forEach(([k])=>{const v=Math.round(+document.querySelector(`[data-ptv="${k}"]`).value||0);r[k]={v,on:document.querySelector(`[data-pton="${k}"]`).checked}});try{await dbx.doc("meta/points").set({r,by:ME.id,at:Date.now()});PTS={r};ptEdit=false;toast("Points rules saved");renderWork()}catch(err){toast("Could not save the points rules")}return}if(d.tf){wTF=d.tf;renderWork();return}if(d.wp){wPer=d.wp;renderWork();return}
+  if(b.id==="ptSave"){if(!isAdm())return;const r={};PT_RULES.forEach(([k])=>{const v=Math.round(+document.querySelector(`[data-ptv="${k}"]`).value||0);r[k]={v,on:document.querySelector(`[data-pton="${k}"]`).checked}});const ex=[...document.querySelectorAll("[data-ptex]")].filter(x=>x.checked).map(x=>x.dataset.ptex);try{await dbx.doc("meta/points").set({ver:PT_VER,r,ex,by:ME.id,at:Date.now()});PTS={ver:PT_VER,r,ex};ptEdit=false;toast("Points rules saved");renderWork()}catch(err){toast("Could not save the points rules")}return}if(d.tf){wTF=d.tf;renderWork();return}if(d.wp){wPer=d.wp;renderWork();return}
   if(d.tnew){tForm=true;renderWork();$("tfT").focus();return}if(b.id==="tfCancel"){tForm=false;renderWork();return}
   if(b.id==="tfSave"){const title=$("tfT").value.trim().slice(0,140);if(!title){toast("Write the task");return}
     try{await dbx.collection("tasks").doc().set({title,details:$("tfD").value.trim().slice(0,400),to:wWho,due:$("tfDue").value||"",prio:$("tfP").value,status:"pending",createdBy:ME.id,createdAt:Date.now()});tForm=false;toast("Task assigned to "+(SMAP[wWho]||{}).name)}catch(err){toast("Could not assign the task")}return}
