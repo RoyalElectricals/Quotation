@@ -381,6 +381,11 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .gcell .btn,.gcell .lnkb{margin:2px 6px 2px 0}.gask{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;color:#475569}.gask .btn{margin:0}.gcell{min-width:250px}.gform{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.gform #gNo{width:130px}.gform #gDt{width:140px}.gd1{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-size:13px}.gbill b{font-weight:700;color:#0f2742}.gd2{font-size:12px;color:#64748b;margin-top:1px}.gd2 b{font-weight:600;color:#334155}.gd2 .lnkb{font-size:12px;margin:0 0 0 4px}
 .lgst{display:block;font-size:11.5px;font-weight:600;margin-top:2px}.lgst.ok{color:#15803d}.lgst.pend{color:#b45309}.pgst{display:block;font-size:10.5px;color:#444;margin-top:1px;white-space:normal;line-height:1.25}
 .dqcard{border:1.5px solid #f59e0b;background:#fffaf0;border-radius:14px;padding:12px 14px;margin:0 0 14px}.dqh small{display:block;color:#7c5a12;margin-top:2px}.dql{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:360px;overflow:auto}.dqr{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #f3e3c0;border-radius:10px;padding:7px 10px}.dqr.old{border-color:#f59e0b}.dqm small{display:block;color:#64748b;font-size:12px}.dqm em{color:#b45309;font-style:normal;font-weight:600}.dqm em.ok{color:#15803d}.dqa{display:flex;gap:6px;flex-shrink:0}
+.daily.slim{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;padding:10px 14px}.daily.slim small{color:#15803d}.daily.slim .dmw{color:#b45309}
+.ptbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ptbar label{display:flex;gap:6px;align-items:center;font-weight:600}.ptbar input{font:inherit;padding:6px 8px;border:1px solid #c8d2de;border-radius:8px}.ptbar .btn{margin-left:auto}
+.ptme{display:flex;gap:14px;align-items:baseline;background:#12355a;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px}.ptme b{font-size:28px}.ptme small{opacity:.8}
+.ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
+.ptrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 16px}.ptr{display:flex;gap:8px;align-items:center;font-size:13px}.ptr span{flex:1}.ptr em{color:#b45309;font-style:normal;font-size:11px;font-weight:700}.ptr input[type=number]{width:64px;font:inherit;padding:4px 6px;border:1px solid #c8d2de;border-radius:7px}
 .gcell small{display:block;color:#64748b}.gform input{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #c8d2de;border-radius:8px}.stat.warn b{color:#b45309}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
@@ -943,7 +948,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     <section id="pgW" class="pg">
       <div class="hrow"><div><h1>My Work</h1><p class="sub" id="wSub">Your tasks, performance and attendance.</p></div>
         <label class="lsel" id="wWhoL" hidden style="max-width:300px"><span>Viewing</span><select id="wWho" class="sel" aria-label="Staff member"></select></label></div>
-      <div class="lvsw wtabs" role="tablist" aria-label="My Work"><button data-wt="t" class="on">Tasks</button><button data-wt="p">Performance</button><button data-wt="a">Attendance</button></div>
+      <div class="lvsw wtabs" role="tablist" aria-label="My Work"><button data-wt="t" class="on">Tasks</button><button data-wt="p">Performance</button><button data-wt="a">Attendance</button><button data-wt="pt">🏆 Points</button></div>
       <div id="wBody"></div>
     </section>
     <section id="pgH" class="pg">
@@ -2249,6 +2254,7 @@ function missedDays(n){const out=[],start=new Date();const first=Object.values(A
 const lateNow=()=>new Date().getHours()>=11;
 function dailyCard(s){const ps=punchers();if(!ps.length)return"";const mine=s&&ps.some(p=>p.id===s.id);if(!mine&&!(isAdm()&&(!s||!s.punch)))return"";
   const today=ymd(),sun=new Date().getDay()===0,st=dayState(today),miss=missedDays(30),names=ps.map(p=>p.name).join(" & ");
+  if(st.done)return `<div class="daily ok slim"><span class="dt">Daily task</span><b>✓ Attendance punched for everyone today</b><small>${st.all} of ${st.all} marked · moved to Done${ptVal("daily")?" · +"+ptVal("daily")+" points":""}</small>${miss.length?`<small class="dmw">${miss.length} missed day${miss.length>1?"s":""} in the last 30 days</small>`:""}</div>`;
   return `<div class="daily ${st.done?"ok":sun?"":lateNow()?"late":"due"}"><div class="dh"><span class="dt">Daily task</span><b>Punch everyone's attendance</b><small>Responsible: ${esc(names)} · every working day</small></div>
     <div class="ds">${st.done?`✓ Done today — all ${st.all} marked`:sun?`Sunday — not required (${st.m} of ${st.all} marked)`:`${lateNow()?"⚠ Not done yet":"Pending today"} — ${st.m} of ${st.all} marked`}</div>
     ${!st.done&&canPunch()?`<button class="btn sm pri" onclick="location.hash='hr'">Open attendance</button>`:""}
@@ -2269,6 +2275,49 @@ const isBoss=()=>!!ME.isOwner||!!(myStaff()&&["Super Admin","Admin & Owner"].inc
 const canBulk=()=>isAdm()||!!(myStaff()&&myStaff().bulk);
 const canCat=()=>isBoss()||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
+/* ================= points ================= */
+const PT_RULES=[
+  ["P","Attendance — Present (per day)",10,1],["H","Attendance — Half day (per day)",5,1],
+  ["daily","Daily task done — attendance punched for everyone (per day)",5,1],
+  ["task","Assigned task done on time",5,1],["taskLate","Assigned task done late",2,1],
+  ["final","Quotation moved to Final (to who made it)",5,1],["dc","Direct Challan made",5,1],
+  ["rcpt","Payment received entry (customer)",5,1],["spay","Payment entry to supplier",5,1],
+  ["dlv","Quotation Delivered with receiving copy",5,0],["gst","GST bill (Tally) marked done",3,0],["pur","Purchase bill entered",5,0],["cust","New customer added",2,0],
+  ["overdue","Task still pending after due date (minus)",-2,0],["missed","Attendance not punched for everyone on a working day (minus, to the punchers)",-5,0]];
+let PTS=null,ptMon="",ptEdit=false;
+const ptVal=k=>{const r=PT_RULES.find(x=>x[0]===k),c=PTS&&PTS.r&&PTS.r[k];if(c&&typeof c.v==="number")return c.on?c.v:0;return r&&r[3]?r[2]:0};
+function ptWatch(){if(!dbx||ptWatch.on)return;ptWatch.on=true;dbx.doc("meta/points").onSnapshot(s=>{const d=s&&(typeof s.data==="function"?s.data():s);PTS=d||{};redrawViews()},()=>{PTS={}})}
+function ptCalc(ym){ptWatch();const U={};STAFF.forEach(s=>uidsOf(s).forEach(u=>U[u]=s.id));const R={};STAFF.forEach(s=>R[s.id]={tot:0});
+  const add=(sid,k,n)=>{const v=ptVal(k)*(n||1);if(!sid||!R[sid]||!v)return;R[sid][k]=(R[sid][k]||0)+v;R[sid].tot+=v};
+  const byU=(u,k)=>add(U[u],k),inM=ts=>!!ts&&ymd(ts).slice(0,7)===ym,last=ym===ymNow()?ymd():ym+"-"+String(daysIn(ym)).padStart(2,"0");
+  const ids=new Set();
+  STAFF.forEach(s=>{const d=(ATTN[s.id+"_"+ym]||{}).days||{};Object.entries(d).forEach(([dd,x])=>{if(x&&x.s==="P")add(s.id,"P");else if(x&&x.s==="H")add(s.id,"H");if(x&&x.by)ids.add(x.by)})});
+  const ps=punchers();for(let i=1;i<=daysIn(ym);i++){const d=ym+"-"+String(i).padStart(2,"0");if(d>last)break;if(new Date(d+"T00:00").getDay()===0)continue;const st=dayState(d);
+    if(st.done){const c={};STAFF.forEach(s=>{const x=attDay(s.id,d);if(x&&x.by)c[x.by]=(c[x.by]||0)+1});const top=Object.entries(c).sort((a,b)=>b[1]-a[1])[0];if(top)byU(top[0],"daily")}
+    else if(d<ymd())ps.forEach(p=>add(p.id,"missed"))}
+  TASKS.forEach(t=>{if(t.status==="done"&&inM(t.doneAt))add(t.to,!t.due||ymd(t.doneAt)<=t.due?"task":"taskLate");else if(t.status!=="done"&&t.due&&t.due<ymd()&&t.due.slice(0,7)===ym)add(t.to,"overdue")});
+  QUOTES.forEach(q=>{ids.add(q.createdBy);const hs=Array.isArray(q.stHist)?q.stHist:[],f=hs.find(x=>x.s&&x.s!=="Draft"&&x.s!=="Rejected"),at=f?f.at:(stOf(q)!=="Draft"&&stOf(q)!=="Rejected"&&!hs.length?q.statusAt:0);if(inM(at))byU(q.createdBy,"final");
+    if(isDel(q)){const dh=hs.find(x=>x.s==="Delivered");if(dh&&inM(dh.at))byU(dh.by||q.statusBy,"dlv")}if(q.gstb&&q.gstb.done&&inM(q.gstb.at))byU(q.gstb.by,"gst")});
+  CHL.forEach(x=>{ids.add(x.createdBy);if(inM(x.createdAt))byU(x.createdBy,"dc");if(x.gstb&&x.gstb.done&&inM(x.gstb.at))byU(x.gstb.by,"gst")});
+  LED.forEach(e=>{if(e.type==="payment"&&!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"rcpt")}});
+  (typeof SPAY!=="undefined"?SPAY:[]).forEach(e=>{if(!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"spay")}});
+  (typeof PUR!=="undefined"?PUR:[]).forEach(e=>{if(inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"pur")}});
+  CUST.forEach(c=>{if(inM(c.createdAt))byU(c.createdBy,"cust")});
+  const need=[...ids].filter(i=>i&&!emAsked.has(i));if(need.length){need.forEach(i=>emAsked.add(i));names(need).then(redrawViews)}
+  return STAFF.map(s=>({s,...R[s.id]})).sort((a,b)=>b.tot-a.tot||String(a.s.name).localeCompare(b.s.name))}
+function workPoints(s,adm){loadX();ptWatch();const ym=ptMon||ymNow();ptMon=ym;const rows=ptCalc(ym),me=myStaff(),mx=rows.length?rows[0].tot:0;
+  const cols=[["Attendance",["P","H"]],["Daily task",["daily","missed"]],["Tasks",["task","taskLate","overdue"]],["Final quotations",["final"]],["Direct Challan",["dc"]],["Payments",["rcpt","spay"]],["Other",["dlv","gst","pur","cust"]]].filter(([l,ks],i)=>i<6||rows.some(r=>ks.some(k=>r[k])));
+  const sum=(r,ks)=>ks.reduce((a,k)=>a+(r[k]||0),0),medal=i=>["🥇","🥈","🥉"][i]||String(i+1);
+  const myR=me?rows.findIndex(r=>r.s.id===me.id):-1;
+  $("wBody").innerHTML=`<div class="ptbar"><label>Month <input type="month" id="ptMon" value="${esc(ym)}" max="${ymNow()}"></label><span class="note" style="margin:0">${ym===ymNow()?"Running total so far this month — final at month end.":"Final points for "+esc(ymLabel(ym))+"."}</span>${adm?`<button class="btn sm" data-ptedit="1">${ptEdit?"Close points rules":"⚙ Points rules"}</button>`:""}</div>
+    ${adm&&ptEdit?ptRulesHTML():""}
+    ${myR>=0?`<div class="ptme"><span>Your points in ${esc(ymLabel(ym))}</span><b>${rows[myR].tot}</b><small>Rank #${myR+1} of ${rows.length}</small></div>`:""}
+    <div class="tablebox"><div class="scroll"><table class="svt pttab"><thead><tr><th>#</th><th>Name</th>${cols.map(([l])=>`<th>${l}</th>`).join("")}<th>Total</th></tr></thead><tbody>
+    ${rows.map((r,i)=>`<tr class="${me&&r.s.id===me.id?"ptmy":""} ${i<3&&r.tot>0?"pttop":""}"><td class="rk">${r.tot>0?medal(i):i+1}</td><td class="l"><b>${esc(r.s.name)}</b><small>${esc(r.s.desig||r.s.role||"")}</small><div class="ptbarm"><i style="width:${mx>0?Math.max(0,r.tot)*100/mx:0}%"></i></div></td>${cols.map(([l,ks])=>{const v=sum(r,ks);return `<td class="${v<0?"neg":""}">${v||"—"}</td>`}).join("")}<td class="pttot">${r.tot}</td></tr>`).join("")||`<tr><td colspan="9">No staff yet.</td></tr>`}</tbody></table></div></div>
+    <p class="note">How points are earned: ${PT_RULES.filter(r=>ptVal(r[0])).map(r=>`${esc(r[1])} <b>${ptVal(r[0])>0?"+":""}${ptVal(r[0])}</b>`).join(" · ")}.</p>`}
+function ptRulesHTML(){return `<div class="formcard ptrules"><h2>Points rules</h2><p class="note" style="margin:0 0 8px">Tick a rule to use it and set its points. Changes apply to every month, including past months.</p>
+  <div class="ptrl">${PT_RULES.map(([k,l,d,on])=>{const c=PTS&&PTS.r&&PTS.r[k],v=c&&typeof c.v==="number"?c.v:d,o=c&&typeof c.on==="boolean"?c.on:!!on;return `<label class="ptr"><input type="checkbox" data-pton="${k}" ${o?"checked":""}><span>${esc(l)}${on?"":` <em>suggested</em>`}</span><input type="number" step="1" data-ptv="${k}" value="${v}"></label>`}).join("")}</div>
+  <div class="facts"><button class="btn pri" id="ptSave">Save points rules</button></div></div>`}
 function draftsFor(s){if(!s)return[];const u=uidsOf(s);return QUOTES.filter(q=>stOf(q)==="Draft"&&(s.draftAll||u.includes(q.createdBy))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
 function taskBadge(){const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length+draftsFor(me).length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;return a}
 function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const a=taskBadge();
@@ -2330,16 +2379,18 @@ function renderWork(){loadHR();askEmails();const adm=isAdm(),me=myStaff();
   $("wWhoL").hidden=!adm;if(adm){const v=wWho||(me&&me.id)||(STAFF[0]&&STAFF[0].id)||"";wWho=v;$("wWho").innerHTML=STAFF.map(s=>`<option value="${esc(s.id)}" ${s.id===v?"selected":""}>${esc(s.name)} — ${esc(s.role||"User")}</option>`).join("")}else wWho=me?me.id:"";
   document.querySelectorAll("[data-wt]").forEach(x=>x.classList.toggle("on",x.dataset.wt===wTab));
   const s=SMAP[wWho];$("wSub").textContent=s?(adm&&(!me||s.id!==me.id)?`Viewing ${s.name}'s tasks, performance and attendance.`:"Your tasks, performance and attendance."):"Your tasks, performance and attendance.";
+  if(!s&&wTab==="pt")return workPoints(null,adm);
   if(!s){$("wBody").innerHTML=`<div class="empty">${STAFF.length?`Your account${myEmail()?" (<b>"+esc(myEmail())+"</b>)":""} is not linked to a staff member yet. Ask the admin to put this e-mail on your name in <b>User Data → Staff &amp; roles</b>.`:"No staff yet. Add staff in User Data → Staff & roles."}</div>`;return}
-  if(wTab==="t")return workTasks(s,adm);if(wTab==="p")return workPerf(s);return workAtt(s)}
+  if(wTab==="pt")return workPoints(s,adm);if(wTab==="t")return workTasks(s,adm);if(wTab==="p")return workPerf(s);return workAtt(s)}
 function workTasks(s,adm){const mine=TASKS.filter(t=>t.to===s.id),today=ymd(),pen=mine.filter(t=>t.status!=="done"),done=mine.filter(t=>t.status==="done");
+  const isP=punchers().some(p=>p.id===s.id),dSt=dayState(today),dPend=isP&&!dSt.done&&new Date().getDay()!==0?1:0;let dDone=0;if(isP){const ym=ymNow();for(let i=1;i<=+today.slice(8);i++){const d=ym+"-"+String(i).padStart(2,"0");if(new Date(d+"T00:00").getDay()!==0&&dayState(d).done)dDone++}}
   const list=(wTF==="pending"?pen:wTF==="done"?done:mine).slice().sort((a,b)=>wTF==="done"?(b.doneAt||0)-(a.doneAt||0):(a.due||"9").localeCompare(b.due||"9")||(b.createdAt||0)-(a.createdAt||0));
   const pr={High:"#dc2626",Normal:"#2563eb",Low:"#6b7280"};
   const dq=draftsFor(s),dcard=dq.length?`<div class="dqcard"><div class="dqh"><b>📝 Draft quotations to finalise (${dq.length})</b><small>${s.draftAll?"Everyone's drafts — follow up so they move to Final.":"Fill Qty and Rate, then move them to Final."} This stays here until each one leaves Draft.</small></div>
       <div class="dql">${dq.map(q=>{const g=quoteGaps(q),age=Math.floor((Date.now()-(q.statusAt||q.createdAt||Date.now()))/864e5);return `<div class="dqr ${age>3?"old":""}"><div class="dqm"><b>${esc(q.no)}</b> · ${esc(q.cust||"—")}${q.site?` <small>${esc(q.site)}</small>`:""}
         <small>${typeof q.amount==="number"?money(q.amount)+" · ":""}${age?age+" day"+(age>1?"s":""):"today"} in Draft${s.draftAll?" · by "+esc(nameOf(q.createdBy)):""}${g?` · <em>${esc(g)}</em>`:` · <em class="ok">ready to move to Final</em>`}</small></div>
         <div class="dqa"><button class="btn sm" data-dqv="${esc(q.id)}">View</button>${canModify(q)?`<button class="btn sm pri" data-dqe="${esc(q.id)}">Edit</button>`:""}</div></div>`}).join("")}</div></div>`:"";
-  $("wBody").innerHTML=dailyCard(s)+dcard+`<div class="stats">${[["Pending",pen.length,"to do"],["Overdue",pen.filter(t=>t.due&&t.due<today).length,"past due date"],["Done",done.length,"completed"],["Done on time",done.length?Math.round(done.filter(t=>!t.due||ymd(t.doneAt)<=t.due).length*100/done.length)+"%":"—","of completed"]].map(([l,v,x])=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${x}</small></div>`).join("")}</div>
+  $("wBody").innerHTML=dailyCard(s)+dcard+`<div class="stats">${[["Pending",pen.length+dPend+draftsFor(s).length,`${pen.length} task${pen.length===1?"":"s"}${dPend?" · daily task":""}${draftsFor(s).length?" · "+draftsFor(s).length+" draft"+(draftsFor(s).length>1?"s":""):""}`],["Overdue",pen.filter(t=>t.due&&t.due<today).length,"past due date"],["Done",done.length+dDone,isP?`${done.length} task${done.length===1?"":"s"} · ${dDone} daily this month`:"completed"],["Done on time",done.length?Math.round(done.filter(t=>!t.due||ymd(t.doneAt)<=t.due).length*100/done.length)+"%":"—","of completed"]].map(([l,v,x])=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${x}</small></div>`).join("")}</div>
     <div class="tfbar"><div class="lvsw" style="flex-basis:auto"><button data-tf="pending" class="${wTF==="pending"?"on":""}">Pending (${pen.length})</button><button data-tf="done" class="${wTF==="done"?"on":""}">Done (${done.length})</button><button data-tf="all" class="${wTF==="all"?"on":""}">All (${mine.length})</button></div>
       ${adm?`<button class="btn pri" data-tnew="1">+ Assign task to ${esc(s.name)}</button>`:""}</div>
     ${adm&&tForm?`<div class="formcard"><h2>New task for ${esc(s.name)}</h2><label class="f" style="grid-column:1/-1">Task *<input id="tfT" maxlength="140" placeholder="e.g. Follow up Sir Syed Residency quotation"></label>
@@ -2366,9 +2417,10 @@ function workAtt(s){const ym=wMon||ymNow();wMon=ym;const n=daysIn(ym),d=(ATTN[s.
     <div class="stats">${Object.entries(AST).filter(([k])=>k!=="W").map(([k,[l,col]])=>`<div class="stat"><span style="color:${col}">${l}</span><b>${c[k]}</b><small>days</small></div>`).join("")}</div>
     <div class="cal"><div class="cwk">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cgrid">${cells}</div></div>
     <p class="note">${Object.entries(AST).map(([k,[l,col]])=>`<b style="color:${col}">${k}</b> ${l}`).join(" · ")} · Attendance is punched by the admin.</p>`}
-$("pgW").addEventListener("change",e=>{if(e.target.id==="wWho"){wWho=e.target.value;tForm=false;renderWork()}else if(e.target.id==="wMon"){wMon=e.target.value||ymNow();renderWork()}});
+$("pgW").addEventListener("change",e=>{if(e.target.id==="ptMon"){ptMon=e.target.value||ymNow();renderWork();return}if(e.target.id==="wWho"){wWho=e.target.value;tForm=false;renderWork()}else if(e.target.id==="wMon"){wMon=e.target.value||ymNow();renderWork()}});
 $("pgW").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.dqv){vid=d.dqv;location.hash="quote";return}if(d.dqe){const q=QMAP[d.dqe];if(q)loadQuote(q,false);return}
-  if(d.wt){wTab=d.wt;renderWork();return}if(d.tf){wTF=d.tf;renderWork();return}if(d.wp){wPer=d.wp;renderWork();return}
+  if(d.wt){wTab=d.wt;renderWork();return}if(d.ptedit){ptEdit=!ptEdit;renderWork();return}
+  if(b.id==="ptSave"){if(!isAdm())return;const r={};PT_RULES.forEach(([k])=>{const v=Math.round(+document.querySelector(`[data-ptv="${k}"]`).value||0);r[k]={v,on:document.querySelector(`[data-pton="${k}"]`).checked}});try{await dbx.doc("meta/points").set({r,by:ME.id,at:Date.now()});PTS={r};ptEdit=false;toast("Points rules saved");renderWork()}catch(err){toast("Could not save the points rules")}return}if(d.tf){wTF=d.tf;renderWork();return}if(d.wp){wPer=d.wp;renderWork();return}
   if(d.tnew){tForm=true;renderWork();$("tfT").focus();return}if(b.id==="tfCancel"){tForm=false;renderWork();return}
   if(b.id==="tfSave"){const title=$("tfT").value.trim().slice(0,140);if(!title){toast("Write the task");return}
     try{await dbx.collection("tasks").doc().set({title,details:$("tfD").value.trim().slice(0,400),to:wWho,due:$("tfDue").value||"",prio:$("tfP").value,status:"pending",createdBy:ME.id,createdAt:Date.now()});tForm=false;toast("Task assigned to "+(SMAP[wWho]||{}).name)}catch(err){toast("Could not assign the task")}return}
