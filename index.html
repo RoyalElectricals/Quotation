@@ -1615,6 +1615,8 @@ const fmtTs=t=>t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short"
 function fyOf(d){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1,a=String(s%100).padStart(2,"0"),b=String((s+1)%100).padStart(2,"0");return{code:a+b,label:a+"-"+b}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const isDel=qd=>!!qd&&qd.status==="Delivered";
+const canDelQ=qd=>!!qd&&(isDel(qd)?isBoss():canEd);
+async function delQuote(q){for(const e of LED.filter(e=>e.quoteId===q.id))await dbx.doc("ledger/"+e.id).delete();await dbx.doc("quotes/"+q.id).delete();if(S.cur===q.id){S.cur=null;save()}}
 const canModify=qd=>!!qd&&!isDel(qd)&&!!(ME&&ME.id);
 /* number = last+1 of this financial year, taken under a short lease so two people saving together never get the same number */
 async function nextNo(fy){const ref=dbx.doc("counters/fy"+fy.code);
@@ -1900,7 +1902,7 @@ function renderSaved(){
       <td>${typeof x.amount==="number"?money(x.amount):"<small>compare</small>"}</td>
       <td class="l">${isDel(x)?`<span class="stsel stlock" style="--c:${STC.Delivered}" title="Delivered — locked">🔒 Delivered</span>`:`<select class="stsel" data-sq="${esc(x.id)}" style="--c:${STC[stOf(x)]}" aria-label="Status of ${esc(x.no)}">${STATUSES.map(([s],i)=>{const ci=STATUSES.findIndex(([y])=>y===stOf(x));return `<option ${s===stOf(x)?"selected":""} ${i<ci&&!(s==="Draft"&&isAdm())?"disabled":""}>${esc(s)}</option>`}).join("")}</select>`}<small>${x.statusAt?`${esc(daysAgo(x.statusAt))}${x.statusBy?" · "+esc(nameOf(x.statusBy)):""}`:"since "+esc(daysAgo(x.createdAt)||"—")}</small>${stOf(x)==="Delivered"||(x.dAtt&&x.dAtt.length)?dlvBtn(x):""}</td>
       <td class="l">${esc(nameOf(x.createdBy))}${x.updatedAt?`<small>upd. ${esc(nameOf(x.updatedBy))}</small>`:""}</td><td class="l">${esc(fmtTs(x.createdAt))}</td>
-      <td class="acts"><button class="btn sm" data-v="${esc(x.id)}">View</button><button class="btn sm" data-e="${esc(x.id)}">${canModify(x)?"Edit":"Open"}</button>${LED.some(e=>e.quoteId===x.id&&e.type==="sale")?`<span class="inl">In ledger ✓</span>`:typeof x.amount==="number"?`<button class="btn sm" data-g="${esc(x.id)}">Add to ledger</button>`:""}${canEd&&!isDel(x)?`<button class="del" data-x="${esc(x.id)}">Delete</button>`:""}</td></tr>`).join("")+`</tbody></table></div></div>`;
+      <td class="acts"><button class="btn sm" data-v="${esc(x.id)}">View</button><button class="btn sm" data-e="${esc(x.id)}">${canModify(x)?"Edit":"Open"}</button>${LED.some(e=>e.quoteId===x.id&&e.type==="sale")?`<span class="inl">In ledger ✓</span>`:typeof x.amount==="number"?`<button class="btn sm" data-g="${esc(x.id)}">Add to ledger</button>`:""}${canDelQ(x)?`<button class="del" data-x="${esc(x.id)}" ${isDel(x)?`title="Delivered — also removes its sale entry from the customer ledger"`:""}>Delete</button>`:""}</td></tr>`).join("")+`</tbody></table></div></div>`;
 }
 $("sv").addEventListener("input",e=>{if(e.target.id==="svQ"){sq=e.target.value;renderSaved()}});
 $("sv").addEventListener("change",e=>{if(e.target.dataset.sq){e.target.style.setProperty("--c",STC[e.target.value]);setStatus(e.target.dataset.sq,e.target.value);return}if(e.target.id==="svSt"){sst=e.target.value;renderSaved()}else if(e.target.id==="svFy"){sfy=e.target.value;renderSaved()}else if(e.target.id==="svBy"){sby=e.target.value;renderSaved()}});
@@ -1913,11 +1915,11 @@ $("sv").addEventListener("click",async e=>{const b=e.target.closest("button");if
   if(d.e)return loadQuote(QMAP[d.e],false);
   if(d.c)return loadQuote(QMAP[d.c],true);
   if(d.g)return addQuoteToLedger(QMAP[d.g]);
-  if(d.x){if(isDel(QMAP[d.x])){toast("Delivered quotations cannot be deleted");return}if(!armed(b))return;try{await dbx.doc("quotes/"+d.x).delete();if(S.cur===d.x){S.cur=null;save()}toast("Quotation deleted")}catch(err){toast("Could not delete")}}});
+  if(d.x){const q=QMAP[d.x];if(!canDelQ(q)){toast("Only the Super Admin can delete a Delivered quotation");return}if(!armed(b))return;if(isDel(q)&&!confirm(q.no+" is Delivered. Delete it permanently, together with its sale entry in "+(q.cust||"the customer")+"'s ledger? This cannot be undone."))return;try{await delQuote(q);toast(q.no+" deleted")}catch(err){toast("Could not delete")}}});
 function renderQv(){dlvRender();const q=vid&&QMAP[vid];
   if(!q){$("qvTitle").textContent=qLoaded?"Quotation not found":"Loading…";$("qvPaper").innerHTML="";return}
   $("qvTitle").textContent=q.no;$("qvSub").textContent=footLine(infoOf(q));
-  $("qvEdit").textContent=canModify(q)?"Edit":"Open in editor";$("qvDel").style.display=canEd&&!isDel(q)?"":"none";
+  $("qvEdit").textContent=canModify(q)?"Edit":"Open in editor";$("qvDel").style.display=canDelQ(q)?"":"none";
   $("qvPaper").innerHTML=sheetHTML(q.rep,infoOf(q));requestAnimationFrame(()=>paginate($("qvPaper")));
   {const a=Array.isArray(q.att)?q.att:[],d=Array.isArray(q.dAtt)?q.dAtt:[],dl2=stOf(q)==="Delivered"||d.length;$("qvAtt").hidden=!a.length&&!dl2;
     $("qvAtt").innerHTML=(a.length?`<div class="atth"><b>📎 Requirement / attachments (${a.length})</b><span>Tap a picture to open it</span></div><div class="attl">${attThumbs(a,"v")}</div>`:"")+
@@ -1927,7 +1929,7 @@ $("qv").addEventListener("click",async e=>{const b=e.target.closest("button");if
   if(b.id==="qvBack"){location.hash="saved";return}if(!q)return;
   if(b.id==="qvEdit")loadQuote(q,false);else if(b.id==="qvCopy"){if(!armed(b))return;loadQuote(q,true)}
   else if(b.id==="qvDl")pdfOut(q.rep,infoOf(q),b);else if(b.id==="qvHtml")htmlOut(q.rep,infoOf(q));
-  else if(b.id==="qvDel"){if(isDel(q))return;if(!armed(b))return;try{await dbx.doc("quotes/"+q.id).delete();if(S.cur===q.id){S.cur=null;save()}toast("Quotation deleted");location.hash="saved"}catch(err){toast("Could not delete")}}});
+  else if(b.id==="qvDel"){if(!canDelQ(q))return;if(!armed(b))return;if(isDel(q)&&!confirm(q.no+" is Delivered. Delete it permanently, together with its sale entry in "+(q.cust||"the customer")+"'s ledger? This cannot be undone."))return;try{await delQuote(q);toast(q.no+" deleted");location.hash="saved"}catch(err){toast("Could not delete")}}});
 
 /* ---------- customers, ledger, payments, users ---------- */
 let bizErr="",bizT0=Date.now(),CUST=[],CMAP={},LED=[],cLoaded=false,lLoaded=false,cEdit=null,lcid="",lForm=false;
