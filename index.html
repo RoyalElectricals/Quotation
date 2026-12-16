@@ -375,6 +375,9 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .stat.on{outline:2px solid var(--navy)}.cbform{grid-template-columns:repeat(4,minmax(0,1fr))}
 .lockn{font-size:12.5px;color:#92400e;background:#fff7d6;border:1px solid #f2c94c;border-radius:10px;padding:6px 10px;max-width:420px}
 .pvwarn{background:#fef2f2;border:1.5px solid #fca5a5;color:#7f1d1d;border-radius:12px;padding:10px 12px;margin:0 0 12px;font-size:13px}.pvwarn div{margin-top:3px}
+.gstq{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:#f8fbff;border:1.5px solid #c8d2de;border-radius:12px;padding:10px 12px;margin:10px 0}.gstq label{display:flex;gap:6px;align-items:center;font-weight:600}.gstq.need{border-color:#f59e0b;background:#fff7e6}
+.gtag{display:inline-block;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px;margin:2px 6px 2px 0}.gtag.pend{background:#fff1d6;color:#9a5b00}.gtag.ok{background:#e3f6e8;color:#166534}.gtag.no{background:#eef2f7;color:#64748b}
+.gcell small{display:block;color:#64748b}.gform{display:flex;gap:6px;flex-wrap:wrap}.gform input{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #c8d2de;border-radius:8px;width:120px}.stat.warn b{color:#b45309}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
 .rcp{font:inherit;font-size:12px;font-weight:700;margin-top:4px;padding:3px 9px;border-radius:999px;border:1.5px dashed #0f766e;background:#fff;color:#0f766e;cursor:pointer;white-space:nowrap}.rcp.has{border-style:solid;background:#e9f7f4}.rcp:hover{background:#dff3ef}
@@ -680,7 +683,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
 <div class="shell">
   <nav class="rail glass" aria-label="Main menu">
     <button id="mQ"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h4"/></svg><span>Quotation</span></button>
-    <button id="mA"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M14 14h3"/></svg><span>Accounts</span></button>
+    <button id="mA"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M14 14h3"/></svg><span>Accounts</span><b class="nbadge" id="mAb" hidden></b></button>
     <button id="mH"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.6 11.2-3.6 12 0"/><path d="M16 11h5M18.5 8.5v5"/></svg><span>HR &amp; Payroll</span><b class="nbadge" id="mHb" hidden></b></button>
     <span class="sep"></span>
     <button id="navB" hidden><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Backup</span><b class="nbadge" id="navBb" hidden>!</b></button>
@@ -698,7 +701,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     <button id="navC"><svg viewBox="0 0 24 24"><rect x="4" y="3" width="16" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M7 18c1-3 9-3 10 0"/></svg><span>Customer Directory</span></button>
     <button id="navP"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 10v4M18 10v4"/></svg><span>Received</span></button>
     <button id="navL"><svg viewBox="0 0 24 24"><path d="M4 4h12a4 4 0 0 1 4 4v12H8a4 4 0 0 1-4-4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg><span>Customer Ledger</span></button>
-    <button id="navSa"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/><path d="M15 17l1.5 1.5L19 16"/></svg><span>Sale</span></button>
+    <button id="navSa"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/><path d="M15 17l1.5 1.5L19 16"/></svg><span>Sale</span><b class="nbadge" id="navSaB" hidden></b></button>
     <button id="navDc"><svg viewBox="0 0 24 24"><path d="M5 3h11l3 3v15H5z"/><path d="M9 8h6M9 12h6M9 16h3"/><path d="M14 16l1.5 1.5L18 15"/></svg><span>Direct Challan</span></button>
     <button id="navSr"><svg viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg><span>Sales Return</span></button></span>
     <span class="sgg"><span class="sgl">Supplier</span>
@@ -866,7 +869,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     </section>
     <section id="pgSa" class="pg">
       <div class="hrow"><div><h1>Sale</h1><p class="sub">Every quotation marked <b>Delivered</b> becomes a sale challan (number with <b>C</b> in place of <b>Q</b>), plus every <b>Direct Challan</b> (RE/DC/…).</p></div></div>
-      <div class="svbar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="saQ" placeholder="Search challan, customer, site…" aria-label="Search sales"></label><input type="month" id="saMon" class="sel" aria-label="Month"></div>
+      <div class="svbar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="saQ" placeholder="Search challan, customer, site…" aria-label="Search sales"></label><select id="saGst" class="sel" aria-label="GST bill"><option value="">GST bill: all</option><option value="pend">GST bill pending</option><option value="done">GST bill done</option><option value="no">Not needed</option><option value="na">Not asked</option></select><input type="month" id="saMon" class="sel" aria-label="Month"></div>
       <div id="saBody"></div>
     </section>
     <section id="pgDc" class="pg" data-xk="dc">
@@ -973,6 +976,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
   <div class="facts"><button class="btn pri" id="bkGo">Save customers</button><button class="btn" id="bkX">Cancel</button></div></div></div>
 <div class="dlg" id="dlvD" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlvT" style="width:min(640px,100%)"><h2 id="dlvT">Receiving copy</h2><p class="sub" id="dlvS" style="margin:0"></p>
   <div class="attrow" id="dlvRow" style="margin:0"><div class="attl" id="dlvL"></div><div class="atta"><label class="btn sm pri">+ Add receiving copy<input type="file" id="dlvFile" accept="image/*" multiple hidden></label><span class="note" style="margin:0">or copy the photo and press <b>Ctrl+V</b></span></div></div>
+  <div class="gstq" id="dlvG" hidden><b>GST bill (Tally) banana hai?</b><label><input type="radio" name="dlvG" value="1"> Haan — mark Pending</label><label><input type="radio" name="dlvG" value="0"> Nahi</label></div>
   <div class="facts"><button class="btn pri" id="dlvOk" hidden>Mark as Delivered</button><button class="btn" id="dlvX">Done</button></div></div></div>
 <div class="dlg" id="attV" hidden><div class="dlgbox attvb" role="dialog" aria-modal="true" aria-labelledby="attVT"><div class="attvh"><h2 id="attVT">Attachment</h2><span id="attVN" class="note" style="margin:0"></span>
   <span style="flex:1"></span><button class="btn sm" id="attVP" aria-label="Previous">‹ Prev</button><button class="btn sm" id="attVNx" aria-label="Next">Next ›</button><button class="btn sm" id="attVD">Download</button><button class="btn sm" id="attVX">Close</button></div>
@@ -1591,7 +1595,9 @@ async function askNames(){askT=null;if(!usr)return;const ids=[...askQ];askQ.clea
   try{const ps=await usr.profiles(ids);ids.forEach(i=>NM[i]=(ps[i]&&ps[i].name)||"")}catch(e){ids.forEach(i=>NM[i]="")}redrawViews()}
 async function names(ids){ids=ids.filter(Boolean);if(usr&&ids.length){try{const ps=await usr.profiles(ids);ids.forEach(i=>{NM[i]=(ps[i]&&ps[i].name)||"";EM[i]=((ps[i]&&ps[i].email)||"").toLowerCase()})}catch(e){}}}
 const EM={};
-function redrawViews(){try{renderMe()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
+function gstPendCount(){const pend=g=>g&&g.need&&!g.done;return QUOTES.filter(q=>isDel(q)&&pend(q.gstb)).length+CHL.filter(x=>pend(x.gstb)).length}
+function gstBadge(){const n=gstPendCount(),b=$("navSaB"),a=$("mAb");if(b){b.hidden=!n;b.textContent=n}if(a){a.hidden=!n;a.textContent=n}}
+function redrawViews(){try{renderMe();if(isAdm()||canGst())loadX();gstBadge()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
 const fmtTs=t=>t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}):"—";
 function fyOf(d){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1,a=String(s%100).padStart(2,"0"),b=String((s+1)%100).padStart(2,"0");return{code:a+b,label:a+"-"+b}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1749,7 +1755,7 @@ async function saveQuote(asNew){
   finally{busy=false;redrawViews()}
 }
 function resetQuote(){S.qOnly=false;S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
-function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
+function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.gstNeed=null;S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
 function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;const st=q.state;S.mo={};S.pick={};S.un={};S.fd={};
   STATE_KEYS.forEach(k=>{if(st[k]&&typeof st[k]==="object")S[k]=clean(st[k])});S.opt=Object.assign(fresh().opt,S.opt);S.opt.cols=Object.assign(fresh().opt.cols,S.opt.cols);
   const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
@@ -2251,6 +2257,7 @@ const myEmail=()=>String(ME.email||"").toLowerCase();
 const myStaff=()=>STAFF.find(s=>s.email&&s.email.toLowerCase()===myEmail())||null;
 const isAdm=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role!=="User");
 const canPunch=()=>isAdm()||!!(myStaff()&&myStaff().punch);
+const canGst=()=>!!(myStaff()&&myStaff().gstb);
 const canBulk=()=>isAdm()||!!(myStaff()&&myStaff().bulk);
 const canCat=()=>!!ME.isOwner||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
@@ -2289,6 +2296,7 @@ function renderStaff(){const el=$("uStaff");if(!el)return;const adm=isAdm()&&can
       <label class="f">Designation (on salary slip)<input id="sfDesig" maxlength="60" value="${esc(sEdit!=="new"&&SMAP[sEdit]?SMAP[sEdit].desig||"":"")}" placeholder="e.g. Accountant, Salesman"></label>
       <label class="f">Role<select id="sfRole">${ROLES.map(r=>`<option ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].role===r?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfPunch" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].punch?"checked":""}> Can punch attendance <span class="note" style="margin:0">(for a User: opens only the Punch attendance screen — no register, no salary)</span></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfGst" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].gstb?"checked":""}> Can mark GST bills done (Tally) <span class="note" style="margin:0">(Sale page → Mark done)</span></label>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfBulk" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].bulk?"checked":""}> Can use Customer Directory Excel template <span class="note" style="margin:0">(Download Template / Upload Template — admins always can)</span></label>
       <div class="facts"><button class="btn pri" id="sfSave">Save</button><button class="btn" id="sfCancel">Cancel</button></div></div>`:""}
     <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Name</th><th>Role</th><th>Login e-mail</th><th>Pending tasks</th><th></th></tr></thead><tbody>${STAFF.length?STAFF.map(s=>`<tr><td class="l"><b>${esc(s.name)}</b><small>${esc([s.desig,me&&me.id===s.id?"you":""].filter(Boolean).join(" · "))}</small></td><td class="l"><span class="rtag r${ROLES.indexOf(s.role)}">${esc(s.role||"User")}</span>${s.punch&&s.role==="User"?` <span class="rtag" style="background:#e7f6ee;color:#15803d">Punch attendance</span>`:""}</td>
@@ -2299,10 +2307,10 @@ $("pgU").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.sadd){sEdit="new";renderStaff();$("sfName").focus();return}
   if(d.sed){sEdit=d.sed;renderStaff();return}
   if(b.id==="sfCancel"){sEdit=null;renderStaff();return}
-  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked,bulk=$("sfBulk").checked,desig=$("sfDesig").value.trim().slice(0,60);
+  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked,bulk=$("sfBulk").checked,gstb=$("sfGst").checked,desig=$("sfDesig").value.trim().slice(0,60);
     if(!name){toast("Enter the name");return}if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Check the e-mail address");return}
     if(email&&STAFF.some(s=>s.id!==sEdit&&(s.email||"").toLowerCase()===email)){toast("This e-mail is already used by another staff member");return}
-    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,bulk,desig,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
+    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,bulk,gstb,desig,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
   if(d.sdel){if(!armed(b))return;try{await dbx.doc("staff/"+d.sdel).delete();toast("Removed")}catch(err){toast("Could not remove")}}});
 
 /* ---- My Work ---- */
@@ -2686,17 +2694,34 @@ $("pgSp").addEventListener("click",async e=>{const b=e.target.closest("button");
 /* ---- Sale: delivered quotations as challans (RE/Q/… → RE/C/…) ---- */
 let saQ="",saMon="";
 const chNo=no=>String(no||"").replace("/Q/","/C/");
-function renderSales(){loadX();if(!dbx){$("saBody").innerHTML=`<div class="empty">Please sign in.</div>`;return}$("saMon").value=saMon;
+let saG="",gEd="";
+function renderSales(){loadX();{const f=$("saGst");if(f)f.value=saG}if(!dbx){$("saBody").innerHTML=`<div class="empty">Please sign in.</div>`;return}$("saMon").value=saMon;
   const t=saQ.trim().toLowerCase(),dd=q=>ymd(q.statusAt||q.createdAt||0);
   const a=QUOTES.filter(isDel).map(q=>({k:"q",no:chNo(q.no),d:dd(q),cust:q.cust||"",site:q.site||"",grp:q.grp||"",amt:typeof q.amount==="number"?q.amount:null,src:q.no,q,ts:q.statusAt||0}))
     .concat(CHL.map(x=>({k:"dc",no:x.no,d:x.date,cust:x.cust||"",site:x.custId?"":"Walk-in",grp:x.grp||"",amt:+x.total||0,src:"Direct",x,ts:x.createdAt||0})));
-  const list=a.filter(r=>(!saMon||String(r.d).startsWith(saMon))&&(!t||[r.no,r.src,r.cust,r.site,r.grp].join(" ").toLowerCase().includes(t))).sort((x,y)=>String(y.d).localeCompare(String(x.d))||y.ts-x.ts);
+  a.forEach(r=>{r.g=(r.k==="q"?r.q.gstb:r.x.gstb)||null});
+  const gst=r=>!r.g||r.g.need==null?"na":!r.g.need?"no":r.g.done?"done":"pend",gpend=a.filter(r=>gst(r)==="pend").length;
+  const list=a.filter(r=>(!saMon||String(r.d).startsWith(saMon))&&(!t||[r.no,r.src,r.cust,r.site,r.grp,r.g&&r.g.no].join(" ").toLowerCase().includes(t))&&(!saG||gst(r)===saG)).sort((x,y)=>String(y.d).localeCompare(String(x.d))||y.ts-x.ts);
+  const gcell=r=>{const s=gst(r),key=r.k+":"+(r.k==="q"?r.q.id:r.x.id),cg=canGst();
+    if(gEd===key)return `<div class="gform"><input id="gNo" maxlength="30" placeholder="Tally bill no." value="${esc((r.g&&r.g.no)||"")}"><input id="gDt" type="date" value="${esc((r.g&&r.g.date)||ymd())}"><button class="btn sm pri" data-gsv="${esc(key)}">Save</button><button class="btn sm" data-gcx="1">×</button></div>`;
+    if(s==="done")return `<span class="gtag ok">✅ Done</span><small>${esc([r.g.no,r.g.date?fmtD(r.g.date):"",r.g.by?nameOf(r.g.by):""].filter(Boolean).join(" · "))}</small>${isAdm()?`<button class="lnkb" data-gun="${esc(key)}">Undo</button>`:""}`;
+    if(s==="pend")return `<span class="gtag pend">🟠 Pending</span>${cg?`<button class="btn sm pri" data-gdn="${esc(key)}">Mark done</button><button class="lnkb" data-gne="${esc(key)}:0">not needed</button>`:""}`;
+    return `<span class="gtag no">${s==="no"?"Not needed":"Not asked"}</span>${cg?`<button class="lnkb" data-gne="${esc(key)}:1">bill needed</button>`:""}`};
   const tot=list.reduce((s,r)=>s+(r.amt||0),0),nd=list.filter(r=>r.k==="dc").length;
-  $("saBody").innerHTML=`<div class="stats"><div class="stat"><span>Challans</span><b>${list.length}</b><small>${saMon?esc(ymLabel(saMon)):"all time"} · ${nd} direct</small></div><div class="stat"><span>Sale value</span><b>${money(tot)}</b><small>delivered + direct</small></div><div class="stat"><span>Without receiving copy</span><b>${list.filter(r=>r.k==="q"&&!(r.q.dAtt&&r.q.dAtt.length)).length}</b><small>quotation challans · should be 0</small></div></div>
-    ${list.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Challan no.</th><th>Date</th><th>Customer / Site</th><th>Group</th><th>Amount</th><th>From</th><th>Receiving copy</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td class="l"><b>${esc(r.no)}</b></td><td class="l">${esc(fmtD(r.d))}</td><td class="l"><b>${esc(r.cust)}</b>${r.site?`<small>${esc(r.site)}</small>`:""}</td><td class="l">${esc(r.grp||"—")}</td><td><b>${r.amt!=null?money(r.amt):"—"}</b></td><td class="l">${r.k==="q"?"Quotation "+esc(r.src):`<span class="rtag">Direct</span>`}</td><td class="l">${r.k==="q"?dlvBtn(r.q):"—"}</td><td class="acts">${r.k==="q"?`<button class="btn sm" data-sav="${esc(r.q.id)}">View</button>`:`<button class="btn sm" data-sax="${esc(r.x.id)}">View / print</button>`}</td></tr>`).join("")}</tbody>
-    <tfoot><tr><td class="l" colspan="4">${list.length} challan${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="3"></td></tr></tfoot></table></div></div>`:`<div class="empty">No challans${saMon?" in this month":""} yet. Mark a quotation <b>Delivered</b>, or make a <b>Direct Challan</b>.</div>`}`}
+  $("saBody").innerHTML=`<div class="stats"><div class="stat"><span>Challans</span><b>${list.length}</b><small>${saMon?esc(ymLabel(saMon)):"all time"} · ${nd} direct</small></div><div class="stat"><span>Sale value</span><b>${money(tot)}</b><small>delivered + direct</small></div><div class="stat ${gpend?"warn":""}" data-gfil="pend" style="cursor:pointer"><span>GST bill pending</span><b>${gpend}</b><small>${saG==="pend"?"showing only these":"tap to show only these"}</small></div><div class="stat"><span>Without receiving copy</span><b>${list.filter(r=>r.k==="q"&&!(r.q.dAtt&&r.q.dAtt.length)).length}</b><small>quotation challans · should be 0</small></div></div>
+    ${list.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Challan no.</th><th>Date</th><th>Customer / Site</th><th>Group</th><th>Amount</th><th>From</th><th>Receiving copy</th><th>GST bill (Tally)</th><th></th></tr></thead><tbody>${list.map(r=>`<tr><td class="l"><b>${esc(r.no)}</b></td><td class="l">${esc(fmtD(r.d))}</td><td class="l"><b>${esc(r.cust)}</b>${r.site?`<small>${esc(r.site)}</small>`:""}</td><td class="l">${esc(r.grp||"—")}</td><td><b>${r.amt!=null?money(r.amt):"—"}</b></td><td class="l">${r.k==="q"?"Quotation "+esc(r.src):`<span class="rtag">Direct</span>`}</td><td class="l">${r.k==="q"?dlvBtn(r.q).replace(/<span class="gtag[^]*$/,""):"—"}</td><td class="l gcell">${gcell(r)}</td><td class="acts">${r.k==="q"?`<button class="btn sm" data-sav="${esc(r.q.id)}">View</button>`:`<button class="btn sm" data-sax="${esc(r.x.id)}">View / print</button>`}</td></tr>`).join("")}</tbody>
+    <tfoot><tr><td class="l" colspan="4">${list.length} challan${list.length>1?"s":""}</td><td>${money(tot)}</td><td colspan="4"></td></tr></tfoot></table></div></div>`:`<div class="empty">No challans${saMon?" in this month":""} yet. Mark a quotation <b>Delivered</b>, or make a <b>Direct Challan</b>.</div>`}`}
 $("pgSa").addEventListener("input",e=>{if(e.target.id==="saQ"){saQ=e.target.value;renderSales()}});
 $("pgSa").addEventListener("change",e=>{if(e.target.id==="saMon"){saMon=e.target.value;renderSales()}});
+async function gstSet(key,patch){const [k,id]=key.split(":");if(k==="q"){const q=QMAP[id];if(!q)return;await setQ(id,{gstb:{...(q.gstb||{}),...patch}})}else{const x=CHL.find(y=>y.id===id);if(!x)return;await dbx.doc("challans/"+id).update({gstb:{...(x.gstb||{}),...patch}})}redrawViews()}
+$("pgSa").addEventListener("change",e=>{if(e.target.id==="saGst"){saG=e.target.value;renderSales()}});
+$("pgSa").addEventListener("click",async e=>{const g=e.target.closest("[data-gfil],[data-gdn],[data-gsv],[data-gcx],[data-gun],[data-gne]");if(g){const d=g.dataset;
+    if(d.gfil){saG=saG===d.gfil?"":d.gfil;renderSales();return}
+    if(d.gcx){gEd="";renderSales();return}
+    if(d.gdn){if(!canGst()){toast("Only staff allowed for GST bills can mark it done");return}gEd=d.gdn;renderSales();const x=$("gNo");if(x)x.focus();return}
+    if(d.gsv){if(!canGst())return;const no=String($("gNo").value||"").trim().slice(0,30),dt=$("gDt").value||ymd(),key=d.gsv;gEd="";try{await gstSet(key,{need:true,done:true,no,date:dt,by:ME.id,at:Date.now()});renderSales();toast("GST bill marked done")}catch(err){toast("Could not save")}return}
+    if(d.gun){if(!isAdm()||!armed(g))return;try{await gstSet(d.gun,{done:false,no:"",date:"",by:"",at:0});toast("Back to Pending")}catch(err){toast("Could not save")}return}
+    if(d.gne){if(!canGst())return;const i=d.gne.lastIndexOf(":"),key=d.gne.slice(0,i),need=d.gne.slice(i+1)==="1";try{await gstSet(key,{need,done:false});toast(need?"Marked: GST bill needed (Pending)":"Marked: GST bill not needed")}catch(err){toast("Could not save")}return}}});
 $("pgSa").addEventListener("click",e=>{const x=e.target.closest("[data-sax]");if(x){const c=CHL.find(y=>y.id===x.dataset.sax);if(c)openVch("dc",c);return}const b=e.target.closest("[data-sav]");if(b){vid=b.dataset.sav;location.hash="quote"}});
 /* ================= Direct challan, sales return, purchase return, imprest ================= */
 let CHL=[],SRT=[],PRT=[],IMP=[],xLoaded=false,xOn=false,VF=null,dcQ="",dcMon="",srMon="",prMon="",impSel="",impF=null;
@@ -2837,7 +2862,7 @@ const chPays=x=>Array.isArray(x.pays)?x.pays:(x.pay&&+x.pay.amount>0?[{...x.pay,
 const dpRows=()=>{if(!Array.isArray(S.pays)||!S.pays.length)S.pays=[{d:S.dateY||ymd(),a:"",m:"Cash"}];return S.pays};
 function dpSumText(){const t=quoteTotals().grand,r=dpRows().reduce((s,p)=>s+(+p.a>0?+p.a:0),0),s=$("dpSum");if(s)s.className=Math.abs(t-r)<=0.5&&t>0?"ok":"bad";return `Received ${money2(r)} of ${money2(t)} · ${t-r>0.5?"Balance "+money2(t-r)+" — full payment is needed to save":t-r<-0.5?"Received more than the challan by "+money2(r-t):t>0?"Fully paid ✓":"Add items first"}`}
 function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.activeElement;if(!force&&a&&el.contains(a)){const s=$("dpSum");if(s)s.textContent=dpSumText();return}
-  const rows=dpRows();el.innerHTML=`<h3>Payment received <span class="note" style="margin:0;font-weight:400">(the full challan value must be received to save · a customer can pay in more than one entry)</span></h3>
+  const rows=dpRows();el.innerHTML=`<div class="gstq ${S.gstNeed==null?"need":""}"><b>GST bill (Tally) banana hai?</b><label><input type="radio" name="dcG" data-gq="1" ${S.gstNeed===true?"checked":""}> Haan — mark Pending</label><label><input type="radio" name="dcG" data-gq="0" ${S.gstNeed===false?"checked":""}> Nahi</label></div><h3>Payment received <span class="note" style="margin:0;font-weight:400">(the full challan value must be received to save · a customer can pay in more than one entry)</span></h3>
     <div class="dprows">${rows.map((p,i)=>`<div class="dprow"><span class="dpn">${i+1}</span>
       <label class="f">Date<input type="date" data-dp="${i}:d" value="${esc(p.d||S.dateY||ymd())}"></label>
       <label class="f">Amount (₹)<input type="number" min="0" step="0.01" data-dp="${i}:a" value="${esc(p.a||"")}" placeholder="0"></label>
@@ -2845,7 +2870,7 @@ function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.a
       <label class="f">Received in / pay to<select data-dp="${i}:i">${payOpts(p.i===undefined?"_cash":p.i)}</select></label>
       ${rows.length>1?`<button type="button" class="del" data-dprm="${i}" aria-label="Remove payment ${i+1}">×</button>`:`<span></span>`}</div>`).join("")}</div>
     <div class="dpfoot"><button type="button" class="btn sm pri" data-dpadd="1">+ Add payment</button><b id="dpSum">${dpSumText()}</b></div>`}
-$("dmPay").addEventListener("input",e=>{const t=e.target,k=t.dataset.dp;if(!k)return;const [i,f]=k.split(":"),r=dpRows()[+i];if(!r)return;r[f]=t.value;save();const s=$("dpSum");if(s)s.textContent=dpSumText()});
+$("dmPay").addEventListener("input",e=>{const t=e.target;if(t.dataset.gq){S.gstNeed=t.dataset.gq==="1";save();const w=t.closest(".gstq");if(w)w.classList.remove("need");return}const k=t.dataset.dp;if(!k)return;const [i,f]=k.split(":"),r=dpRows()[+i];if(!r)return;r[f]=t.value;save();const s=$("dpSum");if(s)s.textContent=dpSumText()});
 $("dmPay").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;
   if(b.dataset.dpadd){const r=dpRows(),last=r[r.length-1]||{};r.push({d:S.dateY||ymd(),a:"",m:"UPI",...(last.i===undefined?{}:{i:last.i})});save();dmPayRender(true);const x=document.querySelector(`[data-dp="${r.length-1}:a"]`);if(x)x.focus();return}
   if(b.dataset.dprm!==undefined){dpRows().splice(+b.dataset.dprm,1);save();dmPayRender(true)}});
@@ -2858,7 +2883,7 @@ function dcEdit(id){if(!canWrite())return;const x=CHL.find(y=>y.id===id);if(!x)r
     (S.qty[l.ser]||(S.qty[l.ser]={}))[l.item]=+l.qty||0;(S.un[l.ser]||(S.un[l.ser]={}))[l.item]=l.unit;if(+l.disc)(S.disc[l.ser]||(S.disc[l.ser]={}))[l.item]=+l.disc;
     const bu=baseUnit(l.ser,l.item),cl=coilLen(it,l.ser),rb=l.unit==="Meter"&&bu!=="Meter"&&cl?(+l.rate||0)*cl:(+l.rate||0),bm=baseMrp({id:l.ser},it);if(rb>0&&Math.abs(rb-(bm||0))>0.004)(S.mo[l.ser]||(S.mo[l.ser]={}))[l.item]=Math.round(rb*100)/100;
     if(it.free){S.fd[l.item]=l.name;nf++}const c=sec.series.find(s=>s.id===l.ser);if(c&&c.cat)S.wcat[sec.id]=c.cat;if(!S.secSel)S.secSel=sec.id});
-  if(nf>1)S.fd._n=nf;S.pays=chPays(x).map(p=>({d:p.date||x.date,a:p.amount,m:p.mode||"Cash",i:p.imp||""}));S.editDc=x.id;focusChosen();save();
+  if(nf>1)S.fd._n=nf;S.pays=chPays(x).map(p=>({d:p.date||x.date,a:p.amount,m:p.mode||"Cash",i:p.imp||""}));S.gstNeed=x.gstb?!!x.gstb.need:null;S.editDc=x.id;focusChosen();save();
   if(location.hash==="#newchallan")full();else location.hash="newchallan";toast("Editing "+x.no+" — change it and press Update")}
 /* the editor's ticked items with Qty become the voucher lines (rate = MRP per unit, with the Disc % entered) */
 function edLines(){const L=[];CAT.secs.forEach(sec=>sel(sec).forEach(c=>sec.items.forEach(it=>{if(!has(c,it)||!picked(c,it))return;const q=qv(c,it);if(!(q>0))return;
@@ -2873,7 +2898,8 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
     if(!(base.total>0)){toast("The challan value is zero — enter the items' MRP");return}
     const rcv=Math.round(pays.reduce((s,p)=>s+p.amount,0)*100)/100,dif=Math.round((base.total-rcv)*100)/100;
     if(dif>0.5){toast(`Full payment needed before saving — received ${money2(rcv)} of ${money2(base.total)}, balance ${money2(dif)}`);dmPayRender(true);return}
-    if(dif<-0.5){toast(`Received ${money2(-dif)} more than the challan value ${money2(base.total)} — please correct the payment`);dmPayRender(true);return}}
+    if(dif<-0.5){toast(`Received ${money2(-dif)} more than the challan value ${money2(base.total)} — please correct the payment`);dmPayRender(true);return}
+    if(S.gstNeed==null){toast("Choose: GST bill (Tally) banana hai — Haan ya Nahi");dmPayRender(true);const g=document.querySelector("#dmPay .gstq");if(g)g.scrollIntoView({block:"center"});return}}
   const ed=DM==="dc"&&S.editDc?CHL.find(y=>y.id===S.editDc):null;if(DM==="dc"&&S.editDc&&!ed){toast("This challan no longer exists");return}
   b.disabled=true;const now=Date.now(),by=ME.id;
   try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
@@ -2881,7 +2907,7 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
     let custId="";if(!S.walk){if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;
       else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}}
     const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),grp:c?grpOf(c)||"":S.grp||""};
-    doc.pays=pays;let id,cBy=by,cAt=now;
+    doc.pays=pays;{const og=ed&&ed.gstb||{};doc.gstb=S.gstNeed?{...og,need:true,done:!!og.done}:{need:false,done:false}}let id,cBy=by,cAt=now;
     if(ed){id=ed.id;doc.no=ed.no;doc.fy=ed.fy;doc.seq=ed.seq;cBy=ed.createdBy||by;cAt=ed.createdAt||now;
       await dbx.doc("challans/"+id).set({...doc,createdBy:cBy,createdAt:cAt,updatedBy:by,updatedAt:now});for(const e of LED.filter(e=>e.chId===id))await dbx.doc("ledger/"+e.id).delete()}
     else{const s=await nextSeq("dc");id=s.id;doc.no=`RE/DC/${s.fy.label}/${s.n}`;doc.fy=s.fy.code;doc.seq=s.n;await dbx.doc("challans/"+id).set({...doc,createdBy:by,createdAt:now})}
@@ -2889,7 +2915,7 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
       let k=1;for(const p of pays){const sp=supOf(p.imp);await dbx.collection("ledger").doc().set({type:"payment",custId,amount:p.amount,date:p.date,mode:p.mode,ref:"",quoteId:"",quoteNo:doc.no,chId:id,imp:sp?"":p.imp,...(sp?{sup:sp}:{}),note:sp?"Paid directly to supplier "+supName(sp):"Paid with the challan",createdBy:by,createdAt:now+(k++)})}}
     for(const y of SPAY.filter(y=>y.chId===id))await dbx.doc("spay/"+y.id).delete();
     for(const p of pays){const sp=supOf(p.imp);if(sp)await passToSup(sp,p.amount,p.date,p.mode,doc.no,"Paid by customer "+doc.cust+" against challan "+doc.no,{chId:id})}
-    resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.walk=false;markSaved();toast(`${doc.no} ${ed?"updated":"saved"} — stock${custId?" and ledger":""} updated`);location.hash="challan";openVch("dc",{...doc,id,createdBy:cBy,createdAt:cAt})}
+    resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.gstNeed=null;S.walk=false;markSaved();toast(`${doc.no} ${ed?"updated":"saved"} — stock${custId?" and ledger":""} updated`);location.hash="challan";openVch("dc",{...doc,id,createdBy:cBy,createdAt:cAt})}
   catch(err){console.warn(err);toast("Could not save — try again");b.disabled=false}}
 /* ---------- quotation-style totals box (freight & transport, discount & tax, round off) for challan and purchase bill ---------- */
 function xtLine(f){const T=purTot(f);return `Items ${money2(T.sub)} − Discount ${money2(T.dsc)} + Freight ${money2(T.frt)} = Taxable value ${money2(T.taxable)}${+f.gst?` · Tax @ ${+f.gst}% = ${money2(T.g)}`:""}${Math.abs(T.ro)>=0.005?` · Round off ${money2(T.ro)}`:""} → Grand total ${money2(T.t)}`}
@@ -3418,13 +3444,14 @@ async function setQ(id,patch){const q=QMAP[id];if(!q)return false;const {id:_i,.
 let dlvPend=false;
 function dlvOpen(id,mode){const q=QMAP[id];if(!q)return;dlvId=id;dlvPend=mode==="pending"&&!isDel(q);$("dlvT").textContent=(dlvPend?"Mark Delivered — ":"Receiving copy — ")+q.no;
   $("dlvS").textContent=dlvPend?"A Delivered quotation needs the signed receiving copy as proof. Attach it, then press Mark as Delivered. After that the status, the quotation and its ledger bill are locked.":isDel(q)?"Delivered and locked. You can add more photos, but not remove them.":"Signed receiving copy / delivery photos for "+(q.cust||"this customer")+".";
-  $("dlvX").textContent=dlvPend?"Cancel":"Done";$("dlvD").hidden=false;dlvRender()}
+  $("dlvX").textContent=dlvPend?"Cancel":"Done";$("dlvG").hidden=!dlvPend;document.querySelectorAll('[name="dlvG"]').forEach(r=>r.checked=false);$("dlvD").hidden=false;dlvRender()}
 function dlvRender(){const q=dlvId&&QMAP[dlvId];if(!q||$("dlvD").hidden)return;const a=Array.isArray(q.dAtt)?q.dAtt:[];
   $("dlvOk").hidden=!dlvPend||isDel(q);$("dlvOk").disabled=!a.length;$("dlvOk").textContent=a.length?"Mark as Delivered":"Attach receiving copy first";
   $("dlvL").innerHTML=a.length?attThumbs(a,isDel(q)?"dl":"d"):`<span class="note" style="margin:0">No receiving copy yet.</span>`;attLoad(a)}
 async function dlvAdd(files){const q=QMAP[dlvId];if(!q)return;const cur=Array.isArray(q.dAtt)?q.dAtt:[],got=await upImgs(files,cur.length,"Receiving copy");if(!got.length)return;
   try{await setQ(dlvId,{dAtt:cur.concat(got)});toast("Receiving copy saved with "+q.no);dlvRender();redrawViews()}catch(e){toast("Could not save the receiving copy")}}
-const dlvBtn=q=>{const n=Array.isArray(q.dAtt)?q.dAtt.length:0;return `<button type="button" class="rcp ${n?"has":""}" data-dlv="${esc(q.id)}">📎 ${n?"Receiving copy ("+n+")":"+ Receiving copy"}</button>`};
+const dlvBtn=q=>{const n=Array.isArray(q.dAtt)?q.dAtt.length:0;return `<button type="button" class="rcp ${n?"has":""}" data-dlv="${esc(q.id)}">📎 ${n?"Receiving copy ("+n+")":"+ Receiving copy"}</button>`+(isDel(q)?gstTag(q.gstb):"")};
+const gstTag=g=>!g||g.need==null?"":!g.need?`<span class="gtag no">GST bill not needed</span>`:g.done?`<span class="gtag ok">✅ GST bill done${g.no?" · "+esc(g.no):""}</span>`:`<span class="gtag pend">🟠 GST bill pending</span>`;
 function attOpen(list,i){attViewList=list;attViewI=i;$("attV").hidden=false;attShow()}
 function attShow(){const a=attViewList[attViewI];if(!a)return;$("attVT").textContent=a.name||"Attachment";$("attVN").textContent=`${attViewI+1} of ${attViewList.length}${a.by?" · added by "+nameOf(a.by):""}${a.at?" · "+fmtTs(a.at):""}`;
   $("attVI").src=ATTC[a.id]||"";$("attVP").disabled=attViewI<=0;$("attVNx").disabled=attViewI>=attViewList.length-1;$("attVD").disabled=!dl||!ATTC[a.id];attLoad([a])}
@@ -3441,7 +3468,7 @@ document.addEventListener("click",async e=>{const v=e.target.closest("[data-av]"
 $("attVX").onclick=()=>{$("attV").hidden=true};
 $("dlvFile").addEventListener("change",e=>{const f=e.target.files;if(f&&f.length)dlvAdd(f);e.target.value=""});
 $("dlvX").onclick=()=>{$("dlvD").hidden=true;dlvId=null};
-$("dlvOk").onclick=async()=>{const id=dlvId,q=QMAP[id];if(!q||!(q.dAtt&&q.dAtt.length)){toast("Attach the receiving copy first");return}$("dlvOk").disabled=true;await setStatus(id,"Delivered",true);dlvPend=false;$("dlvD").hidden=true;dlvId=null};$("dlvD").onclick=e=>{if(e.target.id==="dlvD"){$("dlvD").hidden=true;dlvId=null}};
+$("dlvOk").onclick=async()=>{const id=dlvId,q=QMAP[id];if(!q||!(q.dAtt&&q.dAtt.length)){toast("Attach the receiving copy first");return}const g=document.querySelector('[name="dlvG"]:checked');if(!g){toast("Choose: GST bill (Tally) banana hai — Haan ya Nahi");$("dlvG").classList.add("need");return}$("dlvOk").disabled=true;try{await setQ(id,{gstb:{need:g.value==="1",done:false}})}catch(e){}await setStatus(id,"Delivered",true);dlvPend=false;$("dlvD").hidden=true;dlvId=null};$("dlvD").onclick=e=>{if(e.target.id==="dlvD"){$("dlvD").hidden=true;dlvId=null}};
 $("dlvRow").addEventListener("dragover",e=>e.preventDefault());$("dlvRow").addEventListener("drop",e=>{e.preventDefault();if(e.dataTransfer&&e.dataTransfer.files.length)dlvAdd(e.dataTransfer.files)});$("attV").onclick=e=>{if(e.target.id==="attV")$("attV").hidden=true};
 $("attVP").onclick=()=>{if(attViewI>0){attViewI--;attShow()}};$("attVNx").onclick=()=>{if(attViewI<attViewList.length-1){attViewI++;attShow()}};
 $("attVD").onclick=async()=>{const a=attViewList[attViewI];if(!a||!ATTC[a.id]||!dl)return;const b=await (await fetch(ATTC[a.id])).blob();saveFile((a.name||"attachment").replace(/\.[a-z0-9]+$/i,"").replace(/[^\w -]+/g,"")+".jpg",b)};
