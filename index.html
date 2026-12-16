@@ -1615,7 +1615,7 @@ const fmtTs=t=>t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short"
 function fyOf(d){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1,a=String(s%100).padStart(2,"0"),b=String((s+1)%100).padStart(2,"0");return{code:a+b,label:a+"-"+b}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 const isDel=qd=>!!qd&&qd.status==="Delivered";
-const canModify=qd=>!!qd&&!isDel(qd)&&(qd.createdBy===ME.id||canEd);
+const canModify=qd=>!!qd&&!isDel(qd)&&!!(ME&&ME.id);
 /* number = last+1 of this financial year, taken under a short lease so two people saving together never get the same number */
 async function nextNo(fy){const ref=dbx.doc("counters/fy"+fy.code);
   return dbx.runTransaction(async t=>{const s=await t.get(ref);let n=(s.exists&&+(s.data()||{}).last||0)+1;
@@ -1769,7 +1769,7 @@ async function saveQuote(asNew){
 }
 function resetQuote(){S.qOnly=false;S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
 function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.gstNeed=null;S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
-function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;const st=q.state;S.mo={};S.pick={};S.un={};S.fd={};
+function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;if(DM!=="q")setDM("q");const st=q.state;S.mo={};S.pick={};S.un={};S.fd={};
   STATE_KEYS.forEach(k=>{if(st[k]&&typeof st[k]==="object")S[k]=clean(st[k])});S.opt=Object.assign(fresh().opt,S.opt);S.opt.cols=Object.assign(fresh().opt.cols,S.opt.cols);
   const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
   if(!st.pick){Object.entries(S.qty).forEach(([cid,r])=>Object.entries(r||{}).forEach(([iid,v])=>{if(+v>0)setPick(cid,iid,true)}))}
@@ -2947,7 +2947,7 @@ function renderPR(){loadX();renderVF("pr");if(!dbx){$("prList").innerHTML=`<div 
 function setDM(m){if(m===DM)return;save();if(document.activeElement&&document.activeElement.blur)document.activeElement.blur();const qopt=JSON.parse(JSON.stringify(S.opt||{}));DM=m;let x=null;try{x=JSON.parse(localStorage.getItem(dmKey(m)))}catch(e){}
   if(x&&typeof x==="object"){S=Object.assign(fresh(),x);["dAll","disc","qty","cq","off","pvOff","pvSec","img","on","col","scol","mo","pick","un"].forEach(k=>{if(!S[k]||typeof S[k]!=="object")S[k]={}});S.opt=Object.assign(fresh().opt,S.opt)}
   else{S=fresh();S.opt=Object.assign(fresh().opt,qopt);S.cqMig=1;S.pkMig=1;S.taxMig=1;resetQuote();S.payMode="Cash";markSaved()}
-  S.cur=null;if(m!=="q")loadPS();document.body.classList.toggle("dmdc",m==="dc");document.body.classList.toggle("dmpu",m==="pu");full()}
+  if(m!=="q"){S.cur=null;loadPS()}document.body.classList.toggle("dmdc",m==="dc");document.body.classList.toggle("dmpu",m==="pu");full()}
 function dmHead(){if(DM!=="q")loadPS();const t=document.querySelector("#ed h1.qt");if(t)t.textContent=DM==="dc"?(S.editDc?"Edit Direct Challan":"New Direct Challan"):DM==="pu"?"New Purchase Bill":"Royal Electricals Quotation";
   const l=$("qhNoL");if(l)l.textContent=DM==="dc"?"Challan No.":DM==="pu"?"Entry":"Quotation No.";
   if(DM==="pu"){const s=$("qhSup");if(s&&document.activeElement!==s){s.innerHTML=`<option value="">Choose supplier…</option><option value="_open">Opening stock (no supplier)</option>`+SUP.map(x=>`<option value="${esc(x.id)}">${esc(x.name)}</option>`).join("");s.value=S.sup||""}const bl=$("qhBill");if(bl&&document.activeElement!==bl)bl.value=S.bill||""}
