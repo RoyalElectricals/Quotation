@@ -814,12 +814,12 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
         <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
           <button class="btn" id="qvBack">← All quotations</button>
           <button class="btn" id="qvEdit">Edit</button>
-          <button class="btn" id="qvCopy">Copy as new</button>
+          
           <button class="btn wa" id="qvImg">Copy image for WhatsApp</button>
           <button class="btn pri" id="qvDl" disabled>Download PDF</button>
           <button class="btn" id="qvHtml" disabled>Download print file</button>
           <button class="del" id="qvDel">Delete</button>
-        </div>
+        <button class="btn sm" id="qvCopy" title="Makes a NEW quotation with a new number from this one" style="margin-left:auto;opacity:.75">⧉ Copy as new quotation</button></div>
       </div>
       <div class="attrow qvatt" id="qvAtt" hidden></div>
       <div class="paperwrap"><div class="paper" id="qvPaper"></div></div>
@@ -1885,12 +1885,12 @@ function renderSaved(){
   if(!dbx){$("svList").innerHTML=`<div class="empty">Saved quotations need you to be signed in.</div>`;return}
   if(!qLoaded){$("svList").innerHTML=`<div class="empty">Loading saved quotations…</div>`;return}
   if(!list.length){$("svList").innerHTML=`<div class="empty">${QUOTES.length?"No quotation matches.":"No quotation saved yet. Make one in Quote, then tap Save."}</div>`;return}
-  $("svList").innerHTML=`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Quotation No.</th><th>Date</th><th>Customer</th><th>Sections</th><th>Amount</th><th>Status</th><th>Created by</th><th>Created at</th><th></th></tr></thead><tbody>`+
+  $("svList").innerHTML=`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Quotation No.</th><th>Date</th><th>Customer</th><th>Amount</th><th>Status</th><th>Created by</th><th>Created at</th><th></th></tr></thead><tbody>`+
     list.map(x=>`<tr><td class="l"><button class="lnkb" data-v="${esc(x.id)}">${esc(x.no)}</button>${x.att&&x.att.length?`<small title="Attachments">📎 ${x.att.length}</small>`:""}</td><td class="l">${esc(x.date)}</td><td class="l">${esc(x.cust||"—")}${x.site?`<small>${esc(x.site)}</small>`:""}${x.mob?`<small>${esc(x.mob)}</small>`:""}</td>
-      <td class="l"><small style="margin:0">${esc((x.secs||[]).join(", "))}</small></td><td>${typeof x.amount==="number"?money(x.amount):"<small>compare</small>"}</td>
+      <td>${typeof x.amount==="number"?money(x.amount):"<small>compare</small>"}</td>
       <td class="l">${isDel(x)?`<span class="stsel stlock" style="--c:${STC.Delivered}" title="Delivered — locked">🔒 Delivered</span>`:`<select class="stsel" data-sq="${esc(x.id)}" style="--c:${STC[stOf(x)]}" aria-label="Status of ${esc(x.no)}">${STATUSES.map(([s],i)=>{const ci=STATUSES.findIndex(([y])=>y===stOf(x));return `<option ${s===stOf(x)?"selected":""} ${i<ci&&!(s==="Draft"&&isAdm())?"disabled":""}>${esc(s)}</option>`}).join("")}</select>`}<small>${x.statusAt?`${esc(daysAgo(x.statusAt))}${x.statusBy?" · "+esc(nameOf(x.statusBy)):""}`:"since "+esc(daysAgo(x.createdAt)||"—")}</small>${stOf(x)==="Delivered"||(x.dAtt&&x.dAtt.length)?dlvBtn(x):""}</td>
       <td class="l">${esc(nameOf(x.createdBy))}${x.updatedAt?`<small>upd. ${esc(nameOf(x.updatedBy))}</small>`:""}</td><td class="l">${esc(fmtTs(x.createdAt))}</td>
-      <td class="acts"><button class="btn sm" data-v="${esc(x.id)}">View</button><button class="btn sm" data-e="${esc(x.id)}">${canModify(x)?"Edit":"Open"}</button><button class="btn sm" data-c="${esc(x.id)}">Copy as new</button>${LED.some(e=>e.quoteId===x.id&&e.type==="sale")?`<span class="inl">In ledger ✓</span>`:typeof x.amount==="number"?`<button class="btn sm" data-g="${esc(x.id)}">Add to ledger</button>`:""}${canEd&&!isDel(x)?`<button class="del" data-x="${esc(x.id)}">Delete</button>`:""}</td></tr>`).join("")+`</tbody></table></div></div>`;
+      <td class="acts"><button class="btn sm" data-v="${esc(x.id)}">View</button><button class="btn sm" data-e="${esc(x.id)}">${canModify(x)?"Edit":"Open"}</button>${LED.some(e=>e.quoteId===x.id&&e.type==="sale")?`<span class="inl">In ledger ✓</span>`:typeof x.amount==="number"?`<button class="btn sm" data-g="${esc(x.id)}">Add to ledger</button>`:""}${canEd&&!isDel(x)?`<button class="del" data-x="${esc(x.id)}">Delete</button>`:""}</td></tr>`).join("")+`</tbody></table></div></div>`;
 }
 $("sv").addEventListener("input",e=>{if(e.target.id==="svQ"){sq=e.target.value;renderSaved()}});
 $("sv").addEventListener("change",e=>{if(e.target.dataset.sq){e.target.style.setProperty("--c",STC[e.target.value]);setStatus(e.target.dataset.sq,e.target.value);return}if(e.target.id==="svSt"){sst=e.target.value;renderSaved()}else if(e.target.id==="svFy"){sfy=e.target.value;renderSaved()}else if(e.target.id==="svBy"){sby=e.target.value;renderSaved()}});
@@ -1915,7 +1915,7 @@ function renderQv(){dlvRender();const q=vid&&QMAP[vid];
   $("qvDl").disabled=$("qvHtml").disabled=!dl}
 $("qv").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const q=vid&&QMAP[vid];
   if(b.id==="qvBack"){location.hash="saved";return}if(!q)return;
-  if(b.id==="qvEdit")loadQuote(q,false);else if(b.id==="qvCopy")loadQuote(q,true);
+  if(b.id==="qvEdit")loadQuote(q,false);else if(b.id==="qvCopy"){if(!armed(b))return;loadQuote(q,true)}
   else if(b.id==="qvDl")pdfOut(q.rep,infoOf(q),b);else if(b.id==="qvHtml")htmlOut(q.rep,infoOf(q));
   else if(b.id==="qvDel"){if(isDel(q))return;if(!armed(b))return;try{await dbx.doc("quotes/"+q.id).delete();if(S.cur===q.id){S.cur=null;save()}toast("Quotation deleted");location.hash="saved"}catch(err){toast("Could not delete")}}});
 
