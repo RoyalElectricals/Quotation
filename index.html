@@ -1821,8 +1821,8 @@ async function saveAndBlank(asNew){const q=await saveQuote(asNew);if(!q)return;b
 $("qhDate").addEventListener("change",e=>{{const y=+String(e.target.value).slice(0,4);if(e.target.value&&(y<2000||y>2100)){toast("Check the year — "+y+" is not right (type all 4 digits, e.g. 2026)");e.target.value=S.dateY||"";return}}S.dateY=e.target.value;S.date=S.dateY?fmtD(S.dateY):"";save();applySteps();renderSbar();if(S.dateY&&!S.cust)setTimeout(()=>$("qhCust").focus(),50)});
 $("qhToday").onclick=()=>{S.dateY=ymd();S.date=fmtD(S.dateY);$("qhDate").value=S.dateY;save();applySteps();renderSbar();if(!S.cust)$("qhCust").focus()};
 let lvTarget=null,lvSkip=false,curPg="q",meReady=false;
-function askLeave(go){const q=curQ(),d=isDirty();$("lvS").textContent=(q?(d?q.no+" has changes that are not saved.":q.no+" is saved."):"This quotation is not saved yet.")+(d||!q?" Save it, or discard it?":" Close it?")+" The quotation page will be blank for the next one.";
-  $("lvSave").textContent=d||!q?"Save & continue":"Close & continue";$("lvDiscard").hidden=!(d||!q);lvTarget=go;$("lv").hidden=false}
+function askLeave(go){const q=curQ(),d=isDirty();$("lvS").textContent=(q?(d?q.no+" has changes that are not saved.":q.no+" is saved."):"This quotation is not saved yet.")+(q&&d?" Update it, or discard the changes (the saved copy stays as it was)?":d||!q?" Save it, or discard it?":" Close it?")+" The quotation page will be blank for the next one.";
+  $("lvSave").textContent=q&&d?"Update & continue":d||!q?"Save & continue":"Close & continue";$("lvDiscard").hidden=false;$("lvDiscard").textContent=q?(d?"Discard changes":"Discard & continue"):"Discard";lvTarget=go;$("lv").hidden=false}
 function blankQuote(){resetQuote();markSaved()}
 $("lvStay").onclick=()=>{$("lv").hidden=true;lvTarget=null};
 $("lvDiscard").onclick=()=>{const go=lvTarget;$("lv").hidden=true;lvTarget=null;blankQuote();if(go)go();else full()};
