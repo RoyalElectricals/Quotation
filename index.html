@@ -380,6 +380,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .gstg{grid-template-columns:repeat(5,minmax(0,1fr));margin-bottom:14px}@media(max-width:700px){.gstg{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .gcell .btn,.gcell .lnkb{margin:2px 6px 2px 0}.gask{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:4px;font-size:12px;color:#475569}.gask .btn{margin:0}.gcell{min-width:250px}.gform{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.gform #gNo{width:130px}.gform #gDt{width:140px}.gd1{display:flex;align-items:center;flex-wrap:wrap;gap:2px 0;font-size:13px}.gbill b{font-weight:700;color:#0f2742}.gd2{font-size:12px;color:#64748b;margin-top:1px}.gd2 b{font-weight:600;color:#334155}.gd2 .lnkb{font-size:12px;margin:0 0 0 4px}
 .lgst{display:block;font-size:11.5px;font-weight:600;margin-top:2px}.lgst.ok{color:#15803d}.lgst.pend{color:#b45309}.pgst{display:block;font-size:10.5px;color:#444;margin-top:1px;white-space:normal;line-height:1.25}
+.dqcard{border:1.5px solid #f59e0b;background:#fffaf0;border-radius:14px;padding:12px 14px;margin:0 0 14px}.dqh small{display:block;color:#7c5a12;margin-top:2px}.dql{display:flex;flex-direction:column;gap:6px;margin-top:10px;max-height:360px;overflow:auto}.dqr{display:flex;gap:10px;align-items:center;justify-content:space-between;background:#fff;border:1px solid #f3e3c0;border-radius:10px;padding:7px 10px}.dqr.old{border-color:#f59e0b}.dqm small{display:block;color:#64748b;font-size:12px}.dqm em{color:#b45309;font-style:normal;font-weight:600}.dqm em.ok{color:#15803d}.dqa{display:flex;gap:6px;flex-shrink:0}
 .gcell small{display:block;color:#64748b}.gform input{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #c8d2de;border-radius:8px}.stat.warn b{color:#b45309}
 .hacts{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .bulkb{display:contents}#bkTbl tr.skip td{color:#888}#bkTbl tr.err td{color:#b42318}#bkTbl small{color:#7c3aed;font-weight:700}
@@ -1600,7 +1601,7 @@ async function names(ids){ids=ids.filter(Boolean);if(usr&&ids.length){try{const 
 const EM={};
 function gstPendCount(){const pend=g=>g&&g.need&&!g.done;return QUOTES.filter(q=>isDel(q)&&pend(q.gstb)).length+CHL.filter(x=>pend(x.gstb)).length}
 function gstBadge(){const n=gstPendCount(),b=$("navSaB"),a=$("mAb");if(b){b.hidden=!n;b.textContent=n}if(a){a.hidden=!n;a.textContent=n}}
-function redrawViews(){try{renderMe();if(isAdm()||canGst())loadX();gstBadge()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
+function redrawViews(){try{renderMe();if(isAdm()||canGst())loadX();gstBadge();if(hrLoaded)taskBadge()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
 const fmtTs=t=>t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}):"—";
 function fyOf(d){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1,a=String(s%100).padStart(2,"0"),b=String((s+1)%100).padStart(2,"0");return{code:a+b,label:a+"-"+b}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -2268,7 +2269,9 @@ const isBoss=()=>!!ME.isOwner||!!(myStaff()&&["Super Admin","Admin & Owner"].inc
 const canBulk=()=>isAdm()||!!(myStaff()&&myStaff().bulk);
 const canCat=()=>isBoss()||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
-function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;
+function draftsFor(s){if(!s)return[];const u=uidsOf(s);return QUOTES.filter(q=>stOf(q)==="Draft"&&(s.draftAll||u.includes(q.createdBy))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
+function taskBadge(){const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length+draftsFor(me).length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;return a}
+function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const a=taskBadge();
   if(a&&!attWarned&&meReady){attWarned=true;const y=missedDays(1),td=dayState(ymd());setTimeout(()=>toast(y.length?`Attendance was not completed on ${fmtD(y[0].d)} (${y[0].m} of ${y[0].all} marked)`:`Today's attendance is pending — ${td.m} of ${td.all} marked`),5500)}}
 function loadHR(){if(!dbx||hrLoaded)return;hrLoaded=true;
   dbx.collection("staff").onSnapshot(s=>{STAFF=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(ROLES.indexOf(a.role)-ROLES.indexOf(b.role))||String(a.name).localeCompare(b.name));SMAP=Object.fromEntries(STAFF.map(x=>[x.id,x]));const first=!staffReady;staffReady=true;navRoles();redrawViews();accSync();if(first&&(location.hash==="#hr"||location.hash==="#backup"))route()},()=>{});
@@ -2303,6 +2306,7 @@ function renderStaff(){const el=$("uStaff");if(!el)return;const adm=isAdm()&&can
       <label class="f">Designation (on salary slip)<input id="sfDesig" maxlength="60" value="${esc(sEdit!=="new"&&SMAP[sEdit]?SMAP[sEdit].desig||"":"")}" placeholder="e.g. Accountant, Salesman"></label>
       <label class="f">Role<select id="sfRole">${ROLES.map(r=>`<option ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].role===r?"selected":""}>${esc(r)}</option>`).join("")}</select></label>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfPunch" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].punch?"checked":""}> Can punch attendance <span class="note" style="margin:0">(for a User: opens only the Punch attendance screen — no register, no salary)</span></label>
+      <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfDraft" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].draftAll?"checked":""}> Sees everyone's Draft quotations in Tasks <span class="note" style="margin:0">(to get them finalised)</span></label>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfGst" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].gstb?"checked":""}> Can mark GST bills done (Tally) <span class="note" style="margin:0">(Sale page → Mark done)</span></label>
       <label class="chk" style="grid-column:1/-1"><input type="checkbox" id="sfBulk" ${sEdit!=="new"&&SMAP[sEdit]&&SMAP[sEdit].bulk?"checked":""}> Can use Customer Directory Excel template <span class="note" style="margin:0">(Download Template / Upload Template — admins always can)</span></label>
       <div class="facts"><button class="btn pri" id="sfSave">Save</button><button class="btn" id="sfCancel">Cancel</button></div></div>`:""}
@@ -2314,10 +2318,10 @@ $("pgU").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.sadd){sEdit="new";renderStaff();$("sfName").focus();return}
   if(d.sed){sEdit=d.sed;renderStaff();return}
   if(b.id==="sfCancel"){sEdit=null;renderStaff();return}
-  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked,bulk=$("sfBulk").checked,gstb=$("sfGst").checked,desig=$("sfDesig").value.trim().slice(0,60);
+  if(b.id==="sfSave"){const name=$("sfName").value.trim().slice(0,60),email=$("sfMail").value.trim().toLowerCase().slice(0,120),role=ROLES.includes($("sfRole").value)?$("sfRole").value:"User",punch=$("sfPunch").checked,bulk=$("sfBulk").checked,gstb=$("sfGst").checked,draftAll=$("sfDraft").checked,desig=$("sfDesig").value.trim().slice(0,60);
     if(!name){toast("Enter the name");return}if(email&&!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)){toast("Check the e-mail address");return}
     if(email&&STAFF.some(s=>s.id!==sEdit&&(s.email||"").toLowerCase()===email)){toast("This e-mail is already used by another staff member");return}
-    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,bulk,gstb,desig,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
+    try{const id=sEdit==="new"?"s"+Date.now().toString(36):sEdit,{id:_x,...old}=SMAP[id]||{};await dbx.doc("staff/"+id).set({...old,name,email,role,punch,bulk,gstb,draftAll,desig,createdAt:old.createdAt||Date.now(),createdBy:old.createdBy||ME.id});sEdit=null;toast("Staff saved")}catch(err){toast("Only admins (Admin) can change staff")}return}
   if(d.sdel){if(!armed(b))return;try{await dbx.doc("staff/"+d.sdel).delete();toast("Removed")}catch(err){toast("Could not remove")}}});
 
 /* ---- My Work ---- */
@@ -2331,7 +2335,11 @@ function renderWork(){loadHR();askEmails();const adm=isAdm(),me=myStaff();
 function workTasks(s,adm){const mine=TASKS.filter(t=>t.to===s.id),today=ymd(),pen=mine.filter(t=>t.status!=="done"),done=mine.filter(t=>t.status==="done");
   const list=(wTF==="pending"?pen:wTF==="done"?done:mine).slice().sort((a,b)=>wTF==="done"?(b.doneAt||0)-(a.doneAt||0):(a.due||"9").localeCompare(b.due||"9")||(b.createdAt||0)-(a.createdAt||0));
   const pr={High:"#dc2626",Normal:"#2563eb",Low:"#6b7280"};
-  $("wBody").innerHTML=dailyCard(s)+`<div class="stats">${[["Pending",pen.length,"to do"],["Overdue",pen.filter(t=>t.due&&t.due<today).length,"past due date"],["Done",done.length,"completed"],["Done on time",done.length?Math.round(done.filter(t=>!t.due||ymd(t.doneAt)<=t.due).length*100/done.length)+"%":"—","of completed"]].map(([l,v,x])=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${x}</small></div>`).join("")}</div>
+  const dq=draftsFor(s),dcard=dq.length?`<div class="dqcard"><div class="dqh"><b>📝 Draft quotations to finalise (${dq.length})</b><small>${s.draftAll?"Everyone's drafts — follow up so they move to Final.":"Fill Qty and Rate, then move them to Final."} This stays here until each one leaves Draft.</small></div>
+      <div class="dql">${dq.map(q=>{const g=quoteGaps(q),age=Math.floor((Date.now()-(q.statusAt||q.createdAt||Date.now()))/864e5);return `<div class="dqr ${age>3?"old":""}"><div class="dqm"><b>${esc(q.no)}</b> · ${esc(q.cust||"—")}${q.site?` <small>${esc(q.site)}</small>`:""}
+        <small>${typeof q.amount==="number"?money(q.amount)+" · ":""}${age?age+" day"+(age>1?"s":""):"today"} in Draft${s.draftAll?" · by "+esc(nameOf(q.createdBy)):""}${g?` · <em>${esc(g)}</em>`:` · <em class="ok">ready to move to Final</em>`}</small></div>
+        <div class="dqa"><button class="btn sm" data-dqv="${esc(q.id)}">View</button>${canModify(q)?`<button class="btn sm pri" data-dqe="${esc(q.id)}">Edit</button>`:""}</div></div>`}).join("")}</div></div>`:"";
+  $("wBody").innerHTML=dailyCard(s)+dcard+`<div class="stats">${[["Pending",pen.length,"to do"],["Overdue",pen.filter(t=>t.due&&t.due<today).length,"past due date"],["Done",done.length,"completed"],["Done on time",done.length?Math.round(done.filter(t=>!t.due||ymd(t.doneAt)<=t.due).length*100/done.length)+"%":"—","of completed"]].map(([l,v,x])=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${x}</small></div>`).join("")}</div>
     <div class="tfbar"><div class="lvsw" style="flex-basis:auto"><button data-tf="pending" class="${wTF==="pending"?"on":""}">Pending (${pen.length})</button><button data-tf="done" class="${wTF==="done"?"on":""}">Done (${done.length})</button><button data-tf="all" class="${wTF==="all"?"on":""}">All (${mine.length})</button></div>
       ${adm?`<button class="btn pri" data-tnew="1">+ Assign task to ${esc(s.name)}</button>`:""}</div>
     ${adm&&tForm?`<div class="formcard"><h2>New task for ${esc(s.name)}</h2><label class="f" style="grid-column:1/-1">Task *<input id="tfT" maxlength="140" placeholder="e.g. Follow up Sir Syed Residency quotation"></label>
@@ -2359,7 +2367,7 @@ function workAtt(s){const ym=wMon||ymNow();wMon=ym;const n=daysIn(ym),d=(ATTN[s.
     <div class="cal"><div class="cwk">${["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].map(x=>`<span>${x}</span>`).join("")}</div><div class="cgrid">${cells}</div></div>
     <p class="note">${Object.entries(AST).map(([k,[l,col]])=>`<b style="color:${col}">${k}</b> ${l}`).join(" · ")} · Attendance is punched by the admin.</p>`}
 $("pgW").addEventListener("change",e=>{if(e.target.id==="wWho"){wWho=e.target.value;tForm=false;renderWork()}else if(e.target.id==="wMon"){wMon=e.target.value||ymNow();renderWork()}});
-$("pgW").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
+$("pgW").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;if(d.dqv){vid=d.dqv;location.hash="quote";return}if(d.dqe){const q=QMAP[d.dqe];if(q)loadQuote(q,false);return}
   if(d.wt){wTab=d.wt;renderWork();return}if(d.tf){wTF=d.tf;renderWork();return}if(d.wp){wPer=d.wp;renderWork();return}
   if(d.tnew){tForm=true;renderWork();$("tfT").focus();return}if(b.id==="tfCancel"){tForm=false;renderWork();return}
   if(b.id==="tfSave"){const title=$("tfT").value.trim().slice(0,140);if(!title){toast("Write the task");return}
