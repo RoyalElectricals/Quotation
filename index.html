@@ -2259,9 +2259,9 @@ const myStaff=()=>STAFF.find(s=>s.email&&s.email.toLowerCase()===myEmail())||nul
 const isAdm=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role!=="User");
 const canPunch=()=>isAdm()||!!(myStaff()&&myStaff().punch);
 const canGst=()=>!!(myStaff()&&myStaff().gstb);
-const isBoss=()=>!!ME.isOwner||!!(myStaff()&&myStaff().role==="Super Admin");
+const isBoss=()=>!!ME.isOwner||!!(myStaff()&&["Super Admin","Admin & Owner"].includes(myStaff().role));
 const canBulk=()=>isAdm()||!!(myStaff()&&myStaff().bulk);
-const canCat=()=>!!ME.isOwner||(isAdm()&&!!canEd);
+const canCat=()=>isBoss()||(isAdm()&&!!canEd);
 const ymNow=()=>ymd().slice(0,7);
 function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;
   if(a&&!attWarned&&meReady){attWarned=true;const y=missedDays(1),td=dayState(ymd());setTimeout(()=>toast(y.length?`Attendance was not completed on ${fmtD(y[0].d)} (${y[0].m} of ${y[0].all} marked)`:`Today's attendance is pending — ${td.m} of ${td.all} marked`),5500)}}
@@ -2478,7 +2478,7 @@ function renderBackup(){if(!isAdm()){$("bBody").innerHTML=`<div class="empty">Ad
     <h2 class="lh2">Restore from a backup</h2><div class="bkcard"><p style="margin-top:0">Choose a full backup (.json) — or the photos restore file from inside the ZIP. Nothing is deleted: <b>Add back missing</b> only brings back records that are no longer here; <b>Overwrite</b> also replaces current records with the backup copy.</p>
       <label class="btn"${!canEd?" aria-disabled=\"true\"":""}>Choose backup file…<input type="file" id="bkIn" accept=".json,application/json" hidden ${!canEd?"disabled":""}></label>
       <div id="bkPrev">${bkFile?bkPrevHTML():""}</div></div>
-    ${ME.isOwner?`<h2 class="lh2" style="color:#b91c1c">Reset — start fresh</h2><div class="bkcard rst" id="rstBox">${rstHTML()}</div>`:""}`}
+    ${isBoss()?`<h2 class="lh2" style="color:#b91c1c">Reset — start fresh</h2><div class="bkcard rst" id="rstBox">${rstHTML()}</div>`:""}`}
 /* ---------- owner-only reset: deletes vouchers + customer & supplier directories; items, MRP, staff, attendance, salary stay ---------- */
 const RST_COLL=[["quotes","Quotations"],["attach","Quotation photos (requirement slip / receiving copy)"],["ledger","Customer ledger (bills, payments, returns)"],["challans","Direct challans"],["sreturns","Sales returns"],["purchases","Purchase bills"],["preturns","Purchase returns"],["spay","Supplier payments"],["imprest","Imprest A/c & expenses"],["cashbook","Cash & Bank book entries (opening, transfers)"],["counters","Voucher numbering (starts again from 1)"],["customers","Customer Directory"],["groups","Customer groups"],["suppliers","Supplier Directory"]];
 let RST={cnt:null,busy:false,msg:""};
@@ -2491,7 +2491,7 @@ function rstHTML(){const c=RST.cnt;
    :`<button class="btn" data-rst="count" ${RST.busy?"disabled":""}>Check what will be deleted</button>`}
   ${RST.msg?`<p class="note" style="margin:8px 0 0"><b>${esc(RST.msg)}</b></p>`:""}`}
 const rstDraw=()=>{const b=$("rstBox");if(b)b.innerHTML=rstHTML()};
-$("bBody").addEventListener("click",async e=>{const b=e.target.closest("[data-rst]");if(!b||!ME.isOwner)return;const k=b.dataset.rst;
+$("bBody").addEventListener("click",async e=>{const b=e.target.closest("[data-rst]");if(!b||!isBoss())return;const k=b.dataset.rst;
   if(k==="cancel"){RST={cnt:null,busy:false,msg:""};rstDraw();return}
   if(k==="count"){RST.busy=true;RST.msg="Counting…";rstDraw();const c={};try{for(const [n] of RST_COLL)c[n]=(await dbx.collection(n).get()).docs.length;RST.cnt=c;RST.msg=""}catch(err){RST.msg="Could not read the records — check the internet"}RST.busy=false;rstDraw();return}
   if(k==="go"){if(String($("rstIn").value||"").trim()!=="RESET"){toast("Type RESET in capitals to confirm");$("rstIn").focus();return}
