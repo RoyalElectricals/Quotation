@@ -385,6 +385,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .ptbar{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-bottom:12px}.ptbar label{display:flex;gap:6px;align-items:center;font-weight:600}.ptbar input{font:inherit;padding:6px 8px;border:1px solid #c8d2de;border-radius:8px}.ptbar .btn{margin-left:auto}
 .ptme{display:flex;gap:14px;align-items:baseline;background:#12355a;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px}.ptme b{font-size:28px}.ptme small{opacity:.8}
 .ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
+.wmv{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:#ecfeff;border:1px solid #99f6e4;border-radius:12px;padding:8px 12px;margin:0 0 10px;font-size:13px}
 .ptex{display:flex;flex-wrap:wrap;gap:6px 18px}.pttab{font-size:13px}
 .ptrl{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:6px 16px}.ptr{display:flex;gap:8px;align-items:center;font-size:13px}.ptr span{flex:1}.ptr em{color:#b45309;font-style:normal;font-size:11px;font-weight:700}.ptr input[type=number]{width:64px;font:inherit;padding:4px 6px;border:1px solid #c8d2de;border-radius:7px}
 .gcell small{display:block;color:#64748b}.gform input{font:inherit;font-size:13px;padding:5px 7px;border:1px solid #c8d2de;border-radius:8px}.stat.warn b{color:#b45309}
@@ -756,7 +757,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
           <label class="f dmCu">Site / Address<input id="qhSite" data-k="site"></label>
           <label class="f dmPu"><span><b class="stp" id="st2p">2</b> Supplier *</span><select id="qhSup"></select></label>
           <label class="f dmPu">Supplier's bill / invoice no.<input id="qhBill" maxlength="40" placeholder="e.g. GT/1234"></label>
-          <label class="chk dmDc" style="grid-column:1/-1"><input type="checkbox" id="qhWalk"> Walk-in (counter) customer — don't add to Customer Directory, no ledger</label>
+          <label class="chk dmDc" style="grid-column:1/-1"><input type="checkbox" id="qhWalk"> Walk-in (counter) customer — keep in the separate Walk-in list (Directory &amp; Ledger), not in the main customer list</label>
         </div>
         <div class="attrow" id="attRow"><div class="atth"><b>📎 Attachments</b><span>Customer's requirement slip / WhatsApp image — kept with this quotation as proof (not printed)</span></div>
           <div class="attl" id="attList"></div>
@@ -846,7 +847,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
         <div class="facts"><button class="btn pri" id="cfSave">Save customer</button><button class="btn" id="cfCancel">Cancel</button></div></div>
       <div class="stats" id="cStats"></div>
       <p class="cstat" id="cStatus"></p>
-      <div class="tabs"><button id="tabC" class="on">Customers / Sites</button><button id="tabG">Groups / Builders</button></div>
+      <div class="tabs"><button id="tabC" class="on">Customers / Sites</button><button id="tabG">Groups / Builders</button><button id="tabW">Walk-in customers</button></div>
       <div class="svbar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg><input id="cQ" type="search" placeholder="Search name, group, mobile, address, GSTIN…" aria-label="Search customers"></label><select id="cGrpF" class="sel" aria-label="Filter by group"><option value="">All groups</option></select></div>
       <div id="cList"></div>
     </section>
@@ -854,7 +855,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       <div class="hrow"><div><h1>Customer Ledger</h1><p class="sub">Choose Individual or Group statement, then pick the customer or group.</p></div></div>
       <div class="stabs ltabs" role="tablist">
         <button class="stab" role="tab" id="lmI" data-lm="i" style="--b:#2563eb"><span class="sico"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-8 8-8s8 3.6 8 8"/></svg></span><span class="stt"><b>Individual Statement</b><small id="lmIs">One customer / site</small></span></button>
-        <button class="stab" role="tab" id="lmG" data-lm="g" style="--b:#7c3aed"><span class="sico"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M12.5 14.4c1.1-.3 2.6-.4 4-.4 3.3 0 5.5 2.7 5.5 6"/></svg></span><span class="stt"><b>Group Statement</b><small id="lmGs">All sites of a builder</small></span></button></div>
+        <button class="stab" role="tab" id="lmG" data-lm="g" style="--b:#7c3aed"><span class="sico"><svg viewBox="0 0 24 24"><circle cx="8" cy="9" r="3.2"/><circle cx="16.5" cy="9" r="3.2"/><path d="M2 20c0-3.3 2.7-6 6-6s6 2.7 6 6M12.5 14.4c1.1-.3 2.6-.4 4-.4 3.3 0 5.5 2.7 5.5 6"/></svg></span><span class="stt"><b>Group Statement</b><small id="lmGs">All sites of a builder</small></span></button><button class="stab" role="tab" id="lmW" data-lm="w" style="--b:#0d9488"><span class="sico"><svg viewBox="0 0 24 24"><path d="M4 10h16l-1.5-5h-13z"/><path d="M5 10v10h14V10M9 20v-5h6v5"/></svg></span><span class="stt"><b>Walk-in</b><small id="lmWs">Counter customers</small></span></button></div>
       <div class="svbar lsbar"><label class="lsel" id="lCustL"><span>Customer / Site</span><select id="lCust" class="sel" aria-label="Customer / site"><option value="">Choose customer / site…</option></select></label>
         <label class="lsel" id="lGrpL" hidden><span>Group / Builder</span><select id="lGrp" class="sel" aria-label="Group / builder"><option value="">Choose group / builder…</option></select></label></div>
       <div id="lHead"></div>
@@ -1840,10 +1841,10 @@ $("qhead").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)ret
 let dropIx=-1;
 function dropList(){const t=$("qhCust").value.trim().toLowerCase();return CUST.filter(c=>!t||[c.name,c.mob,grpOf(c),c.addr].join(" ").toLowerCase().includes(t)).slice(0,40)}
 function showDrop(){const el=$("custDrop"),L=dropList();dropIx=-1;
-  el.innerHTML=(!cLoaded?`<span class="cempty">Loading customers…</span>`:L.length?L.map((c,i)=>`<button type="button" class="copt" data-cp="${esc(c.id)}" role="option"><b>${esc(c.name)}</b><small>${esc([grpOf(c),c.mob,c.addr].filter(Boolean).join(" · ")||"No details")}</small></button>`).join(""):`<span class="cempty">${CUST.length?"No customer matches.":"No customers yet."}</span>`)+`<button type="button" class="copt cnew" data-cnew="1">+ New customer${$("qhCust").value.trim()?" “"+esc($("qhCust").value.trim())+"”":""}</button>`;
+  el.innerHTML=(!cLoaded?`<span class="cempty">Loading customers…</span>`:L.length?L.map((c,i)=>`<button type="button" class="copt" data-cp="${esc(c.id)}" role="option"><b>${esc(c.name)}</b><small>${esc([c.walk?"Walk-in":"",grpOf(c),c.mob,c.addr].filter(Boolean).join(" · ")||"No details")}</small></button>`).join(""):`<span class="cempty">${CUST.length?"No customer matches.":"No customers yet."}</span>`)+`<button type="button" class="copt cnew" data-cnew="1">+ New customer${$("qhCust").value.trim()?" “"+esc($("qhCust").value.trim())+"”":""}</button>`;
   el.hidden=false;$("qhCust").setAttribute("aria-expanded","true")}
 function hideDrop(){$("custDrop").hidden=true;$("qhCust").setAttribute("aria-expanded","false")}
-function pickCust(id){const c=CMAP[id];if(!c)return;S.cust=c.name;S.mob=c.mob||"";S.site=c.addr||"";S.grp=grpOf(c);save();hideDrop();$("qhCust").value=c.name;syncQHead();applySteps();renderSbar()}
+function pickCust(id){const c=CMAP[id];if(!c)return;if(DM==="dc")S.walk=!!c.walk;S.cust=c.name;S.mob=c.mob||"";S.site=c.addr||"";S.grp=grpOf(c);save();hideDrop();$("qhCust").value=c.name;syncQHead();applySteps();renderSbar()}
 $("qhCust").addEventListener("focus",showDrop);$("qhCust").addEventListener("click",showDrop);
 $("qhCust").addEventListener("blur",()=>setTimeout(hideDrop,180));
 $("qhCust").addEventListener("keydown",e=>{const el=$("custDrop");if(el.hidden)return;const opts=[...el.querySelectorAll(".copt")];if(!opts.length)return;
@@ -1947,15 +1948,16 @@ const wErr=e=>toast(e&&e.code==="invalid_argument"?"Your access cannot save — 
 function custStats(id){let dr=0,cr=0;LED.forEach(e=>{if(e.custId!==id)return;if(e.type==="sale")dr+=e.amount;else cr+=e.amount});return{dr,cr,bal:dr-cr}}
 const custName=id=>CMAP[id]?CMAP[id].name:"(deleted customer)";
 const quotesOf=c=>QUOTES.filter(q=>q.custId===c.id||(!q.custId&&(q.cust||"").trim().toLowerCase()===c.name.trim().toLowerCase()));
-async function ensureCustomer(name,mob,addr,grp){name=(name||"").trim();if(!name)return null;
-  const c=CUST.find(x=>x.name.trim().toLowerCase()===name.toLowerCase()&&(!mob||!x.mob||x.mob===mob));if(c)return c.id;
+async function ensureCustomer(name,mob,addr,grp,walk){name=(name||"").trim();if(!name)return null;
+  const same=x=>x.name.trim().toLowerCase()===name.toLowerCase()&&(!mob||!x.mob||x.mob===mob);
+  const c=walk?(CUST.find(x=>x.walk&&same(x))||CUST.find(x=>!x.walk&&same(x)&&mob&&x.mob===mob)):(CUST.find(x=>!x.walk&&same(x))||CUST.find(same));if(c)return c.id;
   if(!dbx||!ME.id)return null;const ref=dbx.collection("customers").doc();
-  const gid=grp?await ensureGroup(grp):"";
-  await ref.set({name,mob:mob||"",addr:addr||"",groupId:gid,group:gid?(grp||"").trim().slice(0,80):"",gst:"",note:"",createdBy:ME.id,createdAt:Date.now()});return ref.id}
+  const gid=grp&&!walk?await ensureGroup(grp):"";
+  await ref.set({name,mob:mob||"",addr:addr||"",groupId:walk?"":gid,group:!walk&&gid?(grp||"").trim().slice(0,80):"",gst:"",note:"",...(walk?{walk:true}:{}),createdBy:ME.id,createdAt:Date.now()});return ref.id}
 function fillCustSelects(){
   const opts=CUST.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${grpOf(c)?" ("+esc(grpOf(c))+")":""}${c.mob?" · "+esc(c.mob):""}</option>`).join("");
   const lab=c=>esc(c.name)+(grpOf(c)?" ("+esc(grpOf(c))+")":"")+(c.mob?" · "+esc(c.mob):"");
-  const lc=$("lCust");if(lc){lc.innerHTML='<option value="">Choose customer / site…</option>'+CUST.map(c=>`<option value="${esc(c.id)}">${lab(c)}</option>`).join("")}
+  const lc=$("lCust");if(lc)lc.dataset.m="";
   const lg=$("lGrp");if(lg){lg.innerHTML='<option value="">Choose group / builder…</option>'+groupList().map(g=>`<option value="${esc(g)}">${esc(g)}</option>`).join("")}
   [["pfCust",'<option value="">Choose customer…</option>'],["pfFCust",'<option value="">All customers</option>']].forEach(([id,first])=>{const el=$(id);if(!el)return;const v=el.value;el.innerHTML=first+opts;if(v&&CMAP[v])el.value=v});
   syncLsel();
@@ -1991,11 +1993,12 @@ function openCForm(c,gid){cEdit=c?c.id:null;$("cForm").hidden=false;$("cfTitle")
   const g=c?(c.groupId&&GMAP[c.groupId]?GMAP[c.groupId]:gByName(c.group)):null;$("cfGrp").value=gid||(g?g.id:"");$("cfName").focus();$("cForm").scrollIntoView({behavior:"smooth",block:"center"})}
 function renderCustomers(){$("bulkBar").hidden=!canBulk();
   syncLegacyGroups();
-  $("tabG").classList.toggle("on",ctab==="g");$("tabC").classList.toggle("on",ctab==="c");$("tabG").textContent=`Groups / Builders (${GRP.length})`;$("tabC").textContent=`Customers / Sites (${CUST.length})`;
+  const REG=CUST.filter(c=>!c.walk),WLK=CUST.filter(c=>c.walk);
+  $("tabG").classList.toggle("on",ctab==="g");$("tabC").classList.toggle("on",ctab==="c");$("tabW").classList.toggle("on",ctab==="w");$("tabG").textContent=`Groups / Builders (${GRP.length})`;$("tabC").textContent=`Customers / Sites (${REG.length})`;$("tabW").textContent=`Walk-in customers (${WLK.length})`;
   $("cGrpF").style.display=ctab==="c"?"":"none";$("cQ").placeholder=ctab==="g"?"Search group, contact, mobile…":"Search name, group, mobile, address, GSTIN…";
   const recv=CUST.reduce((a,c)=>a+Math.max(0,custStats(c.id).bal),0);
   const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
-  $("cStats").innerHTML=stat("Customers / Sites",CUST.length,CUST.filter(c=>grpOf(c)).length+" inside a group")+stat("Groups / Builders",GRP.length,"created")+stat("Total receivable",money(recv),"balance due from all")+stat("With balance due",CUST.filter(c=>custStats(c.id).bal>0.5).length,"customers / sites");
+  $("cStats").innerHTML=stat("Customers / Sites",REG.length,REG.filter(c=>grpOf(c)).length+" inside a group · "+WLK.length+" walk-in")+stat("Groups / Builders",GRP.length,"created")+stat("Total receivable",money(recv),"balance due from all")+stat("With balance due",CUST.filter(c=>custStats(c.id).bal>0.5).length,"customers / sites");
   $("cStatus").textContent=!dbx?"Not connected — please sign in.":bizErr?"Could not read the directory ("+bizErr+"). Reload the page; if it stays, tell Claude this message.":(cLoaded&&gLoaded)?`Live · ${GRP.length} groups and ${CUST.length} customers / sites loaded`:Date.now()-bizT0>9000?"Still waiting for the directory to load — check your connection, then reload.":"Loading the directory…";
   $("cStatus").className="cstat"+(bizErr||!dbx?" bad":"");
   if(!dbx){$("cList").innerHTML="";return}
@@ -2009,16 +2012,19 @@ function renderCustomers(){$("bulkBar").hidden=!canBulk();
         <td><button class="lnkb" data-gs="${esc(g.name)}">${n} site${n===1?"":"s"}</button></td><td class="${s.bal>0.5?"due":""}">${money(s.bal)}</td><td class="l">${esc(nameOf(g.createdBy))}<small>${esc(fmtTs(g.createdAt))}</small></td>
         <td class="acts"><button class="btn sm pri" data-ga="${esc(g.id)}">+ Add site</button><button class="btn sm" data-cg="${esc(g.name)}">Group ledger</button>${isAdm()?`<button class="btn sm" data-ge="${esc(g.id)}">Edit</button>`:""}${canEd?`<button class="del" data-gx="${esc(g.id)}">Delete</button>`:""}</td></tr>`}).join("")+`</tbody></table></div></div>`;return}
   const gf2=$("cGrpF").value,gl=groupList();$("cGrpF").innerHTML='<option value="">All groups</option><option value="-">No group</option>'+gl.map(g=>`<option value="${esc(g)}">${esc(g)} (${membersOf(g).length})</option>`).join("");$("cGrpF").value=gf2&&(gf2==="-"||gl.includes(gf2))?gf2:"";
-  const gsel=$("cGrpF").value,list=CUST.filter(c=>(!gsel||(gsel==="-"?!grpOf(c):grpOf(c)===gsel))&&(!t||[c.name,c.mob,c.addr,c.gst,grpOf(c)].join(" ").toLowerCase().includes(t)));
-  if(!list.length){$("cList").innerHTML=`<div class="empty">${CUST.length?"No customer matches.":"No customer yet. Tap “+ Add customer / site”, or save a quotation with a customer name — it is added here automatically."}</div>`;return}
-  $("cList").innerHTML=`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Customer / Site</th><th>Group</th><th>Mobile</th><th>Address</th><th>Quotations</th><th>Balance due</th><th>Added by</th><th></th></tr></thead><tbody>`+
+  const W=ctab==="w",gsel=W?"":$("cGrpF").value,cands=W?WLK:REG,mv=isAdm()?REG.filter(c=>!c.walk&&!quotesOf(c).length&&CHL.some(x=>x.custId===c.id)):[],list=cands.filter(c=>(!gsel||(gsel==="-"?!grpOf(c):grpOf(c)===gsel))&&(!t||[c.name,c.mob,c.addr,c.gst,grpOf(c)].join(" ").toLowerCase().includes(t)));
+  const wbar=W?`<p class="note">Counter customers from Direct Challans ticked <b>Walk-in</b>. They are kept here so the main list stays short. Their statements are under Customer Ledger → <b>Walk-in</b>.</p>`:mv.length?`<div class="wmv"><span>${mv.length} customer${mv.length>1?"s have":" has"} only Direct Challans and no quotation — probably walk-in.</span><button class="btn sm" data-cwall="1">Move ${mv.length} to Walk-in</button></div>`:"";
+  if(!list.length){$("cList").innerHTML=wbar+`<div class="empty">${W?"No walk-in customer yet.":REG.length?"No customer matches.":"No customer yet. Tap “+ Add customer / site”, or save a quotation with a customer name — it is added here automatically."}</div>`;return}
+  $("cList").innerHTML=wbar+`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Customer / Site</th><th>Group</th><th>Mobile</th><th>Address</th><th>Quotations</th><th>Balance due</th><th>Added by</th><th></th></tr></thead><tbody>`+
     list.map(c=>{const s=custStats(c.id),nq=quotesOf(c).length;return `<tr><td class="l"><b>${esc(c.name)}</b>${c.gst?`<small>GSTIN ${esc(c.gst)}</small>`:""}${c.note?`<small>${esc(c.note)}</small>`:""}</td><td class="l">${grpOf(c)?`<button class="lnkb" data-cg="${esc(grpOf(c))}">${esc(grpOf(c))}</button>`:"—"}</td><td class="l">${esc(c.mob||"—")}</td><td class="l"><small style="margin:0;color:var(--ink)">${esc(c.addr||"—")}</small></td>
       <td>${nq}</td><td class="${s.bal>0.5?"due":""}">${money(s.bal)}</td><td class="l">${esc(nameOf(c.createdBy))}<small>${esc(fmtTs(c.createdAt))}</small></td>
-      <td class="acts"><button class="btn sm" data-cl="${esc(c.id)}">Ledger</button><button class="btn sm" data-cn="${esc(c.id)}">New quotation</button>${isAdm()?`<button class="btn sm" data-ce="${esc(c.id)}">Edit</button>`:""}${canEd?`<button class="del" data-cx="${esc(c.id)}">Delete</button>`:""}</td></tr>`}).join("")+`</tbody></table></div></div>`}
+      <td class="acts"><button class="btn sm" data-cl="${esc(c.id)}">Ledger</button><button class="btn sm" data-cn="${esc(c.id)}">New quotation</button>${isAdm()?`<button class="btn sm" data-ce="${esc(c.id)}">Edit</button><button class="btn sm" data-cw="${esc(c.id)}" title="${c.walk?"Move to the main Customers list":"Move to the Walk-in list"}">${c.walk?"→ Customers":"→ Walk-in"}</button>`:""}${canEd?`<button class="del" data-cx="${esc(c.id)}">Delete</button>`:""}</td></tr>`}).join("")+`</tbody></table></div></div>`}
 $("pgC").addEventListener("input",e=>{if(e.target.id==="cQ"){cq=e.target.value;renderCustomers()}});
 $("pgC").addEventListener("change",e=>{if(e.target.id==="cGrpF")renderCustomers()});
 $("pgC").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
-  if(b.id==="tabG"||b.id==="tabC"){ctab=b.id==="tabG"?"g":"c";renderCustomers();return}
+  if(b.id==="tabG"||b.id==="tabC"||b.id==="tabW"){ctab=b.id==="tabG"?"g":b.id==="tabW"?"w":"c";renderCustomers();return}
+  if(d.cw){if(!isAdm())return;const c=CMAP[d.cw];if(!c)return;try{await dbx.doc("customers/"+c.id).update({walk:!c.walk});toast(c.name+(c.walk?" moved to Customers":" moved to Walk-in"))}catch(err){toast("Could not move")}return}
+  if(d.cwall){if(!isAdm()||!armed(b))return;const mv=CUST.filter(c=>!c.walk&&!quotesOf(c).length&&CHL.some(x=>x.custId===c.id));let n=0;for(const c of mv){try{await dbx.doc("customers/"+c.id).update({walk:true});n++}catch(err){}}toast(n+" moved to Walk-in");return}
   if(b.id==="gAddBtn"||b.id==="cfNewGrp")return openGForm(null);
   if(b.id==="cAddBtn")return openCForm(null);
   if(b.id==="gfCancel"){$("gForm").hidden=true;gEdit=null;return}
@@ -2055,9 +2061,12 @@ const isG=id=>typeof id==="string"&&id.startsWith("g:");
 const membersOf=g=>CUST.filter(c=>grpOf(c)===g);
 let lFrom="",lTo="",lView="run";
 let lMode="i",lKeep=false;
-function syncLsel(){const a=$("lCust"),g=$("lGrp");if(!a||!g)return;if(lcid)lMode=isG(lcid)?"g":"i";a.value=lcid&&!isG(lcid)?lcid:"";g.value=isG(lcid)?lcid.slice(2):"";
+function syncLsel(){const a=$("lCust"),g=$("lGrp");if(!a||!g)return;if(lcid)lMode=isG(lcid)?"g":CMAP[lcid]&&CMAP[lcid].walk?"w":"i";
+  {const W=lMode==="w",lab=c=>esc(c.name)+(grpOf(c)?" ("+esc(grpOf(c))+")":"")+(c.mob?" · "+esc(c.mob):"");if(a.dataset.m!==lMode+CUST.length){a.dataset.m=lMode+CUST.length;a.innerHTML=`<option value="">${W?"Choose walk-in customer…":"Choose customer / site…"}</option>`+CUST.filter(c=>!!c.walk===W).map(c=>`<option value="${esc(c.id)}">${lab(c)}</option>`).join("")}
+    $("lCustL").querySelector("span").textContent=W?"Walk-in customer":"Customer / Site";$("lmW").classList.toggle("on",W);$("lmW").setAttribute("aria-selected",W);$("lmWs").textContent=CUST.filter(c=>c.walk).length+" counter customers"}
+  a.value=lcid&&!isG(lcid)?lcid:"";g.value=isG(lcid)?lcid.slice(2):"";
   $("lmI").classList.toggle("on",lMode==="i");$("lmG").classList.toggle("on",lMode==="g");$("lmI").setAttribute("aria-selected",lMode==="i");$("lmG").setAttribute("aria-selected",lMode==="g");
-  $("lCustL").hidden=lMode!=="i";$("lGrpL").hidden=lMode!=="g";$("lmIs").textContent=CUST.length+(CUST.length===1?" customer / site":" customers / sites");$("lmGs").textContent=(n=>n+(n===1?" group / builder":" groups / builders"))(groupList().length)}
+  $("lCustL").hidden=lMode==="g";$("lGrpL").hidden=lMode!=="g";$("lmIs").textContent=(n=>n+(n===1?" customer / site":" customers / sites"))(CUST.filter(c=>!c.walk).length);$("lmGs").textContent=(n=>n+(n===1?" group / builder":" groups / builders"))(groupList().length)}
 /* one site's balance at the end of the chosen period */
 const siteClose=id=>{const p=periodRows(id);return p.rows.reduce((a,e)=>a+(e.type==="sale"?e.amount:-e.amount),p.open)};
 const sideData=cid=>{const pr=periodRows(cid),bills=pr.rows.filter(e=>e.type==="sale"),pays=pr.rows.filter(e=>e.type!=="sale");
@@ -2957,7 +2966,7 @@ $("dmPay").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 {const _rs=renderSbar;renderSbar=function(){_rs.apply(this,arguments);if(DM==="dc"){const s=$("dpSum");if(s)s.textContent=dpSumText()}}}
 /* open a saved direct challan in the editor (admins) — same number, ledger and stock are rewritten on save */
 function dcEdit(id){if(!canWrite())return;const x=CHL.find(y=>y.id===id);if(!x)return;
-  setDM("dc");resetQuote();S.walk=!x.custId;S.cust=x.cust||"";S.mob=x.mob||"";S.site=x.site||"";S.grp=x.grp||"";S.dateY=x.date;S.date=fmtD(x.date);
+  setDM("dc");resetQuote();S.walk=!x.custId||!!(CMAP[x.custId]&&CMAP[x.custId].walk);S.cust=x.cust||"";S.mob=x.mob||"";S.site=x.site||"";S.grp=x.grp||"";S.dateY=x.date;S.date=fmtD(x.date);
   S.frt=x.frt||"";S.dsc=x.dsc||"";S.gst=x.gst||"";S.tax=x.tax||"";S.mot=x.mot||"";S.motd=x.motd||"";S.rnd=x.rnd!==false;S.fd={};S.wcat={};
   let nf=0;(x.lines||[]).forEach(l=>{const it=ITM[l.item],sec=SER[l.ser];if(!it||!sec)return;S.on[l.ser]=true;setPick(l.ser,l.item,true);
     (S.qty[l.ser]||(S.qty[l.ser]={}))[l.item]=+l.qty||0;(S.un[l.ser]||(S.un[l.ser]={}))[l.item]=l.unit;if(+l.disc)(S.disc[l.ser]||(S.disc[l.ser]={}))[l.item]=+l.disc;
@@ -2984,7 +2993,7 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
   b.disabled=true;const now=Date.now(),by=ME.id;
   try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
       resetQuote();S.sup="";S.bill="";markSaved();toast("Purchase bill saved — stock and supplier ledger updated");location.hash="purchase";return}
-    let custId="";if(!S.walk){if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;
+    let custId="";if(S.walk){if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,"",true)||""}catch(e){custId=""}}}else{if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;
       else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}}
     const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),grp:c?grpOf(c)||"":S.grp||""};
     doc.pays=pays;{const og=ed&&ed.gstb||{};doc.gstb=S.gstNeed?{...og,need:true,done:!!og.done}:{need:false,done:false}}let id,cBy=by,cAt=now;
