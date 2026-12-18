@@ -1751,6 +1751,7 @@ async function saveQuote(asNew){
   if(canW===false){toast("Your access is view-only — ask the owner to make you a Contributor");return null}
   if(!S.dateY){toast("Step 1: choose the date first");$("qhDate").focus();return null}
   if(!S.cust||!S.cust.trim()){toast("Step 2: choose the customer first");$("qhCust").focus();return null}
+  {const c=curQ();if(c&&!canModify(c)&&!asNew){toast(c.no+" is Delivered and can’t be changed — discard the changes");return null}}
   const rep=buildRep();if(!rep.parts.length){toast("Nothing to save — select a series and enter Qty");return null}
   const sm=summaryR(rep),state=clean(Object.fromEntries(STATE_KEYS.map(k=>[k,S[k]])));
   const body={rep,state,att:(S.att||[]).slice(0,20),cust:S.cust||"",site:S.site||"",mob:S.mob||"",grp:S.grp||"",date:S.date||"",amount:sm.single?Math.round(sm.grand*100)/100:null,
@@ -1814,7 +1815,7 @@ function renderSbar(){const el=$("sbar");if(!el)return;renderExtras();const q=cu
   const g=gstP(),dirty=isDirty();
   const grand=quoteTotals().grand;fillTax();
   el.innerHTML=`<div class="sbt"><span>${n} item${n===1?"":"s"}${g?` · Tax ${g}%`:""}${(+S.frt||+S.dsc)?" · incl. freight / discount":""}</span><b>${money(grand)}</b><small>${q?esc(q.no)+(dirty?" · unsaved changes":" · saved"):dirty?"Not saved yet":"Nothing to save yet"}</small></div>
-    <div class="sbb">${DM!=="q"?`<button class="btn pri" data-sb="dmsave" ${stepOK().c?"":"disabled"}>${DM==="dc"&&S.editDc?"Update direct challan":"Save "+(DM==="dc"?"direct challan":"purchase bill")}</button>${DM==="dc"&&S.editDc?`<button class="btn" data-act="new">Cancel edit</button>`:""}`:`<button class="btn" data-sb="pv">Print / Preview</button>${q&&!canModify(q)?`<span class="lockn">🔒 ${esc(q.no)} can’t be changed (${isDel(q)?"Delivered":"made by "+esc(nameOf(q.createdBy))+" — only they or an admin can update it"}). Saving makes a <b>new</b> quotation.</span>`:""}<button class="btn pri" data-sb="save" ${stepOK().c?"":"disabled"}>${q&&canModify(q)?"Update quotation":q?"Save as new quotation":"Save quotation"}</button>`}</div>`}
+    <div class="sbb">${DM!=="q"?`<button class="btn pri" data-sb="dmsave" ${stepOK().c?"":"disabled"}>${DM==="dc"&&S.editDc?"Update direct challan":"Save "+(DM==="dc"?"direct challan":"purchase bill")}</button>${DM==="dc"&&S.editDc?`<button class="btn" data-act="new">Cancel edit</button>`:""}`:`<button class="btn" data-sb="pv">Print / Preview</button>${q&&!canModify(q)?`<span class="lockn">🔒 ${esc(q.no)} is Delivered — it can’t be changed. View or print only.</span><button class="btn" data-act="new">Close</button>`:`<button class="btn pri" data-sb="save" ${stepOK().c?"":"disabled"}>${q?"Update quotation":"Save quotation"}</button>`}`}</div>`}
 $("extras").addEventListener("click",e=>{const b=e.target.closest("[data-xc]");if(!b)return;
   if(b.dataset.xc==="f"){S.frt="";S.mot="";S.motd=""}else{S.dsc="";S.gst="";S.tax=""}save();document.activeElement&&document.activeElement.blur();renderExtras();renderSbar();toast(b.dataset.xc==="f"?"Freight & transport cleared":"Discount & tax cleared")});
 $("extras").addEventListener("input",e=>{const k=e.target.dataset.x;if(!k)return;S[k]=k==="rnd"?e.target.checked:String(e.target.value).slice(0,120);save();renderSbar()});
@@ -1824,7 +1825,7 @@ $("qhDate").addEventListener("change",e=>{{const y=+String(e.target.value).slice
 $("qhToday").onclick=()=>{S.dateY=ymd();S.date=fmtD(S.dateY);$("qhDate").value=S.dateY;save();applySteps();renderSbar();if(!S.cust)$("qhCust").focus()};
 let lvTarget=null,lvSkip=false,curPg="q",meReady=false;
 function askLeave(go){const q=curQ(),d=isDirty();$("lvS").textContent=(q?(d?q.no+" has changes that are not saved.":q.no+" is saved."):"This quotation is not saved yet.")+(q&&d?" Update it, or discard the changes (the saved copy stays as it was)?":d||!q?" Save it, or discard it?":" Close it?")+" The quotation page will be blank for the next one.";
-  $("lvSave").textContent=q&&d?"Update & continue":d||!q?"Save & continue":"Close & continue";$("lvDiscard").hidden=false;$("lvDiscard").textContent=q?(d?"Discard changes":"Discard & continue"):"Discard";lvTarget=go;$("lv").hidden=false}
+  $("lvSave").textContent=q&&d?"Update & continue":d||!q?"Save & continue":"Close & continue";$("lvDiscard").hidden=false;$("lvDiscard").textContent=q?(d?"Discard changes":"Discard & continue"):"Discard";lvTarget=go;if(q&&!canModify(q)){$("lvSave").textContent="Close & continue";$("lvSave").hidden=d;if(d)$("lvS").textContent=q.no+" is Delivered and can’t be changed. Discard the changes?"}else $("lvSave").hidden=false;$("lv").hidden=false}
 function blankQuote(){resetQuote();markSaved()}
 $("lvStay").onclick=()=>{$("lv").hidden=true;lvTarget=null};
 $("lvDiscard").onclick=()=>{const go=lvTarget;$("lv").hidden=true;lvTarget=null;blankQuote();if(go)go();else full()};
