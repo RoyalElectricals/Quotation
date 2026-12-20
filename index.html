@@ -757,6 +757,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
           <label class="f dmCu">Mobile<input id="qhMob" data-k="mob" inputmode="tel"></label>
           
           <label class="f dmCu">Site / Address<input id="qhSite" data-k="site"></label>
+          <label class="f dmCu">GST No. (GSTIN)<input id="qhGstin" data-k="cgst" maxlength="15" autocapitalize="characters" placeholder="e.g. 07ABCDE1234F1Z5"></label>
           <label class="f dmPu"><span><b class="stp" id="st2p">2</b> Supplier *</span><select id="qhSup"></select></label>
           <label class="f dmPu">Supplier's bill / invoice no.<input id="qhBill" maxlength="40" placeholder="e.g. GT/1234"></label>
           <label class="chk dmDc" style="grid-column:1/-1"><input type="checkbox" id="qhWalk"> Walk-in (counter) customer — keep in the separate Walk-in list (Directory &amp; Ledger), not in the main customer list</label>
@@ -1648,7 +1649,7 @@ const LOGO="data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAMCAgMCAgMDA
 const SHOP_DEF="326-BASEMENT MAIN ROAD\nJAMIA NAGAR, NEW DELHI\nGSTIN/UIN: 07AHIPA2838D1ZR\nState Name : Delhi, Code : 07\nMobile: 98181 96806";
 const shopTxt=()=>(S.shop||"").trim()||SHOP_DEF;
 function buildRep(){const {cols,parts}=report();
-  return{cols,opt:clean(S.opt),meta:{title:S.title,date:S.date,cust:S.cust,site:S.site,mob:S.mob||"",grp:S.grp||"",shop:shopTxt(),note:S.note,gst:gstP(),frt:+S.frt||0,dsc:+S.dsc||0,tax:+S.tax||0,mot:S.mot||"",motd:S.motd||"",rnd:S.rnd!==false},
+  return{cols,opt:clean(S.opt),meta:{title:S.title,date:S.date,cust:S.cust,site:S.site,mob:S.mob||"",cgst:S.cgst||"",grp:S.grp||"",shop:shopTxt(),note:S.note,gst:gstP(),frt:+S.frt||0,dsc:+S.dsc||0,tax:+S.tax||0,mot:S.mot||"",motd:S.motd||"",rnd:S.rnd!==false},
     parts:parts.map(({sec,cos,rows,best})=>({name:sec.name,cos:cos.map(c=>({id:c.id,name:c.name,date:c.date,color:c.color})),
       subs:sec.subs.map(sb=>({name:sb.name,rows:rows.filter(it=>it.sub===sb.id).map(it=>({id:it.id,desc:dsc(it),unit:unitOf(it,sec),hsn:it.hsn||"",
         c:Object.fromEntries(cos.map(c=>[c.id,has(c,it)&&picked(c,it)?{m:mrpU(c,it),d:dOf(c,it),q:qv(c,it),u:unOf(c,it),k:codeOf(c,it)}:null])),b:cos.filter(c=>best[c.id+"-"+it.id]).map(c=>c.id)}))})).filter(s=>s.rows.length)
@@ -1676,7 +1677,7 @@ function sheetHTML(rep,inf){
   const kv=(l,v)=>`<tr><td>${l}</td><td><b>${esc(v||"—")}</b></td></tr>`;
   let h=`<div class="wm" aria-hidden="true"></div><div class="ph"><div class="phl"><img class="lg" src="${LOGO}" alt="Royal Electricals"><div class="sd">${String(m.shop||SHOP_DEF).split("\n").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join(`<br>`)}</div>
     <div class="qm1"><span>Quotation No. <b>${esc(inf?inf.no:"Draft")}</b></span><span>Date <b>${esc(m.date||"—")}</b></span></div>${m.mot||m.motd?`<div class="qm1"><span>Mode of Transport <b>${esc([m.mot,m.motd].filter(Boolean).join(" — "))}</b></span></div>`:""}</div>
-    <div class="phrw"><div class="t2">${esc(m.title||"Quotation")}</div><div class="phr"><div class="ch">Customer details</div><table class="cmeta">${kv("Customer / Site Name",m.cust)}${m.grp?kv("Group",m.grp):""}${kv("Address",m.site)}${kv("Mobile Number",m.mob)}</table></div></div></div>`;
+    <div class="phrw"><div class="t2">${esc(m.title||"Quotation")}</div><div class="phr"><div class="ch">Customer details</div><table class="cmeta">${kv("Customer / Site Name",m.cust)}${m.grp?kv("Group",m.grp):""}${kv("Address",m.site)}${kv("Mobile Number",m.mob)}${m.cgst?kv("GSTIN",m.cgst):""}</table></div></div></div>`;
   if(!cols.length)return h+`<p>Select at least one column to show.</p>`;
   if(!parts.length)return h+`<p>Nothing to print yet${o.onlyQty?" — enter Qty for a selected series.":"."}</p>`;
   let n=0;
@@ -1755,11 +1756,11 @@ async function saveQuote(asNew){
   {const c=curQ();if(c&&!canModify(c)&&!asNew){toast(c.no+" is Delivered and can’t be changed — discard the changes");return null}}
   const rep=buildRep();if(!rep.parts.length){toast("Nothing to save — select a series and enter Qty");return null}
   const sm=summaryR(rep),state=clean(Object.fromEntries(STATE_KEYS.map(k=>[k,S[k]])));
-  const body={rep,state,att:(S.att||[]).slice(0,20),cust:S.cust||"",site:S.site||"",mob:S.mob||"",grp:S.grp||"",date:S.date||"",amount:sm.single?Math.round(sm.grand*100)/100:null,
+  const body={rep,state,att:(S.att||[]).slice(0,20),cust:S.cust||"",site:S.site||"",mob:S.mob||"",cgst:S.cgst||"",grp:S.grp||"",date:S.date||"",amount:sm.single?Math.round(sm.grand*100)/100:null,
     secs:rep.parts.map(p=>p.name),brands:rep.parts.flatMap(p=>p.cos.map(c=>c.name))};
   const cur=curQ();busy=true;
   try{
-    try{body.custId=S.cust?await ensureCustomer(S.cust,S.mob,S.site,S.grp):null}catch(e){body.custId=null}
+    try{body.custId=S.cust?await ensureCustomer(S.cust,S.mob,S.site,S.grp,false,S.cgst):null}catch(e){body.custId=null}
     const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":JSON.stringify(v??null);
     const pick=x=>({rep:x.rep,state:x.state,att:(x.att||[]).map(a=>a.id),cust:x.cust||"",site:x.site||"",mob:x.mob||"",date:x.date||""});
     if(cur&&!asNew&&canModify(cur)&&stable(pick(cur))===stable(pick(body))){markSaved();return cur}
@@ -1771,11 +1772,11 @@ async function saveQuote(asNew){
   }catch(e){toast(e&&e.code==="busy"?"Someone else is saving — try again in a moment":e&&e.code==="invalid_argument"?"Your access cannot save — ask the owner to make you a Contributor":e&&e.code==="quota_exceeded"?"Storage is full — delete old quotations":"Could not save — try again");return null}
   finally{busy=false;redrawViews()}
 }
-function resetQuote(){S.qOnly=false;S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
+function resetQuote(){S.qOnly=false;S.att=[];S.on={};S.bopen={};S.rnd=true;S.frt="";S.dsc="";S.tax="";S.gst="";S.mot="";S.motd="";S.secSel="";S.dAll={};S.disc={};S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.fd={};S.cust="";S.site="";S.mob="";S.cgst="";S.grp="";S.date="";S.dateY="";S.cur=null;S.savedSig="";save()}
 function newQuote(force){if(force!==true&&hasContent()){askLeave(()=>newQuote(true));return}resetQuote();S.payAmt="";S.pays=[];S.editDc=null;S.gstNeed=null;S.walk=false;S.sup="";S.bill="";markSaved();if(location.hash&&DM==="q"){lvSkip=true;location.hash=""}full();toast(DM==="q"?"New quotation started — choose the date first":"Form cleared — choose the date first")}
 function loadQuote(q,asCopy,quiet){if(!q||!q.state)return;if(DM!=="q")setDM("q");const st=q.state;S.mo={};S.pick={};S.un={};S.fd={};
   STATE_KEYS.forEach(k=>{if(st[k]&&typeof st[k]==="object")S[k]=clean(st[k])});S.opt=Object.assign(fresh().opt,S.opt);S.opt.cols=Object.assign(fresh().opt.cols,S.opt.cols);
-  const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
+  const m=q.rep.meta||{};S.title=str(m.title,80)||"Quotation";S.cust=str(q.cust,120);S.site=str(q.site,160);S.mob=str(q.mob,30);S.cgst=str(m.cgst||q.cgst,15);S.grp=str(m.grp,80);S.shop=str(m.shop,300)===SHOP_DEF?"":str(m.shop,300);S.note=str(m.note,600);S.gst=m.gst?String(m.gst):"";S.frt=m.frt?String(m.frt):"";S.dsc=m.dsc?String(m.dsc):"";S.tax=m.tax?String(m.tax):"";S.mot=str(m.mot,40);S.motd=str(m.motd,120);S.rnd=m.rnd===true;
   if(!st.pick){Object.entries(S.qty).forEach(([cid,r])=>Object.entries(r||{}).forEach(([iid,v])=>{if(+v>0)setPick(cid,iid,true)}))}
   S.att=asCopy?[]:(Array.isArray(q.att)?q.att.filter(a=>a&&typeof a.id==="string").slice(0,20):[]);
   S.date=asCopy?"":str(q.date,20);S.dateY=asCopy?"":parseDY(S.date);S.cur=asCopy?null:q.id;focusChosen();save();if(!asCopy)markSaved();
@@ -1788,7 +1789,7 @@ const hasContent=()=>!!(S.cust&&S.cust.trim())||!!(S.att&&S.att.length)||Object.
 const isDirty=()=>hasContent()&&sigNow()!==S.savedSig;
 const markSaved=()=>{S.savedSig=sigNow();save()};
 const stepOK=()=>({d:!!S.dateY,c:!!S.dateY&&(DM==="pu"?!!S.sup:!!(S.cust&&S.cust.trim()))});
-function applySteps(){const s=stepOK();{const x=$("qhSup");if(x)x.disabled=!s.d;const y=$("st2p");if(y)y.classList.toggle("ok",s.c)}$("qhCust").disabled=!s.d;$("qhNewC").disabled=!s.d;$("qhMob").disabled=!s.c;$("qhSite").disabled=!s.c;
+function applySteps(){const s=stepOK();{const x=$("qhSup");if(x)x.disabled=!s.d;const y=$("st2p");if(y)y.classList.toggle("ok",s.c)}$("qhCust").disabled=!s.d;$("qhNewC").disabled=!s.d;$("qhMob").disabled=!s.c;$("qhSite").disabled=!s.c;$("qhGstin").disabled=!s.c;
   $("st1").classList.toggle("ok",s.d);$("st2").classList.toggle("ok",s.c);$("ed").classList.toggle("lk",!s.c);
   $("lockmsg").textContent=!s.d?(DM==="pu"?"Step 1: choose the date. Supplier and items unlock after that.":"Step 1: choose the date. Customer and items unlock after that."):!s.c?(DM==="pu"?"Step 2: choose the supplier. Sections unlock after that.":"Step 2: choose the customer / site. Sections unlock after that."):!S.secSel?"Step 3: choose a section below, then pick the company and fill the items.":"";$("lockmsg").hidden=s.c&&!!S.secSel}
 const MOTS=["","By Road","Tempo","Truck","Pickup / Loader","Courier","Hand Delivery","Self Pickup","Other"];
@@ -1841,7 +1842,7 @@ function renderCur(){const el=$("cur");if(!el)return;const q=curQ();syncQHead();
 $("cur").addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;const k=a.dataset.act;
   if(k==="new")newQuote();else if(k==="save")saveQuote(false);else if(k==="saveNew")saveQuote(true)});
 $("pvSave").onclick=()=>saveQuote(false);
-$("qhead").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)return;S[k]=t.value.slice(0,k==="site"?300:120);setTimeout(()=>{applySteps();renderSbar()},0);
+$("qhead").addEventListener("input",e=>{const t=e.target,k=t.dataset.k;if(!k)return;if(k==="cgst"){const v=t.value.toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,15);if(v!==t.value)t.value=v}S[k]=t.value.slice(0,k==="site"?300:120);setTimeout(()=>{applySteps();renderSbar()},0);
   if(k==="cust"){const c=CUST.find(x=>x.name.toLowerCase()===t.value.trim().toLowerCase());S.grp=c?grpOf(c):"";showDrop()}save()});
 /* customer picker: our own list (the browser's suggestion list does not open inside this page) */
 let dropIx=-1;
@@ -1850,7 +1851,7 @@ function showDrop(){const el=$("custDrop"),L=dropList();dropIx=-1;
   el.innerHTML=(!cLoaded?`<span class="cempty">Loading customers…</span>`:L.length?L.map((c,i)=>`<button type="button" class="copt" data-cp="${esc(c.id)}" role="option"><b>${esc(c.name)}</b><small>${esc([c.walk?"Walk-in":"",grpOf(c),c.mob,c.addr].filter(Boolean).join(" · ")||"No details")}</small></button>`).join(""):`<span class="cempty">${CUST.length?"No customer matches.":"No customers yet."}</span>`)+`<button type="button" class="copt cnew" data-cnew="1">+ New customer${$("qhCust").value.trim()?" “"+esc($("qhCust").value.trim())+"”":""}</button>`;
   el.hidden=false;$("qhCust").setAttribute("aria-expanded","true")}
 function hideDrop(){$("custDrop").hidden=true;$("qhCust").setAttribute("aria-expanded","false")}
-function pickCust(id){const c=CMAP[id];if(!c)return;if(DM==="dc")S.walk=!!c.walk;S.cust=c.name;S.mob=c.mob||"";S.site=c.addr||"";S.grp=grpOf(c);save();hideDrop();$("qhCust").value=c.name;syncQHead();applySteps();renderSbar()}
+function pickCust(id){const c=CMAP[id];if(!c)return;if(DM==="dc")S.walk=!!c.walk;S.cust=c.name;S.mob=c.mob||"";S.site=c.addr||"";S.cgst=c.gst||"";S.grp=grpOf(c);save();hideDrop();$("qhCust").value=c.name;syncQHead();applySteps();renderSbar()}
 $("qhCust").addEventListener("focus",showDrop);$("qhCust").addEventListener("click",showDrop);
 $("qhCust").addEventListener("blur",()=>setTimeout(hideDrop,180));
 $("qhCust").addEventListener("keydown",e=>{const el=$("custDrop");if(el.hidden)return;const opts=[...el.querySelectorAll(".copt")];if(!opts.length)return;
@@ -1954,12 +1955,12 @@ const wErr=e=>toast(e&&e.code==="invalid_argument"?"Your access cannot save — 
 function custStats(id){let dr=0,cr=0;LED.forEach(e=>{if(e.custId!==id)return;if(e.type==="sale")dr+=e.amount;else cr+=e.amount});return{dr,cr,bal:dr-cr}}
 const custName=id=>CMAP[id]?CMAP[id].name:"(deleted customer)";
 const quotesOf=c=>QUOTES.filter(q=>q.custId===c.id||(!q.custId&&(q.cust||"").trim().toLowerCase()===c.name.trim().toLowerCase()));
-async function ensureCustomer(name,mob,addr,grp,walk){name=(name||"").trim();if(!name)return null;
+async function ensureCustomer(name,mob,addr,grp,walk,gstin){name=(name||"").trim();if(!name)return null;
   const same=x=>x.name.trim().toLowerCase()===name.toLowerCase()&&(!mob||!x.mob||x.mob===mob);
   const c=walk?(CUST.find(x=>x.walk&&same(x))||CUST.find(x=>!x.walk&&same(x)&&mob&&x.mob===mob)):(CUST.find(x=>!x.walk&&same(x))||CUST.find(same));if(c)return c.id;
   if(!dbx||!ME.id)return null;const ref=dbx.collection("customers").doc();
   const gid=grp&&!walk?await ensureGroup(grp):"";
-  await ref.set({name,mob:mob||"",addr:addr||"",groupId:walk?"":gid,group:!walk&&gid?(grp||"").trim().slice(0,80):"",gst:"",note:"",...(walk?{walk:true}:{}),createdBy:ME.id,createdAt:Date.now()});return ref.id}
+  await ref.set({name,mob:mob||"",addr:addr||"",groupId:walk?"":gid,group:!walk&&gid?(grp||"").trim().slice(0,80):"",gst:String(gstin||"").slice(0,20),note:"",...(walk?{walk:true}:{}),createdBy:ME.id,createdAt:Date.now()});return ref.id}
 function fillCustSelects(){
   const opts=CUST.map(c=>`<option value="${esc(c.id)}">${esc(c.name)}${grpOf(c)?" ("+esc(grpOf(c))+")":""}${c.mob?" · "+esc(c.mob):""}</option>`).join("");
   const lab=c=>esc(c.name)+(grpOf(c)?" ("+esc(grpOf(c))+")":"")+(c.mob?" · "+esc(c.mob):"");
@@ -2065,7 +2066,7 @@ $("pgC").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(d.ce){if(!isAdm()){toast("Only admins can edit customers");return}return openCForm(CMAP[d.ce])}
   if(d.cg){lcid="g:"+d.cg;lKeep=true;location.hash="ledger";return}
   if(d.cl){lcid=d.cl;lKeep=true;location.hash="ledger";return}
-  if(d.cn){const c=CMAP[d.cn];if(!c)return;S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.cur=null;S.cust=c.name;S.mob=c.mob||"";S.site=c.addr||"";S.grp=grpOf(c);S.date="";S.dateY="";S.savedSig="";save();location.hash="";toast("New quotation for "+c.name);return}
+  if(d.cn){const c=CMAP[d.cn];if(!c)return;S.qty={};S.cq={};S.off={};S.mo={};S.pick={};S.un={};S.cur=null;S.cust=c.name;S.mob=c.mob||"";S.site=c.addr||"";S.cgst=c.gst||"";S.grp=grpOf(c);S.date="";S.dateY="";S.savedSig="";save();location.hash="";toast("New quotation for "+c.name);return}
   if(d.cx){if(!isAdm())return;if(LED.some(x=>x.custId===d.cx)){toast("This customer has ledger entries — delete those first");return}if(!armed(b))return;
     try{await dbx.doc("customers/"+d.cx).delete();toast("Customer deleted")}catch(err){toast("Could not delete")}}});
 
@@ -2992,7 +2993,7 @@ $("dmPay").addEventListener("click",e=>{const b=e.target.closest("button");if(!b
 {const _rs=renderSbar;renderSbar=function(){_rs.apply(this,arguments);if(DM==="dc"){const s=$("dpSum");if(s)s.textContent=dpSumText()}}}
 /* open a saved direct challan in the editor (admins) — same number, ledger and stock are rewritten on save */
 function dcEdit(id){if(!canWrite())return;const x=CHL.find(y=>y.id===id);if(!x)return;
-  setDM("dc");resetQuote();S.walk=!x.custId||!!(CMAP[x.custId]&&CMAP[x.custId].walk);S.cust=x.cust||"";S.mob=x.mob||"";S.site=x.site||"";S.grp=x.grp||"";S.dateY=x.date;S.date=fmtD(x.date);
+  setDM("dc");resetQuote();S.walk=!x.custId||!!(CMAP[x.custId]&&CMAP[x.custId].walk);S.cust=x.cust||"";S.mob=x.mob||"";S.site=x.site||"";S.cgst=x.cgst||"";S.grp=x.grp||"";S.dateY=x.date;S.date=fmtD(x.date);
   S.frt=x.frt||"";S.dsc=x.dsc||"";S.gst=x.gst||"";S.tax=x.tax||"";S.mot=x.mot||"";S.motd=x.motd||"";S.rnd=x.rnd!==false;S.fd={};S.wcat={};
   let nf=0;(x.lines||[]).forEach(l=>{const it=ITM[l.item],sec=SER[l.ser];if(!it||!sec)return;S.on[l.ser]=true;setPick(l.ser,l.item,true);
     (S.qty[l.ser]||(S.qty[l.ser]={}))[l.item]=+l.qty||0;(S.un[l.ser]||(S.un[l.ser]={}))[l.item]=l.unit;if(+l.disc)(S.disc[l.ser]||(S.disc[l.ser]={}))[l.item]=+l.disc;
@@ -3019,9 +3020,9 @@ async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choos
   b.disabled=true;const now=Date.now(),by=ME.id;
   try{if(DM==="pu"){await dbx.collection("purchases").doc().set({...base,sup:S.sup,bill:String(S.bill||"").trim().slice(0,40),createdBy:by,createdAt:now});
       resetQuote();S.sup="";S.bill="";markSaved();toast("Purchase bill saved — stock and supplier ledger updated");location.hash="purchase";return}
-    let custId="";if(S.walk){if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,"",true)||""}catch(e){custId=""}}}else{if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;
-      else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp)||""}catch(e){custId=""}}}
-    const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),grp:c?grpOf(c)||"":S.grp||""};
+    let custId="";if(S.walk){if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,"",true,S.cgst)||""}catch(e){custId=""}}}else{if(ed&&ed.custId&&CMAP[ed.custId]&&String(S.cust).trim().toLowerCase()===String(ed.cust||"").trim().toLowerCase())custId=ed.custId;
+      else{try{custId=await ensureCustomer(S.cust,S.mob,S.site,S.grp,false,S.cgst)||""}catch(e){custId=""}}}
+    const c=CMAP[custId],doc={...base,ref:"",custId,cust:S.cust.trim().slice(0,80),mob:String(S.mob||"").slice(0,20),site:String(S.site||"").slice(0,160),cgst:String(S.cgst||"").slice(0,15),grp:c?grpOf(c)||"":S.grp||""};
     doc.pays=pays;{const og=ed&&ed.gstb||{};doc.gstb=S.gstNeed?{...og,need:true,done:!!og.done}:{need:false,done:false}}let id,cBy=by,cAt=now;
     if(ed){id=ed.id;doc.no=ed.no;doc.fy=ed.fy;doc.seq=ed.seq;cBy=ed.createdBy||by;cAt=ed.createdAt||now;
       await dbx.doc("challans/"+id).set({...doc,createdBy:cBy,createdAt:cAt,updatedBy:by,updatedAt:now});for(const e of LED.filter(e=>e.chId===id))await dbx.doc("ledger/"+e.id).delete()}
@@ -3373,7 +3374,7 @@ let dlgMode="";
 function openDlg(m){dlgMode=m;const gl=GRP.slice().sort((a,b)=>a.name.localeCompare(b.name));
   $("dlgT").textContent=m==="c"?"New customer / site":"New group / builder";
   $("dlgB").innerHTML=m==="c"?`<label class="f">Customer / Site name *<input id="dName" maxlength="120" value="${esc(CUST.some(c=>c.name===S.cust)?"":S.cust||"")}"></label><label class="f">Mobile<input id="dMob" inputmode="tel" maxlength="30"></label>
-      <label class="f">Group / Builder<select id="dGrp"><option value="">— No group —</option>${gl.map(g=>`<option value="${esc(g.id)}" ${g.name===S.grp?"selected":""}>${esc(g.name)}</option>`).join("")}<option value="__new">+ Create new group…</option></select></label><label class="f">Site / Address<input id="dAddr" maxlength="300"></label>
+      <label class="f">Group / Builder<select id="dGrp"><option value="">— No group —</option>${gl.map(g=>`<option value="${esc(g.id)}" ${g.name===S.grp?"selected":""}>${esc(g.name)}</option>`).join("")}<option value="__new">+ Create new group…</option></select></label><label class="f">Site / Address<input id="dAddr" maxlength="300"></label><label class="f">GST No. (GSTIN)<input id="dGst" maxlength="15" placeholder="optional"></label>
       <div class="newg" id="dNewG" hidden><b>New group / builder</b><label class="f">Group / Builder name *<input id="dgName" maxlength="80"></label><label class="f">Contact person<input id="dgPerson" maxlength="80"></label><label class="f">Group mobile<input id="dgMob" inputmode="tel" maxlength="30"></label></div>`
     :`<label class="f">Group / Builder name *<input id="dName" maxlength="80"></label><label class="f">Contact person<input id="dPerson" maxlength="80"></label><label class="f">Mobile<input id="dMob" inputmode="tel" maxlength="30"></label><label class="f">Office address<input id="dAddr" maxlength="300"></label>`;
   $("dlg").hidden=false;setTimeout(()=>$("dName").focus(),30)}
@@ -3391,8 +3392,8 @@ $("dlgSave").onclick=async()=>{if(!canWrite())return;const v=k=>($(k)?$(k).value
         const ex=gByName(gn);if(ex)gid=ex.id;else{const ref=dbx.collection("groups").doc();await ref.set({name:gn.slice(0,80),person:v("dgPerson").slice(0,80),mob:v("dgMob").slice(0,30),addr:"",gst:"",note:"",createdBy:ME.id,createdAt:Date.now()});gid=ref.id;GMAP[gid]={id:gid,name:gn.slice(0,80)}}}
       const g=GMAP[gid];
       if(CUST.some(c=>c.name.trim().toLowerCase()===name.toLowerCase()&&(c.mob||"")===mob)){toast("Already in the directory — picked it")}
-      else{await dbx.collection("customers").doc().set({name:name.slice(0,120),mob:mob.slice(0,30),groupId:g?gid:"",group:g?g.name:"",addr:v("dAddr").slice(0,300),gst:"",note:"",createdBy:ME.id,createdAt:Date.now()});toast("Customer added")}
-      S.cust=name.slice(0,120);S.mob=mob;S.site=v("dAddr");S.grp=g?g.name:S.grp}
+      else{await dbx.collection("customers").doc().set({name:name.slice(0,120),mob:mob.slice(0,30),groupId:g?gid:"",group:g?g.name:"",addr:v("dAddr").slice(0,300),gst:($("dGst")?$("dGst").value:"").toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,15),note:"",createdBy:ME.id,createdAt:Date.now()});toast("Customer added")}
+      S.cust=name.slice(0,120);S.mob=mob;S.site=v("dAddr");S.cgst=($("dGst")?$("dGst").value:"").toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,15);S.grp=g?g.name:S.grp}
     save();closeDlg();syncQHead()}catch(e){wErr(e)}finally{b.disabled=false}};
 /* ---------- routes ---------- */
 const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",newchallan:"q",newpurchase:"q",sreturn:"sr",preturn:"pr",imprest:"im",expenses:"ex",cashbank:"cb"},PCLS=["dc","sr","pr","im","ex","cb","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
@@ -3481,7 +3482,7 @@ async function pdfOut(rep,inf,b){
       if(m.mot||m.motd){hy+=13;doc.setFont("helvetica","normal");doc.text("Mode of Transport",36,hy);const tx=36+doc.getTextWidth("Mode of Transport")+4;doc.setFont("helvetica","bold");doc.text(doc.splitTextToSize([m.mot,m.motd].filter(Boolean).join(" — "),W/2-60-tx+36)[0],tx,hy)}hy+=6}
     const cx=W/2+30,cw=W-36-cx;doc.setDrawColor(190);doc.setLineWidth(.6);const boxY=TY+LH+3;
     doc.setFont("helvetica","bold");doc.setFontSize(8);doc.setTextColor(90);doc.text("CUSTOMER DETAILS",cx,boxY+11);doc.setTextColor(20);
-    let my=boxY+23;[["Customer / Site Name",m.cust],...(m.grp?[["Group",m.grp]]:[]),["Address",m.site],["Mobile Number",m.mob]].forEach(([l,v])=>{doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(l,cx,my);doc.setFont("helvetica","bold");doc.setFontSize(9.5);const ls=doc.splitTextToSize(String(v||"—"),cw-96).slice(0,2);doc.text(ls,cx+96,my);my+=11*ls.length+1.5});
+    let my=boxY+23;[["Customer / Site Name",m.cust],...(m.grp?[["Group",m.grp]]:[]),["Address",m.site],["Mobile Number",m.mob],...(m.cgst?[["GSTIN",m.cgst]]:[])].forEach(([l,v])=>{doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.text(l,cx,my);doc.setFont("helvetica","bold");doc.setFontSize(9.5);const ls=doc.splitTextToSize(String(v||"—"),cw-96).slice(0,2);doc.text(ls,cx+96,my);my+=11*ls.length+1.5});
     doc.setDrawColor(190);doc.setLineWidth(.6);doc.roundedRect(cx-8,boxY,cw+8,my-boxY-4,4,4,"S");
     if(false){const tY=my+4;doc.setFont("helvetica","bold");doc.setFontSize(9);doc.setTextColor(90);doc.text("TRANSPORT DETAILS",cx,tY+14);doc.setTextColor(20);my=tY+30;
       [["Mode of Transport",m.mot||"—"],...(m.motd?[["Details",m.motd]]:[])].forEach(([l,v])=>{doc.setFont("helvetica","normal");doc.setFontSize(9);doc.text(l,cx,my);doc.setFont("helvetica","bold");doc.setFontSize(10);const ls=doc.splitTextToSize(String(v),cw-100).slice(0,2);doc.text(ls,cx+100,my);my+=12*ls.length+4});
