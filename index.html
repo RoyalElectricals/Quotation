@@ -1183,6 +1183,10 @@ function patch14(cat){const o=cat.secs.find(s=>s.id==="oth");if(!o)return;const 
   o.series=p.series.map(([id,name])=>({id,name,brand:"",date:"16-Dec-26"}));o.mrp=JSON.parse(JSON.stringify(p.mrp));delete o.codes}
 const PATCH15={"old": ["HAVELLS", "REO TYPE", "RAYVOLT", "RIYBRO", "G.W.", "L&T", "PAINT MOD.", "HAVELLS TYPE", "GLASS MOD."], "map": [["4 WAY TPN", "4 WAY TPN DD", null], ["6 WAY TPN", "6 WAY TPN DD", null], ["8 WAY TPN", "8 WAY TPN DD", null], ["12 WAY TPN", "12 WAY TPN DD", "M14s10"], ["4 WAY DD MCB BOX", "4 WAY MCB BOX DD", null], ["6 WAY DD MCB BOX", "6 WAY MCB BOX DD", null], ["8 WAY DD MCB BOX", "8 WAY MCB BOX DD", null], ["10 WAY DD MCB BOX", "10 WAY MCB BOX DD", "M14s9"], ["12 WAY DD MCB BOX", "12 WAY MCB BOX DD", null], ["16 WAY DD MCB BOX", "16 WAY MCB BOX DD", null], ["MCB 6A SP", "6A MCB SP", null], ["MCB 10A SP", "10A MCB SP", null], ["MCB 16A SP", "16A MCB SP", null], ["MCB 20A SP", "20A MCB SP", null], ["MCB 25A SP", "25A MCB SP", null], ["MCB 32A SP", "32A MCB SP", null], ["MCB 32A DP", "32A MCB DP", null], ["ISOLATOR 63A", "63A ISOLATOR DP", null], ["ISOLATOR 100A", "100A ISOLATOR DP", null], ["ISOLATOR 40A", "40A ISOLATOR DP", null], ["ISOLATOR 63A FP", "63A ISOLATOR FP", null], ["ISOLATOR 40A FP", "40A ISOLATOR FP", null], ["RCCB 25A", "25A RCCB DP", "M14s8"], ["RCCB 32A", "32A RCCB DP", "M14s8"], ["RCCB 40A", "40A RCCB DP", "M14s8"], ["RCCB 63A", "63A RCCB DP", "M14s8"], ["RCCB 40A FP", "40A RCCB FP", "M14s8"], ["RCCB 63A FP", "63A RCCB FP", "M14s8"]]};
 /* 16-Dec-26: the earlier MCB companies come back (blank MRP) next to the new price list; nothing is removed */
+function patch17(cat){const s=cat.secs.find(x=>x.id==="sw");if(!s)return;const N=v=>String(v||"").toUpperCase().replace(/[^A-Z0-9]/g,"");if(s.series.some(c=>N(c.name)===N("RAYVOLT BK")))return;
+  const wh=s.series.find(c=>N(c.name)===N("RAYVOLT WH")),at=wh?s.series.indexOf(wh)+1:s.series.length,id=s.series.some(c=>c.id==="sw39")?"swRB":"sw39";
+  s.series.splice(at,0,{id,name:"RAYVOLT BK",brand:wh?wh.brand||"":"",date:"",...(wh&&wh.cat?{cat:wh.cat}:{}),base:"#3a3a37",color:"#1f1f1d"});
+  if(wh&&s.mrp&&s.mrp[wh.id])s.mrp[id]={...s.mrp[wh.id]}}
 function patch16(cat){const w=cat.secs.find(s=>s.id==="wire");if(!w)return;const N=s=>String(s||"").toUpperCase().replace(/[^A-Z0-9]/g,"");
   let c=w.series.find(x=>N(x.name)===N("RIYBRO (90 Mtr)"));if(!c){c={id:"wrc24",name:"RIYBRO (90 Mtr)",brand:"",date:"21-Dec-26",cat:"wr1",base:"#f59e0b",color:"#b45309"};let at=-1;w.series.forEach((x,i)=>{if(x.cat==="wr1")at=i});w.series.splice(at<0?w.series.length:at+1,0,c)}else c.date="21-Dec-26";
   w.mrp=w.mrp||{};w.mrp[c.id]={...(w.mrp[c.id]||{}),wr1_0:1652.24,wr1_1:2161.02,wr1_2:3262.72,wr1_3:5338.98,wr1_4:8220.34}}
@@ -1191,7 +1195,7 @@ function patch15(cat){const o=cat.secs.find(s=>s.id==="oth");if(!o)return;const 
   let k=0;PATCH15.map.forEach(([old,name,sub])=>{let it=o.items.find(x=>N(x.desc)===N(name))||o.items.find(x=>N(x.desc)===N(old));
     if(!it){it={id:"M15i"+(++k),desc:name,sub:sub||o.subs[0].id,unit:"",cols:[]};const at=o.items.map(x=>x.sub).lastIndexOf(it.sub);o.items.splice(at<0?o.items.length:at+1,0,it)}
     if(Array.isArray(it.cols))ids.forEach(id=>{if(!it.cols.includes(id))it.cols.push(id)})})}
-function applyPatch(cat){if(!cat||(cat.patch||0)>=16)return false;if((cat.patch||0)>=3){if((cat.patch||0)<4)patch4(cat);if((cat.patch||0)<5)patch5(cat);if((cat.patch||0)<7)patch7(cat);if((cat.patch||0)<8)patch8(cat);if((cat.patch||0)<9)patch9(cat);if((cat.patch||0)<10)patch10(cat);if((cat.patch||0)<11)patch11(cat);if((cat.patch||0)<12)patch12(cat);if((cat.patch||0)<13)patch13(cat);if((cat.patch||0)<14)patch14(cat);if((cat.patch||0)<15)patch15(cat);patch16(cat);cat.patch=16;return true}if((cat.patch||0)<2){
+function applyPatch(cat){if(!cat||(cat.patch||0)>=17)return false;if((cat.patch||0)>=3){if((cat.patch||0)<4)patch4(cat);if((cat.patch||0)<5)patch5(cat);if((cat.patch||0)<7)patch7(cat);if((cat.patch||0)<8)patch8(cat);if((cat.patch||0)<9)patch9(cat);if((cat.patch||0)<10)patch10(cat);if((cat.patch||0)<11)patch11(cat);if((cat.patch||0)<12)patch12(cat);if((cat.patch||0)<13)patch13(cat);if((cat.patch||0)<14)patch14(cat);if((cat.patch||0)<15)patch15(cat);if((cat.patch||0)<16)patch16(cat);patch17(cat);cat.patch=17;return true}if((cat.patch||0)<2){
   cat.secs.forEach(sec=>{const p=PATCH2[sec.id];if(!p)return;
     if(p.drop){const used=id=>Object.values(sec.mrp).some(r=>r&&r[id]);
       sec.items=sec.items.filter(it=>!(p.drop.items.includes(it.id)&&!used(it.id)));
@@ -1202,7 +1206,7 @@ function applyPatch(cat){if(!cat||(cat.patch||0)>=16)return false;if((cat.patch|
     p.series.forEach(([id,name])=>{const c=sec.series.find(x=>x.id===id);if(c)c.name=name;else sec.series.push({id,name,date:""})});
     Object.entries(p.mrp).forEach(([sid,m])=>{const r=sec.mrp[sid]||(sec.mrp[sid]={});Object.entries(m).forEach(([iid,v])=>{if(sec.items.some(it=>it.id===iid))r[iid]=v})})});
   }
-  patch3(cat);patch4(cat);patch5(cat);patch7(cat);patch8(cat);patch9(cat);patch10(cat);patch11(cat);patch12(cat);patch13(cat);patch14(cat);patch15(cat);patch16(cat);cat.patch=16;return true}
+  patch3(cat);patch4(cat);patch5(cat);patch7(cat);patch8(cat);patch9(cat);patch10(cat);patch11(cat);patch12(cat);patch13(cat);patch14(cat);patch15(cat);patch16(cat);patch17(cat);cat.patch=17;return true}
 let CAT=valid(S.cat2)||fromV1(S.cat)||defCat();
 applyPatch(CAT);
 if(!S.p2on){["wk10","wk12","wkr","wka","wbl","wbm","wbh","opr"].forEach(id=>{if(S.on[id]===undefined)S.on[id]=true});S.p2on=1}
