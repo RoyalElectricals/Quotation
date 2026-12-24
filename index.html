@@ -1926,7 +1926,7 @@ function renderSaved(){
   const list=sst?base.filter(x=>stOf(x)===sst):base;
   {const cnt=s=>base.filter(x=>stOf(x)===s),card=(s,c,arr)=>{const v=arr.reduce((a,x)=>a+(typeof x.amount==="number"?x.amount:0),0),old=arr.filter(x=>Date.now()-(x.statusAt||x.createdAt||0)>3*864e5).length;
       return `<button class="stc ${sst===s?"on":""}" data-st="${esc(s)}" style="--c:${c}"><span>${esc(s||"All")}</span><b>${arr.length}</b><small>${money(v)}${s&&old&&!["Delivered","Rejected"].includes(s)?` · <em>${old} pending &gt;3 days</em>`:""}</small></button>`};
-    $("svBoard").innerHTML=`<div class="stbh"><h2>Status monitoring</h2><span class="note" style="margin:0">Tap a status to see only those quotations.</span></div><div class="stg">${card("","#12355a",base)}${STATUSES.map(([s,c])=>card(s,c,cnt(s))).join("")}</div>`}
+    $("svBoard").innerHTML=`<div class="stbh"><h2>Status monitoring</h2><span class="note" style="margin:0">Tap a status to see only those quotations.</span></div><div class="stg">${card("","#12355a",base)}${[...STATUSES.filter(([s])=>s!=="Rejected"),...STATUSES.filter(([s])=>s==="Rejected")].map(([s,c])=>card(s,c,cnt(s))).join("")}</div>`}
   const sum=list.reduce((a,x)=>a+(typeof x.amount==="number"?x.amount:0),0),mine=QUOTES.filter(x=>x.createdBy===me).length;
   const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
   $("svStats").innerHTML=stat("Quotations",list.length,`of ${QUOTES.length} saved`)+stat("Value (with grand total)",money(sum),"in this list")+stat("Made by you",mine,ME.name?esc(ME.name):"your account")+stat("Financial year",fyOf(new Date()).label,"numbering resets every April");
