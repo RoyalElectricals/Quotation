@@ -386,6 +386,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .ptme{display:flex;gap:14px;align-items:baseline;background:#12355a;color:#fff;border-radius:14px;padding:12px 16px;margin-bottom:12px}.ptme b{font-size:28px}.ptme small{opacity:.8}
 .ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
 .formcard.editing{outline:2px solid #f59e0b;background:#fffaf0}
+.rcfind{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.rcc{display:flex;flex-direction:column;gap:4px;border:1px solid #dbe3ec;border-radius:10px;padding:6px;background:#fff}.rcc img{width:100%;height:100px;object-fit:cover;border-radius:6px}.rcc small{font-size:11px;color:#64748b}
 .dpatt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border:1px dashed #c8d2de;border-radius:10px;margin-top:4px}.dpatt.need{border-color:#f59e0b;background:#fff7e6}.dpatt .dpal{font-size:12.5px;color:#475569}.dpatt .dpal b{color:#b45309}.dpatt .attt{transform:scale(.85);transform-origin:left center}
 .ledatt{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:2px 8px;margin-left:6px;cursor:pointer}
 .obrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;grid-column:1/-1;background:#f8fbff;border:1px dashed #c8d2de;border-radius:12px;padding:8px 10px}@media(max-width:700px){.obrow{grid-template-columns:1fr}}
@@ -992,7 +993,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
   <div class="tablebox" style="max-height:52vh;overflow:auto"><table class="svt" id="bkTbl"></table></div>
   <div class="facts"><button class="btn pri" id="bkGo">Save customers</button><button class="btn" id="bkX">Cancel</button></div></div></div>
 <div class="dlg" id="dlvD" hidden><div class="dlgbox" role="dialog" aria-modal="true" aria-labelledby="dlvT" style="width:min(640px,100%)"><h2 id="dlvT">Receiving copy</h2><p class="sub" id="dlvS" style="margin:0"></p>
-  <div class="attrow" id="dlvRow" style="margin:0"><div class="attl" id="dlvL"></div><div class="atta"><label class="btn sm pri">+ Add receiving copy<input type="file" id="dlvFile" accept="image/*" multiple hidden></label><span class="note" style="margin:0">or copy the photo and press <b>Ctrl+V</b></span></div></div>
+  <div class="attrow" id="dlvRow" style="margin:0" onclick="const b=event.target.closest('[data-rcfind],[data-rcuse]');if(b){if(b.dataset.rcfind)window.__rcFind&&window.__rcFind();else window.__rcUse&&window.__rcUse(b.dataset.rcuse)}"><div class="attl" id="dlvL"></div><div class="atta"><label class="btn sm pri">+ Add receiving copy<input type="file" id="dlvFile" accept="image/*" multiple hidden></label><span class="note" style="margin:0">or copy the photo and press <b>Ctrl+V</b></span></div></div>
   <div class="gstq" id="dlvG" hidden><b>GST bill (Tally) required?</b><label><input type="radio" name="dlvG" value="1"> Yes — mark Pending</label><label><input type="radio" name="dlvG" value="0"> No</label></div>
   <div class="facts"><button class="btn pri" id="dlvOk" hidden>Mark as Delivered</button><button class="btn" id="dlvX">Done</button></div></div></div>
 <div class="dlg" id="attV" hidden><div class="dlgbox attvb" role="dialog" aria-modal="true" aria-labelledby="attVT"><div class="attvh"><h2 id="attVT">Attachment</h2><span id="attVN" class="note" style="margin:0"></span>
@@ -1798,9 +1799,9 @@ async function saveQuote(asNew){
     const stable=v=>Array.isArray(v)?"["+v.map(stable).join(",")+"]":v&&typeof v==="object"?"{"+Object.keys(v).sort().map(k=>JSON.stringify(k)+":"+stable(v[k])).join(",")+"}":JSON.stringify(v??null);
     const pick=x=>({rep:x.rep,state:x.state,att:(x.att||[]).map(a=>a.id),cust:x.cust||"",site:x.site||"",mob:x.mob||"",date:x.date||""});
     if(cur&&!asNew&&canModify(cur)&&stable(pick(cur))===stable(pick(body))){markSaved();return cur}
-    if(cur&&!asNew&&canModify(cur)){const keep=Object.fromEntries(["no","fy","seq","createdBy","createdAt","status","statusAt","statusBy","stHist"].filter(k=>cur[k]!==undefined).map(k=>[k,cur[k]]));
+    if(cur&&!asNew&&canModify(cur)){const keep=Object.fromEntries(Object.entries(cur).filter(([k,v])=>k!=="id"&&!(k in body)&&v!==undefined));
       const doc={...keep,...body,updatedBy:ME.id,updatedAt:Date.now()};await dbx.doc("quotes/"+cur.id).set(doc);
-      if(isDel(cur)&&typeof doc.amount==="number"){for(const e of LED.filter(e=>e.quoteId===cur.id&&e.type==="sale"&&(e.amount!==doc.amount||e.date!==qDateY(doc)))){try{await dbx.doc("ledger/"+e.id).update({amount:doc.amount,date:qDateY(doc),updatedBy:ME.id,updatedAt:Date.now()})}catch(err){}}}
+      if(isDel(cur)&&typeof doc.amount==="number"){for(const e of LED.filter(e=>e.quoteId===cur.id&&e.type==="sale"&&(e.amount!==doc.amount||e.date!==qDateY(doc)||(doc.custId&&e.custId!==doc.custId)))){try{await dbx.doc("ledger/"+e.id).update({amount:doc.amount,date:qDateY(doc),...(doc.custId?{custId:doc.custId}:{}),updatedBy:ME.id,updatedAt:Date.now()})}catch(err){}}}
       toast("Updated "+cur.no+(isDel(cur)?" — ledger amount updated too":""));markSaved();return{...doc,id:cur.id}}
     toast("Saving…");const fy=fyOf(new Date()),n=await nextNo(fy),id="q"+fy.code+"-"+n;
     const doc={no:`RE/Q/${fy.label}/${n}`,fy:fy.code,seq:n,createdBy:ME.id,createdAt:Date.now(),status:"Draft",statusAt:Date.now(),statusBy:ME.id,...body};
@@ -2011,7 +2012,8 @@ function fillQuoteSelect(sid,cid){const el=$(sid);if(!el)return;const v=el.value
 const qDateY=q=>{const d=parseDY(q&&q.date);return d&&+d.slice(0,4)>=2000&&+d.slice(0,4)<=2100?d:ymd((q&&q.createdAt)||Date.now())};
 let ledDateFixed=false;
 async function ledDateFix(){if(ledDateFixed||!isAdm()||!lLoaded||!qLoaded)return;ledDateFixed=true;
-  for(const e of LED.filter(e=>e.type==="sale"&&e.quoteId&&QMAP[e.quoteId])){const d=qDateY(QMAP[e.quoteId]);if(d&&e.date!==d){try{await dbx.doc("ledger/"+e.id).update({date:d})}catch(err){}}}}
+  for(const e of LED.filter(e=>e.type==="sale"&&e.quoteId&&QMAP[e.quoteId])){const q=QMAP[e.quoteId],d=qDateY(q),u={};if(d&&e.date!==d)u.date=d;if(q.custId&&CMAP[q.custId]&&e.custId!==q.custId)u.custId=q.custId;if(isDel(q)&&typeof q.amount==="number"&&e.amount!==q.amount)u.amount=q.amount;
+    if(Object.keys(u).length){try{await dbx.doc("ledger/"+e.id).update(u)}catch(err){}}}}
 async function addQuoteToLedger(q,auto){if(!q||!canWrite())return;
   if(typeof q.amount!=="number"){toast("This quotation has no single grand total — add the bill from Customer Ledger instead");return}
   if(LED.some(e=>e.quoteId===q.id)){if(!auto)toast(q.no+" is already in the ledger");return}
@@ -3613,7 +3615,17 @@ function dlvOpen(id,mode){const q=QMAP[id];if(!q)return;dlvId=id;dlvPend=mode===
   $("dlvX").textContent=dlvPend?"Cancel":"Done";$("dlvG").hidden=!dlvPend;document.querySelectorAll('[name="dlvG"]').forEach(r=>r.checked=false);$("dlvD").hidden=false;dlvRender()}
 function dlvRender(){const q=dlvId&&QMAP[dlvId];if(!q||$("dlvD").hidden)return;const a=Array.isArray(q.dAtt)?q.dAtt:[];
   $("dlvOk").hidden=!dlvPend||isDel(q);$("dlvOk").disabled=!a.length;$("dlvOk").textContent=a.length?"Mark as Delivered":"Attach receiving copy first";
-  $("dlvL").innerHTML=a.length?attThumbs(a,isDel(q)?"dl":"d"):`<span class="note" style="margin:0">No receiving copy yet.</span>`;attLoad(a)}
+  $("dlvL").innerHTML=(a.length?attThumbs(a,isDel(q)?"dl":"d"):`<span class="note" style="margin:0">No receiving copy yet.</span>`)+(isDel(q)&&!a.length&&isAdm()?`<div class="rcfind"><button type="button" class="btn sm" data-rcfind="1">🔎 Find the earlier receiving copy</button><span class="note" style="margin:0">Looks for photos uploaded around the time it was delivered.</span><div id="rcList"></div></div>`:"");attLoad(a)}
+async function rcFind(){const q=QMAP[dlvId];if(!q||!isAdm())return;const hs=Array.isArray(q.stHist)?q.stHist:[],dv=hs.filter(x=>x.s==="Delivered").map(x=>x.at),t=dv.length?Math.min(...dv):(q.statusAt||q.updatedAt||Date.now());
+  const el=$("rcList");el.innerHTML=`<span class="note">Searching…</span>`;
+  try{const s=await dbx.collection("attach").where("at",">=",t-3*864e5).where("at","<=",t+2*36e5).get(),used=new Set();
+    QUOTES.forEach(x=>[...(x.att||[]),...(x.dAtt||[])].forEach(a=>used.add(a.id)));LED.forEach(e=>(e.att||[]).forEach(a=>used.add(a.id)));CHL.forEach(x=>chPays(x).forEach(p=>(p.att||[]).forEach(a=>used.add(a.id))));
+    const L=s.docs.map(d=>({id:d.id,...d.data()})).filter(a=>!used.has(a.id)).sort((x,y)=>Math.abs(x.at-t)-Math.abs(y.at-t)).slice(0,12);
+    L.forEach(a=>{ATTC[a.id]=a.d});
+    el.innerHTML=L.length?`<div class="rcgrid">${L.map(a=>`<div class="rcc"><img src="${a.d}" alt=""><small>${esc(a.name||"")}<br>${esc(nameOf(a.by))} · ${esc(fmtTs(a.at))}</small><button type="button" class="btn sm pri" data-rcuse="${esc(a.id)}">Use this</button></div>`).join("")}</div>`:`<span class="note">No unused photo found around ${esc(fmtTs(t))}. Please attach it again.</span>`;
+    rcFind.L=L}catch(e){console.warn(e);el.innerHTML=`<span class="note">Could not search — please attach it again.</span>`}}
+window.__rcFind=()=>rcFind();window.__rcUse=id=>rcUse(id);
+async function rcUse(id){const q=QMAP[dlvId],a=(rcFind.L||[]).find(x=>x.id===id);if(!q||!a)return;try{await setQ(q.id,{dAtt:[...(q.dAtt||[]),{id:a.id,name:a.name||"Receiving copy",at:a.at,by:a.by}]});toast("Receiving copy put back on "+q.no);dlvRender();redrawViews()}catch(e){toast("Could not save")}}
 async function dlvAdd(files){const q=QMAP[dlvId];if(!q)return;const cur=Array.isArray(q.dAtt)?q.dAtt:[],got=await upImgs(files,cur.length,"Receiving copy");if(!got.length)return;
   try{await setQ(dlvId,{dAtt:cur.concat(got)});toast("Receiving copy saved with "+q.no);dlvRender();redrawViews()}catch(e){toast("Could not save the receiving copy")}}
 const dlvBtn=q=>{const n=Array.isArray(q.dAtt)?q.dAtt.length:0;return `<button type="button" class="rcp ${n?"has":""}" data-dlv="${esc(q.id)}">📎 ${n?"Receiving copy ("+n+")":"+ Receiving copy"}</button>`+(isDel(q)?gstTag(q.gstb):"")};
