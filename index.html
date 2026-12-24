@@ -1645,7 +1645,7 @@ async function names(ids){ids=ids.filter(Boolean);if(usr&&ids.length){try{const 
 const EM={};
 function gstPendCount(){const pend=g=>g&&g.need&&!g.done;return QUOTES.filter(q=>isDel(q)&&pend(q.gstb)).length+CHL.filter(x=>pend(x.gstb)).length}
 function gstBadge(){const n=gstPendCount(),b=$("navSaB"),a=$("mAb");if(b){b.hidden=!n;b.textContent=n}if(a){a.hidden=!n;a.textContent=n}}
-function redrawViews(){try{renderMe();if(isAdm()||canGst())loadX();gstBadge();if(hrLoaded)taskBadge()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
+function redrawViews(){try{ledDateFix();renderMe();if(isAdm()||canGst())loadX();gstBadge();if(hrLoaded)taskBadge()}catch(e){}const b=document.body.classList,pg=PCLS.find(k=>b.contains(k))||"q";if(pg==="q"||pg==="ce")renderCur();else if(pg==="pv")drawPaper();else drawPage(pg)}
 const fmtTs=t=>t?new Date(t).toLocaleString("en-IN",{day:"2-digit",month:"short",year:"numeric",hour:"2-digit",minute:"2-digit",hour12:true}):"—";
 function fyOf(d){const y=d.getFullYear(),s=d.getMonth()>=3?y:y-1,a=String(s%100).padStart(2,"0"),b=String((s+1)%100).padStart(2,"0");return{code:a+b,label:a+"-"+b}}
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
@@ -1799,7 +1799,7 @@ async function saveQuote(asNew){
     if(cur&&!asNew&&canModify(cur)&&stable(pick(cur))===stable(pick(body))){markSaved();return cur}
     if(cur&&!asNew&&canModify(cur)){const keep=Object.fromEntries(["no","fy","seq","createdBy","createdAt","status","statusAt","statusBy","stHist"].filter(k=>cur[k]!==undefined).map(k=>[k,cur[k]]));
       const doc={...keep,...body,updatedBy:ME.id,updatedAt:Date.now()};await dbx.doc("quotes/"+cur.id).set(doc);
-      if(isDel(cur)&&typeof doc.amount==="number"){for(const e of LED.filter(e=>e.quoteId===cur.id&&e.type==="sale"&&e.amount!==doc.amount)){try{await dbx.doc("ledger/"+e.id).update({amount:doc.amount,updatedBy:ME.id,updatedAt:Date.now()})}catch(err){}}}
+      if(isDel(cur)&&typeof doc.amount==="number"){for(const e of LED.filter(e=>e.quoteId===cur.id&&e.type==="sale"&&(e.amount!==doc.amount||e.date!==qDateY(doc)))){try{await dbx.doc("ledger/"+e.id).update({amount:doc.amount,date:qDateY(doc),updatedBy:ME.id,updatedAt:Date.now()})}catch(err){}}}
       toast("Updated "+cur.no+(isDel(cur)?" — ledger amount updated too":""));markSaved();return{...doc,id:cur.id}}
     toast("Saving…");const fy=fyOf(new Date()),n=await nextNo(fy),id="q"+fy.code+"-"+n;
     const doc={no:`RE/Q/${fy.label}/${n}`,fy:fy.code,seq:n,createdBy:ME.id,createdAt:Date.now(),status:"Draft",statusAt:Date.now(),statusBy:ME.id,...body};
@@ -2007,11 +2007,15 @@ function fillCustSelects(){
   const cd=$("custList2");if(cd)cd.innerHTML=CUST.map(c=>`<option value="${esc(c.name)}">${esc([grpOf(c),c.mob].filter(Boolean).join(" · "))}</option>`).join("");fillQuoteSelect("pfQuote",$("pfCust").value);fillQuoteSelect("lfQuote",lcid)}
 function fillQuoteSelect(sid,cid){const el=$(sid);if(!el)return;const v=el.value,c=CMAP[cid];
   el.innerHTML=`<option value="">— none —</option>`+(c?quotesOf(c).map(q=>`<option value="${esc(q.id)}">${esc(q.no)}${typeof q.amount==="number"?" · "+money(q.amount):""}</option>`).join(""):"");if(v)el.value=v}
+const qDateY=q=>{const d=parseDY(q&&q.date);return d&&+d.slice(0,4)>=2000&&+d.slice(0,4)<=2100?d:ymd((q&&q.createdAt)||Date.now())};
+let ledDateFixed=false;
+async function ledDateFix(){if(ledDateFixed||!isAdm()||!lLoaded||!qLoaded)return;ledDateFixed=true;
+  for(const e of LED.filter(e=>e.type==="sale"&&e.quoteId&&QMAP[e.quoteId])){const d=qDateY(QMAP[e.quoteId]);if(d&&e.date!==d){try{await dbx.doc("ledger/"+e.id).update({date:d})}catch(err){}}}}
 async function addQuoteToLedger(q,auto){if(!q||!canWrite())return;
   if(typeof q.amount!=="number"){toast("This quotation has no single grand total — add the bill from Customer Ledger instead");return}
   if(LED.some(e=>e.quoteId===q.id)){if(!auto)toast(q.no+" is already in the ledger");return}
   try{const cid=q.custId||await ensureCustomer(q.cust,q.mob,q.site);if(!cid){toast("Put a customer name on this quotation first");return}
-    await dbx.collection("ledger").doc().set({type:"sale",custId:cid,amount:q.amount,date:auto?ymd():ymd(q.createdAt),quoteId:q.id,quoteNo:q.no,note:auto?"Delivered":"",createdBy:ME.id,createdAt:Date.now()});
+    await dbx.collection("ledger").doc().set({type:"sale",custId:cid,amount:q.amount,date:qDateY(q),quoteId:q.id,quoteNo:q.no,note:auto?"Delivered":"",createdBy:ME.id,createdAt:Date.now()});
     toast(auto?`${q.no} delivered — added to ${custName(cid)}'s ledger`:`${q.no} added to ${custName(cid)}'s ledger`)}catch(e){wErr(e)}}
 
 /* --- Groups / Builders (made first) and Customers / Sites (inside a group) --- */
