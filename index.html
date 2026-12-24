@@ -1702,7 +1702,8 @@ function summaryR(rep){const m=rep.meta||{},single=rep.parts.length>0,g=+m.gst||
   const lines=[["Sub Total",sub]];if(dsc)lines.push(["Less: Discount",-dsc]);if(frt)lines.push(["Add: Freight",frt]);if((dsc||frt)&&g)lines.push(["Taxable Value",taxable]);if(g)lines.push([`Tax @ ${g}%`,gst]);if(tax)lines.push(["Add: Tax",tax]);
   let grand=taxable+gst+tax;if(m.rnd){const r=Math.round(grand)-grand;if(Math.abs(r)>=0.005)lines.push(["Round Off",r]);grand=Math.round(grand)}
   return{single,sub,dsc,frt,tax,gst,g,grand,lines}}
-const infoOf=q=>q?{no:q.no,by:q.createdBy,at:q.createdAt,ub:q.updatedBy,ua:q.updatedAt}:null;
+const infoOf=q=>q?{no:q.no,by:q.createdBy,at:q.createdAt,ub:q.updatedBy,ua:q.updatedAt,dlv:isDel(q)}:null;
+const docTitle=(m,inf)=>{const t=(m&&m.title)||"Quotation";return inf&&inf.dlv&&/^\s*quotation\s*$/i.test(t)?"Quotation cum Challan":t};
 function footLine(inf){if(!inf)return `Prepared by ${nameOf(ME.id)} on ${fmtTs(Date.now())} · Draft — not saved yet`;
   return `Created by ${nameOf(inf.by)} on ${fmtTs(inf.at)}`+(inf.ua?` · Last updated by ${nameOf(inf.ub)} on ${fmtTs(inf.ua)}`:"")}
 function sheetHTML(rep,inf){
@@ -1710,7 +1711,7 @@ function sheetHTML(rep,inf){
   const kv=(l,v)=>`<tr><td>${l}</td><td><b>${esc(v||"—")}</b></td></tr>`;
   let h=`<div class="wm" aria-hidden="true"></div><div class="ph"><div class="phl"><img class="lg" src="${LOGO}" alt="Royal Electricals"><div class="sd">${String(m.shop||SHOP_DEF).split("\n").map(s=>s.trim()).filter(Boolean).map(s=>`<span>${esc(s)}</span>`).join(`<br>`)}</div>
     <div class="qm1"><span>Quotation No. <b>${esc(inf?inf.no:"Draft")}</b></span><span>Date <b>${esc(m.date||"—")}</b></span></div>${m.mot||m.motd?`<div class="qm1"><span>Mode of Transport <b>${esc([m.mot,m.motd].filter(Boolean).join(" — "))}</b></span></div>`:""}</div>
-    <div class="phrw"><div class="t2">${esc(m.title||"Quotation")}</div><div class="phr"><div class="ch">Customer details</div><table class="cmeta">${kv("Customer / Site Name",m.cust)}${m.grp?kv("Group",m.grp):""}${kv("Address",m.site)}${kv("Mobile Number",m.mob)}${m.cgst?kv("GSTIN",m.cgst):""}</table></div></div></div>`;
+    <div class="phrw"><div class="t2">${esc(docTitle(m,inf))}</div><div class="phr"><div class="ch">Customer details</div><table class="cmeta">${kv("Customer / Site Name",m.cust)}${m.grp?kv("Group",m.grp):""}${kv("Address",m.site)}${kv("Mobile Number",m.mob)}${m.cgst?kv("GSTIN",m.cgst):""}</table></div></div></div>`;
   if(!cols.length)return h+`<p>Select at least one column to show.</p>`;
   if(!parts.length)return h+`<p>Nothing to print yet${o.onlyQty?" — enter Qty for a selected series.":"."}</p>`;
   let n=0;
@@ -3524,7 +3525,7 @@ async function pdfOut(rep,inf,b){
     const doc=new window.jspdf.jsPDF({orientation:wide(rep)?"landscape":"portrait",unit:"pt",format:"a4"});
     const W=doc.internal.pageSize.getWidth(),H=doc.internal.pageSize.getHeight(),L=(rep.opt&&rep.opt.hsn)?3:2;
     const LGW=190,LH=LGW*178/917,TY=24;doc.addImage(LOGO,"JPEG",36,TY,LGW,LH);
-    doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setCharSpace&&doc.setCharSpace(2);doc.text((m.title||"Quotation").toUpperCase(),W-36,TY+LH/2+6,{align:"right"});doc.setCharSpace&&doc.setCharSpace(0);
+    doc.setFont("helvetica","bold");doc.setFontSize(20);doc.setCharSpace&&doc.setCharSpace(2);doc.text(docTitle(m,inf).toUpperCase(),W-36,TY+LH/2+6,{align:"right"});doc.setCharSpace&&doc.setCharSpace(0);
     let hy=TY+LH+13;doc.setFont("helvetica","normal");doc.setFontSize(8.5);doc.setTextColor(50);
     {const l=[].concat(...String(m.shop||SHOP_DEF).split("\n").map(s=>s.trim()).filter(Boolean).map(s=>doc.splitTextToSize(s,W/2-50)));doc.text(l,36,hy);hy+=l.length*10.5+5}
     doc.setTextColor(20);doc.setFontSize(9.5);{let x=36;[["Quotation No.",inf?inf.no:"Draft"],["Date",m.date||"—"]].forEach(([l,v])=>{doc.setFont("helvetica","normal");doc.text(l,x,hy);x+=doc.getTextWidth(l)+4;doc.setFont("helvetica","bold");doc.text(String(v),x,hy);x+=doc.getTextWidth(String(v))+18});
