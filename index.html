@@ -387,6 +387,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
 .formcard.editing{outline:2px solid #f59e0b;background:#fffaf0}
 .rcfind{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.rcc{display:flex;flex-direction:column;gap:4px;border:1px solid #dbe3ec;border-radius:10px;padding:6px;background:#fff}.rcc img{width:100%;height:100px;object-fit:cover;border-radius:6px}.rcc small{font-size:11px;color:#64748b}
+.pt.ptv td.cv,.paper .pt.ptv td.cv{background:var(--c)!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;vertical-align:middle;text-align:center;width:118px;padding:8px 6px;border-right:2px solid #fff}.ptv .cvb{display:flex;flex-direction:column;align-items:center;gap:4px}.ptv .cvb b{font-size:13px;line-height:1.25;word-break:break-word}.ptv .cvb small{font-size:9.5px;opacity:.9;font-weight:500}.ptv .cvb img{max-width:90px;max-height:40px;background:#fff;border-radius:4px;padding:2px}.ptv th.cvh{width:118px}
 .dpatt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border:1px dashed #c8d2de;border-radius:10px;margin-top:4px}.dpatt.need{border-color:#f59e0b;background:#fff7e6}.dpatt .dpal{font-size:12.5px;color:#475569}.dpatt .dpal b{color:#b45309}.dpatt .attt{transform:scale(.85);transform-origin:left center}
 .ledatt{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:2px 8px;margin-left:6px;cursor:pointer}
 .obrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;grid-column:1/-1;background:#f8fbff;border:1px dashed #c8d2de;border-radius:12px;padding:8px 10px}@media(max-width:700px){.obrow{grid-template-columns:1fr}}
@@ -1727,6 +1728,14 @@ function sheetHTML(rep,inf){
   let n=0;
   parts.forEach(p=>{h+=`<h2 class="ps">${esc(p.name)}</h2>`;const blks=pblocks(p,o);
    blks.forEach(bk=>{const cos=bk.cos,ncol=L+cos.length*cols.length;
+    if(cos.length===1){const c=cos[0],nr=bk.subs.reduce((a,sb)=>a+sb.rows.length+(o.groups?1:0),0);
+      h+=`<table class="pt ptv"><thead><tr><th class="sz cvh">Company</th><th class="sz">S.No.</th><th class="sz">Description</th>${o.hsn?`<th class="sz hs">HSN</th>`:""}${cols.map(([,l])=>`<th>${l}</th>`).join("")}</tr></thead><tbody>`;let first=true;
+      bk.subs.forEach(sb=>{const cv=()=>{if(!first)return"";first=false;return `<td class="cv" rowspan="${nr}" style="--c:${esc(c.color)}"><div class="cvb">${o.imgs&&IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}<b>${esc(c.name)}</b>${o.dates&&c.date?`<small>Price list ${esc(c.date)}</small>`:""}</div></td>`};
+        if(o.groups)h+=`<tr class="gh">${cv()}<td colspan="${ncol}">${esc(sb.name)}</td></tr>`;
+        sb.rows.forEach(r=>{n++;h+=`<tr>${cv()}<td class="sz no">${n}</td><td class="sz">${esc(r.desc)}</td>${o.hsn?`<td class="sz hs">${esc(r.hsn||"—")}</td>`:""}`+cols.map(([k])=>`<td class="${k==="net"?" net":""}${k==="unit"?" un":""}">${esc(cellR(r.c[c.id],k,0,r))}</td>`).join("")+`</tr>`})});
+      h+=`</tbody>`;
+      if(o.total&&cols.some(([k])=>k==="qty"||k==="amt")){const s=btot(bk.subs,c.id);h+=`<tfoot><tr><td class="sz" colspan="${L+1}">${esc(p.name+" · "+c.name)} – Total</td>`+cols.map(([k])=>`<td>${k==="qty"?(s.q||"—"):k==="amt"?(s.a?money2(s.a):"—"):""}</td>`).join("")+`</tr></tfoot>`}
+      h+=`</table>`;return}
     h+=`<table class="pt"><thead><tr class="co"><th class="sz" rowspan="2">S.No.</th><th class="sz" rowspan="2">Description</th>${o.hsn?`<th class="sz hs" rowspan="2">HSN</th>`:""}`+cos.map(c=>`<th colspan="${cols.length}" style="--c:${esc(c.color)}"><div class="chd"><div class="ct"><b>${esc(c.name)}</b>${o.dates&&c.date?`<small>Price list ${esc(c.date)}</small>`:""}</div>${o.imgs&&IMG(c.id)?`<img class="hi" src="${IMG(c.id)}" alt="">`:""}</div></th>`).join("")+`</tr><tr>`+
       cos.map(()=>cols.map(([,l])=>`<th>${l}</th>`).join("")).join("")+`</tr></thead>`;
     bk.subs.forEach(sb=>{h+=`<tbody class="sg">`;if(o.groups)h+=`<tr class="gh"><td colspan="${ncol}">${esc(sb.name)}</td></tr>`;
@@ -3557,6 +3566,28 @@ async function pdfOut(rep,inf,b){
     let n=0;
     parts.forEach(p=>{band(p.name);const blks=pblocks(p,o);blks.forEach(bk=>{const cos=bk.cos;
       need(50);const ncol=L+cos.length*cols.length;
+      if(cos.length===1){const c=cos[0],CWD=74,col=hex(c.color),segs={};
+        const head=[[{content:"Company",styles:{halign:"center"}},{content:"S.No.",styles:{halign:"center"}},{content:"Description",styles:{halign:"left"}},...(o.hsn?[{content:"HSN",styles:{halign:"center"}}]:[]),...cols.map(([,l])=>l)]];
+        const chunks=[];bk.subs.forEach(sb=>{const body=[];chunks.push(body);if(o.groups)body.push(["",{content:sb.name,colSpan:ncol,styles:{halign:"left",fontStyle:"bold",fillColor:[244,244,240]}}]);
+          sb.rows.forEach(r=>{n++;const lc=["",{content:String(n),styles:{halign:"center"}},{content:r.desc,styles:{halign:"left"}}];if(o.hsn)lc.push({content:r.hsn||"—",styles:{halign:"center"}});
+            body.push([...lc,...cols.map(([k])=>k==="unit"?{content:cellR(r.c[c.id],k,1,r),styles:{halign:"center"}}:cellR(r.c[c.id],k,1,r))])})});
+        const foot=o.total&&cols.some(([k])=>k==="qty"||k==="amt")?[[{content:p.name+" · "+c.name+" – Total",colSpan:L+1,styles:{halign:"left"}},...(()=>{const s=btot(bk.subs,c.id);return cols.map(([k])=>k==="qty"?String(s.q||"—"):k==="amt"?(s.a?money2(s.a,1):"—"):"")})()]]:undefined;
+        const CW={mrp:54,disc:34,net:58,qty:30,unit:34,amt:64,code:56},TW=W-72,HW=o.hsn?44:0,numW=cols.reduce((a,[k])=>a+(CW[k]||50),0)+HW,colSt={0:{cellWidth:CWD},1:{cellWidth:26},2:{cellWidth:Math.max(80,TW-CWD-26-numW)}};if(o.hsn)colSt[3]={cellWidth:HW};
+        let ci=L+1;cols.forEach(([k])=>{colSt[ci++]={cellWidth:CW[k]||50}});
+        const RH=12.6,HH=20;let needHead=true;
+        chunks.forEach((body,bi)=>{const est=body.length*RH+(bi===chunks.length-1&&foot?RH:0);
+          if(!needHead&&y+est>H-44&&est<H-120){doc.addPage();y=36;needHead=true}
+          else if(needHead&&y+HH+est>H-44&&HH+est<H-120&&bi>0){doc.addPage();y=36}
+          doc.autoTable({...base,startY:y,head,body,foot:bi===chunks.length-1?foot:undefined,showHead:needHead?"everyPage":"never",showFoot:"lastPage",tableWidth:TW,styles:{...base.styles,fontSize:8,cellPadding:{top:1.6,bottom:1.6,left:3,right:3},overflow:"linebreak"},columnStyles:colSt,
+            didParseCell:d=>{if(d.section==="body"&&d.column.index===0){d.cell.styles.fillColor=col;d.cell.styles.lineColor=col}},
+            didDrawCell:d=>{if(d.section!=="body"||d.column.index!==0)return;const pg=doc.internal.getCurrentPageInfo().pageNumber,s=segs[pg]||(segs[pg]={x:d.cell.x,w:d.cell.width,y0:d.cell.y,y1:d.cell.y});s.y0=Math.min(s.y0,d.cell.y);s.y1=Math.max(s.y1,d.cell.y+d.cell.height)}});
+          y=doc.lastAutoTable.finalY;needHead=false});
+        const last=doc.internal.getCurrentPageInfo().pageNumber;
+        Object.entries(segs).forEach(([pg,s])=>{doc.setPage(+pg);doc.setFillColor(...col);doc.rect(s.x,s.y0,s.w,s.y1-s.y0,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(9);
+          const ln=doc.splitTextToSize(c.name,s.w-8),dt=o.dates&&c.date?"Price list "+c.date:"",th=ln.length*11+(dt?10:0);let ty=s.y0+(s.y1-s.y0-th)/2+8;
+          ln.forEach(t=>{doc.text(t,s.x+s.w/2,ty,{align:"center"});ty+=11});if(dt){doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.text(dt,s.x+s.w/2,ty,{align:"center"})}
+          doc.setTextColor(20);doc.setFont("helvetica","normal")});
+        doc.setPage(last);y+=14;return}
       const lh=[{content:"S.No.",rowSpan:2,styles:{valign:"middle",halign:"center"}},{content:"Description",rowSpan:2,styles:{valign:"middle",halign:"left"}}];if(o.hsn)lh.push({content:"HSN",rowSpan:2,styles:{valign:"middle",halign:"center"}});
       const head=[[...lh,...cos.map(c=>({content:c.name+(o.dates&&c.date?"\nPrice list "+c.date:""),colSpan:cols.length,styles:{fillColor:hex(c.color),textColor:255,halign:"center"}}))],cos.flatMap(()=>cols.map(([,l])=>l))];
       const chunks=[];
