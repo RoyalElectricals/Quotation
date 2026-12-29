@@ -387,7 +387,7 @@ input[data-mo][data-ovr]{background:#fff4d6!important;border-color:#e0a106!impor
 .ptrules>*{grid-column:1/-1}.pttab th,.pttab td{text-align:center}.pttab td.l,.pttab th:nth-child(2){text-align:left}.pttab td.rk{font-size:18px;text-align:center}.pttab tr.ptmy td{background:#eef6ff}.pttab tr.pttop td.pttot{color:#b45309}.pttab td.pttot{font-weight:800;font-size:16px}.pttab td.neg{color:#b91c1c}.ptbarm{height:5px;background:#e5edf5;border-radius:3px;margin-top:4px;max-width:180px}.ptbarm i{display:block;height:100%;background:#f59e0b;border-radius:3px}
 .formcard.editing{outline:2px solid #f59e0b;background:#fffaf0}
 .rcfind{display:flex;flex-direction:column;gap:6px;margin-top:8px}.rcgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}.rcc{display:flex;flex-direction:column;gap:4px;border:1px solid #dbe3ec;border-radius:10px;padding:6px;background:#fff}.rcc img{width:100%;height:100px;object-fit:cover;border-radius:6px}.rcc small{font-size:11px;color:#64748b}
-.pt.ptv td.cv,.paper .pt.ptv td.cv{background:var(--c)!important;color:#fff!important;-webkit-print-color-adjust:exact;print-color-adjust:exact;vertical-align:middle;text-align:center;width:118px;padding:8px 6px;border-right:2px solid #fff}.ptv .cvb{display:flex;flex-direction:column;align-items:center;gap:4px}.ptv .cvb b{font-size:13px;line-height:1.25;word-break:break-word}.ptv .cvb small{font-size:9.5px;opacity:.9;font-weight:500}.ptv .cvb img{max-width:90px;max-height:40px;background:#fff;border-radius:4px;padding:2px}.ptv th.cvh{width:118px}
+.pt.ptv td.cv,.paper .pt.ptv td.cv{background:#fff!important;color:#111!important;vertical-align:middle;text-align:center;width:110px;min-width:110px;max-width:110px;padding:8px 6px;white-space:normal;word-break:break-word;overflow-wrap:anywhere}.ptv .cvb{display:flex;flex-direction:column;align-items:center;gap:4px}.ptv .cvb b{font-size:12px;line-height:1.3;word-break:break-word;white-space:normal}.ptv .cvb small{font-size:9.5px;color:#555;font-weight:500}.ptv .cvb img{max-width:90px;max-height:40px;background:#fff;border-radius:4px;padding:2px}.ptv th.cvh{width:110px;min-width:110px;max-width:110px}.ptv td.no{width:44px}
 .dpatt{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:6px 8px;border:1px dashed #c8d2de;border-radius:10px;margin-top:4px}.dpatt.need{border-color:#f59e0b;background:#fff7e6}.dpatt .dpal{font-size:12.5px;color:#475569}.dpatt .dpal b{color:#b45309}.dpatt .attt{transform:scale(.85);transform-origin:left center}
 .ledatt{display:inline-flex;align-items:center;gap:3px;font-size:12px;font-weight:600;color:#0f766e;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:999px;padding:2px 8px;margin-left:6px;cursor:pointer}
 .obrow{display:grid;grid-template-columns:1fr 1.3fr 1fr;gap:10px;grid-column:1/-1;background:#f8fbff;border:1px dashed #c8d2de;border-radius:12px;padding:8px 10px}@media(max-width:700px){.obrow{grid-template-columns:1fr}}
@@ -3566,7 +3566,7 @@ async function pdfOut(rep,inf,b){
     let n=0;
     parts.forEach(p=>{band(p.name);const blks=pblocks(p,o);blks.forEach(bk=>{const cos=bk.cos;
       need(50);const ncol=L+cos.length*cols.length;
-      if(cos.length===1){const c=cos[0],CWD=74,col=hex(c.color),segs={};
+      if(cos.length===1){const c=cos[0],CWD=80,col=hex(c.color),segs={};
         const head=[[{content:"Company",styles:{halign:"center"}},{content:"S.No.",styles:{halign:"center"}},{content:"Description",styles:{halign:"left"}},...(o.hsn?[{content:"HSN",styles:{halign:"center"}}]:[]),...cols.map(([,l])=>l)]];
         const chunks=[];bk.subs.forEach(sb=>{const body=[];chunks.push(body);if(o.groups)body.push(["",{content:sb.name,colSpan:ncol,styles:{halign:"left",fontStyle:"bold",fillColor:[244,244,240]}}]);
           sb.rows.forEach(r=>{n++;const lc=["",{content:String(n),styles:{halign:"center"}},{content:r.desc,styles:{halign:"left"}}];if(o.hsn)lc.push({content:r.hsn||"—",styles:{halign:"center"}});
@@ -3579,13 +3579,13 @@ async function pdfOut(rep,inf,b){
           if(!needHead&&y+est>H-44&&est<H-120){doc.addPage();y=36;needHead=true}
           else if(needHead&&y+HH+est>H-44&&HH+est<H-120&&bi>0){doc.addPage();y=36}
           doc.autoTable({...base,startY:y,head,body,foot:bi===chunks.length-1?foot:undefined,showHead:needHead?"everyPage":"never",showFoot:"lastPage",tableWidth:TW,styles:{...base.styles,fontSize:8,cellPadding:{top:1.6,bottom:1.6,left:3,right:3},overflow:"linebreak"},columnStyles:colSt,
-            didParseCell:d=>{if(d.section==="body"&&d.column.index===0){d.cell.styles.fillColor=col;d.cell.styles.lineColor=col}},
+            didParseCell:d=>{if(d.section==="body"&&d.column.index===0){d.cell.styles.fillColor=[255,255,255];d.cell.styles.lineColor=[255,255,255]}},
             didDrawCell:d=>{if(d.section!=="body"||d.column.index!==0)return;const pg=doc.internal.getCurrentPageInfo().pageNumber,s=segs[pg]||(segs[pg]={x:d.cell.x,w:d.cell.width,y0:d.cell.y,y1:d.cell.y});s.y0=Math.min(s.y0,d.cell.y);s.y1=Math.max(s.y1,d.cell.y+d.cell.height)}});
           y=doc.lastAutoTable.finalY;needHead=false});
         const last=doc.internal.getCurrentPageInfo().pageNumber;
-        Object.entries(segs).forEach(([pg,s])=>{doc.setPage(+pg);doc.setFillColor(...col);doc.rect(s.x,s.y0,s.w,s.y1-s.y0,"F");doc.setTextColor(255);doc.setFont("helvetica","bold");doc.setFontSize(9);
+        Object.entries(segs).forEach(([pg,s])=>{doc.setPage(+pg);doc.setFillColor(255,255,255);doc.setDrawColor(187,187,187);doc.setLineWidth(.5);doc.rect(s.x,s.y0,s.w,s.y1-s.y0,"FD");doc.setTextColor(20);doc.setFont("helvetica","bold");doc.setFontSize(9);
           const ln=doc.splitTextToSize(c.name,s.w-8),dt=o.dates&&c.date?"Price list "+c.date:"",th=ln.length*11+(dt?10:0);let ty=s.y0+(s.y1-s.y0-th)/2+8;
-          ln.forEach(t=>{doc.text(t,s.x+s.w/2,ty,{align:"center"});ty+=11});if(dt){doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.text(dt,s.x+s.w/2,ty,{align:"center"})}
+          ln.forEach(t=>{doc.text(t,s.x+s.w/2,ty,{align:"center"});ty+=11});if(dt){doc.setFont("helvetica","normal");doc.setFontSize(6.5);doc.setTextColor(90);doc.text(dt,s.x+s.w/2,ty,{align:"center"})}
           doc.setTextColor(20);doc.setFont("helvetica","normal")});
         doc.setPage(last);y+=14;return}
       const lh=[{content:"S.No.",rowSpan:2,styles:{valign:"middle",halign:"center"}},{content:"Description",rowSpan:2,styles:{valign:"middle",halign:"left"}}];if(o.hsn)lh.push({content:"HSN",rowSpan:2,styles:{valign:"middle",halign:"center"}});
