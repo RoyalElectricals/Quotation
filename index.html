@@ -197,8 +197,8 @@ label.f input,label.f textarea{font:inherit;font-size:16px;padding:8px 12px;bord
 #sv,#qv{display:none}
 body.sv #ed,body.qv #ed,body.sv #pv,body.qv #pv{display:none}body.sv #sv,body.qv #qv{display:block}
 body:not(.q) .top .search,body:not(.q) .pills{visibility:hidden}
-.pg{display:none}body.up #pgU,body.cu #pgC,body.le #pgL,body.pa #pgP,body.mw #pgW,body.hr #pgH,body.bk #pgB,body.pu #pgPu,body.su #pgSu,body.st #pgSt,body.sa #pgSa,body.sp #pgSp,body.cb #pgCb,body.ex #pgEx,body.sl #pgSl,body.dc #pgDc,body.sr #pgSr,body.pr #pgPr,body.im #pgIm{display:block}
-body.up #ed,body.cu #ed,body.le #ed,body.pa #ed,body.mw #ed,body.hr #ed,body.bk #ed,body.pu #ed,body.su #ed,body.st #ed,body.sa #ed,body.sp #ed,body.cb #ed,body.ex #ed,body.sl #ed,body.dc #ed,body.sr #ed,body.pr #ed,body.im #ed{display:none}
+.pg{display:none}body.up #pgU,body.cu #pgC,body.le #pgL,body.pa #pgP,body.mw #pgW,body.hr #pgH,body.bk #pgB,body.mg #pgMg,body.pu #pgPu,body.su #pgSu,body.st #pgSt,body.sa #pgSa,body.sp #pgSp,body.cb #pgCb,body.ex #pgEx,body.sl #pgSl,body.dc #pgDc,body.sr #pgSr,body.pr #pgPr,body.im #pgIm{display:block}
+body.up #ed,body.cu #ed,body.le #ed,body.pa #ed,body.mw #ed,body.hr #ed,body.bk #ed,body.mg #ed,body.pu #ed,body.su #ed,body.st #ed,body.sa #ed,body.sp #ed,body.cb #ed,body.ex #ed,body.sl #ed,body.dc #ed,body.sr #ed,body.pr #ed,body.im #ed{display:none}
 .rail button{min-height:62px}
 .qhead{margin:0 0 12px;padding:12px 14px 14px;border-radius:20px;background:rgba(255,255,255,.72);border:1px solid var(--bd);box-shadow:0 8px 24px rgba(18,53,90,.08)}
 .qhead .curbar{margin:0 0 10px;padding:0;background:none;border:0}
@@ -705,6 +705,7 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
     <button id="mQ"><svg viewBox="0 0 24 24"><path d="M6 3h9l4 4v14H6z"/><path d="M9 12h6M9 16h4"/></svg><span>Quotation</span></button>
     <button id="mA"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M8 14h3M14 14h3"/></svg><span>Accounts</span><b class="nbadge" id="mAb" hidden></b></button>
     <button id="mH"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.8-3.6 11.2-3.6 12 0"/><path d="M16 11h5M18.5 8.5v5"/></svg><span>HR &amp; Payroll</span><b class="nbadge" id="mHb" hidden></b></button>
+    <button id="navMg" hidden><svg viewBox="0 0 24 24"><path d="M4 19h16"/><path d="M6 16l4-5 3 3 5-7"/><path d="M15 7h3v3"/></svg><span>Profit Margin</span></button>
     <span class="sep"></span>
     <button id="navB" hidden><svg viewBox="0 0 24 24"><ellipse cx="12" cy="6" rx="8" ry="3"/><path d="M4 6v6c0 1.7 3.6 3 8 3s8-1.3 8-3V6"/><path d="M4 12v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></svg><span>Backup</span><b class="nbadge" id="navBb" hidden>!</b></button>
     <button id="navOut" onclick="fbSignOut()" title="Sign out"><svg viewBox="0 0 24 24"><path d="M15 4h4v16h-4"/><path d="M10 8l-4 4 4 4"/><path d="M6 12h10"/></svg><span>Sign out</span></button>
@@ -968,6 +969,11 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       <div class="hrow"><div><h1>Attendance &amp; Salary</h1><p class="sub">Admin only. Punch daily attendance, see the monthly register and work out salaries.</p></div></div>
       <div class="lvsw wtabs" role="tablist" aria-label="Attendance and salary"><button data-ht="p" class="on">Punch attendance</button><button data-ht="r">Monthly register</button><button data-ht="s">Salary</button></div>
       <div id="hBody"></div>
+    </section>
+    <section id="pgMg" class="pg">
+      <div class="hrow"><div><h1>Profit Margin</h1><p class="sub">Owner / Super Admin only. Profit on each quotation: sale value from the quotation, purchase value from the purchase rate list.</p></div></div>
+      <div class="lvsw wtabs" role="tablist" aria-label="Profit margin"><button data-mgt="q" class="on">Quotation profit</button><button data-mgt="r">Purchase rate list</button></div>
+      <div id="mgBody"></div>
     </section>
     <section id="pgB" class="pg">
       <div class="hrow"><div><h1>Backup</h1><p class="sub">Admin only. Keep a copy of all data outside claude.ai, and bring it back if something goes wrong.</p></div></div>
@@ -1677,7 +1683,7 @@ function loadQuotes(){
     QMAP=Object.fromEntries(QUOTES.map(x=>[x.id,x]));qLoaded=true;redrawViews()},()=>{qLoaded=true;redrawViews()});
   dbx.doc("counters/fy"+fyOf(new Date()).code).onSnapshot(s=>{NEXTN=(s.exists&&+((s.data()||{}).last)||0)+1;if(document.body.classList.contains("q"))syncQHead()},()=>{})}
 (async()=>{await 0;try{usr=window.claude&&window.claude.use?await window.claude.use("user"):null}catch(e){usr=null}
-  if(usr){try{ME=await usr.me()}catch(e){}}meReady=true;navRoles();if(location.hash==="#catalog"||location.hash==="#hr"||location.hash==="#backup")route();
+  if(usr){try{ME=await usr.me()}catch(e){}}meReady=true;navRoles();if(location.hash==="#catalog"||location.hash==="#hr"||location.hash==="#backup"||location.hash==="#margin")route();
   let d=null;try{d=window.claude&&window.claude.use?await window.claude.use("db"):null}catch(e){}
   if(d){if(!dbx)dbx=d;loadQuotes();loadBiz();loadHR()}else{qLoaded=true;cLoaded=true;lLoaded=true;gLoaded=true}redrawViews()})();
 
@@ -2431,10 +2437,10 @@ function ptRulesHTML(){return `<div class="formcard ptrules"><h2>Points rules</h
   <div class="facts"><button class="btn pri" id="ptSave">Save points rules</button></div></div>`}
 function draftsFor(s){if(!s)return[];const u=uidsOf(s);return QUOTES.filter(q=>stOf(q)==="Draft"&&(s.draftAll||u.includes(q.createdBy))).sort((a,b)=>(a.createdAt||0)-(b.createdAt||0))}
 function taskBadge(){const me=myStaff(),a=attAlertCount(),n=(me?TASKS.filter(t=>t.to===me.id&&t.status!=="done").length+draftsFor(me).length:0)+a;$("navWb").hidden=!n;$("navWb").textContent=n;$("mHb").hidden=!n;$("mHb").textContent=n;return a}
-function navRoles(){$("navE").hidden=!canCat();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const a=taskBadge();
+function navRoles(){$("navE").hidden=!canCat();$("navMg").hidden=!isBoss();$("navH").hidden=!canPunch();$("navH").querySelector("span").innerHTML=isAdm()?"Attendance &amp; Salary":"Attendance";$("navB").hidden=!isAdm();bkWatch();const a=taskBadge();
   if(a&&!attWarned&&meReady){attWarned=true;const y=missedDays(1),td=dayState(ymd());setTimeout(()=>toast(y.length?`Attendance was not completed on ${fmtD(y[0].d)} (${y[0].m} of ${y[0].all} marked)`:`Today's attendance is pending — ${td.m} of ${td.all} marked`),5500)}}
 function loadHR(){if(!dbx||hrLoaded)return;hrLoaded=true;
-  dbx.collection("staff").onSnapshot(s=>{STAFF=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(ROLES.indexOf(a.role)-ROLES.indexOf(b.role))||String(a.name).localeCompare(b.name));SMAP=Object.fromEntries(STAFF.map(x=>[x.id,x]));const first=!staffReady;staffReady=true;navRoles();redrawViews();accSync();if(first&&(location.hash==="#hr"||location.hash==="#backup"))route()},()=>{});
+  dbx.collection("staff").onSnapshot(s=>{STAFF=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>(ROLES.indexOf(a.role)-ROLES.indexOf(b.role))||String(a.name).localeCompare(b.name));SMAP=Object.fromEntries(STAFF.map(x=>[x.id,x]));const first=!staffReady;staffReady=true;navRoles();redrawViews();accSync();if(first&&(location.hash==="#hr"||location.hash==="#backup"||location.hash==="#margin"))route()},()=>{});
   if(canEd)dbx.collection("access").onSnapshot(s=>{ACC=Object.fromEntries(s.docs.map(d=>[d.id,d.data()]));accSync()},()=>{});
   dbx.collection("tasks").onSnapshot(s=>{TASKS=s.docs.map(d=>({...d.data(),id:d.id}));navRoles();redrawViews()},()=>{});
   dbx.collection("attn").onSnapshot(s=>{const m={};s.docs.forEach(d=>m[d.id]=d.data());ATTN=m;attnLoaded=true;navRoles();redrawViews()},()=>{});
@@ -3481,9 +3487,85 @@ $("dlgSave").onclick=async()=>{if(!canWrite())return;const v=k=>($(k)?$(k).value
       else{await dbx.collection("customers").doc().set({name:name.slice(0,120),mob:mob.slice(0,30),groupId:g?gid:"",group:g?g.name:"",addr:v("dAddr").slice(0,300),gst:($("dGst")?$("dGst").value:"").toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,15),note:"",createdBy:ME.id,createdAt:Date.now()});toast("Customer added")}
       S.cust=name.slice(0,120);S.mob=mob;S.site=v("dAddr");S.cgst=($("dGst")?$("dGst").value:"").toUpperCase().replace(/[^0-9A-Z]/g,"").slice(0,15);S.grp=g?g.name:S.grp}
     save();closeDlg();syncQHead()}catch(e){wErr(e)}finally{b.disabled=false}};
+
+/* ================= Profit Margin (Owner / Super Admin) =================
+   margin/rates  {r:{"<seriesId>|<itemId>": purchase rate per catalogue unit}}
+   margin/q_<quoteId> {o:{"<seriesId>|<itemId>": purchase rate per unit of that quotation line}} — changes for one quotation */
+let MG={r:{}},MGQ={},mgOn=false,mgTab="q",mgSel="",mgQs="",mgSt="-Rejected",mgMon="",mgSec="",mgSer="",mgSync=true;
+function mgLoad(){if(mgOn||!dbx||!isBoss())return;mgOn=true;
+  dbx.collection("margin").onSnapshot(s=>{MG={r:{}};MGQ={};s.docs.forEach(d=>{const x=d.data()||{};if(d.id==="rates")MG={...x,r:x.r||{}};else if(d.id.startsWith("q_"))MGQ[d.id.slice(2)]=x.o||{}});if(curPg==="mg"&&!mgBusy())renderMargin()},e=>{mgOn=false;console.warn(e);if(curPg==="mg")$("mgBody").innerHTML=`<div class="empty">Could not open the profit data. Ask the owner to publish the new Firestore rules (collection <b>margin</b>).</div>`})}
+const mgBusy=()=>{const a=document.activeElement;return a&&a.closest&&a.closest("#mgBody")&&a.matches("input")};
+const mgItem=(cid,iid)=>{const sec=SER[cid];return sec?sec.items.find(i=>i.id===iid):null};
+const mgF=(cid,iid,u)=>{const it=mgItem(cid,iid),sec=SER[cid];return it&&u==="Meter"&&coilLen(it,cid)&&unitOf(it,sec||{})!=="Meter"?1/coilLen(it,cid):1};
+function mgLines(q){const L=[],ov=MGQ[q.id]||{};
+  ((q.rep||{}).parts||[]).forEach(p=>(p.subs||[]).forEach(s=>(s.rows||[]).forEach(r=>Object.entries(r.c||{}).forEach(([cid,x])=>{if(!x||!(+x.q>0))return;
+    const k=cid+"|"+r.id,f=mgF(cid,r.id,x.u),lr=MG.r[k],has=ov[k]!=null&&ov[k]!=="",pr=has?+ov[k]:(lr!=null?+lr*f:null),co=(p.cos.find(c=>c.id===cid)||{}).name||"",sr=cNet(x),sa=cAmt(x);
+    L.push({k,sec:p.name,co,desc:r.desc,q:+x.q,u:x.u||r.unit||"",sr,sa,pr,pa:pr==null?null:pr*x.q,ov:has,lr:lr!=null?+lr*f:null,f})}))));return L}
+function mgCalc(q){const L=mgLines(q),m=(q.rep||{}).meta||{},sale=L.reduce((a,l)=>a+l.sa,0),pur=L.reduce((a,l)=>a+(l.pa||0),0),miss=L.filter(l=>l.pr==null).length,dsc=+m.dsc||0,prof=sale-pur-dsc,net=sale-dsc;
+  return{L,sale,pur,dsc,net,prof,miss,pct:net>0?prof/net*100:0,frt:+m.frt||0}}
+const pct=v=>(isFinite(v)?v.toFixed(1):"0.0")+"%";
+const mgCls=v=>v<-0.005?' style="color:#b91c1c"':v>0.005?' style="color:#15803d"':"";
+function renderMargin(){const B=$("mgBody");if(!B)return;document.querySelectorAll("[data-mgt]").forEach(b=>b.classList.toggle("on",b.dataset.mgt===mgTab));
+  if(!isBoss()){B.innerHTML=`<div class="empty">Owner / Super Admin only.</div>`;return}if(!dbx){B.innerHTML=`<div class="empty">Please sign in.</div>`;return}mgLoad();
+  if(mgTab==="r")return mgRates(B);
+  if(mgSel&&QMAP[mgSel])return mgDetail(B,QMAP[mgSel]);mgSel="";
+  const t=mgQs.trim().toLowerCase(),rows=QUOTES.filter(q=>{const st=stOf(q);if(mgSt==="-Rejected"?st==="Rejected":mgSt&&st!==mgSt)return false;if(mgMon&&!qDateY(q).startsWith(mgMon))return false;
+    return !t||[q.no,q.cust,q.site].some(v=>String(v||"").toLowerCase().includes(t))}).map(q=>({q,c:mgCalc(q)})).sort((a,b)=>qDateY(b.q).localeCompare(qDateY(a.q))||(b.q.createdAt||0)-(a.q.createdAt||0));
+  const T=rows.reduce((a,r)=>({s:a.s+r.c.net,p:a.p+r.c.pur,f:a.f+r.c.prof,m:a.m+(r.c.miss?1:0)}),{s:0,p:0,f:0,m:0});
+  const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
+  B.innerHTML=`<div class="svbar"><label class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg><input id="mgQ" placeholder="Search quotation, customer, site…" value="${esc(mgQs)}" aria-label="Search"></label>
+    <select id="mgSt" class="sel" aria-label="Status"><option value="-Rejected">All except Rejected</option><option value="">All statuses</option>${STATUSES.map(([s])=>`<option ${mgSt===s?"selected":""}>${s}</option>`).join("")}</select><input type="month" id="mgMon" class="sel" value="${mgMon}" aria-label="Month"></div>
+    <div class="stats">${stat("Sale value",money(T.s),rows.length+" quotations · without GST")}${stat("Purchase value",money(T.p),"from the rate list")}${stat("Profit",money(T.f),"margin "+pct(T.s>0?T.f/T.s*100:0))}${stat("Rates missing",T.m,"quotations with an item without purchase rate")}</div>
+    ${rows.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>Quotation</th><th>Date</th><th>Customer / Site</th><th>Status</th><th>Sale value</th><th>Purchase value</th><th>Profit</th><th>Margin</th><th></th></tr></thead><tbody>${rows.map(({q,c})=>`<tr><td class="l"><b>${esc(q.no)}</b></td><td class="l">${esc(fmtD(qDateY(q)))}</td><td class="l"><b>${esc(q.cust||"")}</b>${q.site?`<small>${esc(q.site)}</small>`:""}</td><td class="l"><span class="chip" style="color:${STC[stOf(q)]}">${stOf(q)}</span></td><td>${money2(c.net)}</td><td>${money2(c.pur)}${c.miss?`<small style="color:#b45309">${c.miss} rate${c.miss>1?"s":""} missing</small>`:""}</td><td${mgCls(c.prof)}><b>${money2(c.prof)}</b></td><td${mgCls(c.prof)}>${pct(c.pct)}</td><td><button class="btn sm" data-mgo="${q.id}">Open</button></td></tr>`).join("")}</tbody>
+    <tfoot><tr><td class="l" colspan="4"><b>Total</b></td><td><b>${money2(T.s)}</b></td><td><b>${money2(T.p)}</b></td><td${mgCls(T.f)}><b>${money2(T.f)}</b></td><td>${pct(T.s>0?T.f/T.s*100:0)}</td><td></td></tr></tfoot></table></div></div>`:`<div class="empty">${qLoaded?"No quotations for this filter.":"Loading…"}</div>`}
+    <p class="note">Sale value = quotation items after discount, without GST and freight. Profit = sale value − purchase value.</p>`}
+function mgDetail(B,q){const c=mgCalc(q);
+  B.innerHTML=`<div class="svbar"><button class="btn" data-mgb="1">← All quotations</button><b style="font-size:18px">${esc(q.no)}</b><span class="chip" style="color:${STC[stOf(q)]}">${stOf(q)}</span><span>${esc(q.cust||"")} · ${esc(fmtD(qDateY(q)))}</span><span style="flex:1"></span>
+    <label class="ck" title="When you change a purchase rate here, also save it in the purchase rate list for future quotations"><input type="checkbox" id="mgSync" ${mgSync?"checked":""}> Also update the purchase rate list</label></div>
+    <div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th>S.No.</th><th class="l">Company</th><th class="l">Item</th><th>Qty</th><th>Unit</th><th>Sale rate</th><th>Sale amount</th><th>Purchase rate</th><th>Purchase amount</th><th>Profit</th><th>Margin</th></tr></thead><tbody>${c.L.map((l,i)=>{const pf=l.pa==null?null:l.sa-l.pa;
+      return`<tr><td>${i+1}</td><td class="l">${esc(l.co)}<small>${esc(l.sec)}</small></td><td class="l">${esc(l.desc)}</td><td>${qfmt(l.q)}</td><td>${esc(l.u)}</td><td>${money2(l.sr)}</td><td>${money2(l.sa)}</td>
+      <td><input type="number" step="0.01" min="0" class="mgin" data-mgr="${esc(l.k)}" data-mgf="${l.f}" value="${l.pr==null?"":Math.round(l.pr*100)/100}" placeholder="enter" style="width:96px;text-align:right${l.pr==null?";border-color:#f59e0b":""}">${l.ov?`<small style="color:#2563eb">this quotation only${l.lr!=null?" · list "+money2(l.lr):""} <a href="#" data-mgx="${esc(l.k)}">use list</a></small>`:""}</td>
+      <td>${l.pa==null?"—":money2(l.pa)}</td><td${pf==null?"":mgCls(pf)}><b>${pf==null?"—":money2(pf)}</b></td><td${pf==null?"":mgCls(pf)}>${pf==null||!l.sa?"—":pct(pf/l.sa*100)}</td></tr>`}).join("")}</tbody>
+    <tfoot><tr><td class="l" colspan="6"><b>Items total</b></td><td><b>${money2(c.sale)}</b></td><td></td><td><b>${money2(c.pur)}</b></td><td${mgCls(c.sale-c.pur)}><b>${money2(c.sale-c.pur)}</b></td><td>${c.sale>0?pct((c.sale-c.pur)/c.sale*100):"—"}</td></tr>
+    ${c.dsc?`<tr><td class="l" colspan="9">Less: discount on the quotation</td><td>-${money2(c.dsc)}</td><td></td></tr>`:""}
+    <tr class="vgt"><td class="l" colspan="6"><b>Net profit</b>${c.miss?` <small style="color:#b45309">${c.miss} item${c.miss>1?"s have":" has"} no purchase rate — counted as zero</small>`:""}</td><td><b>${money2(c.net)}</b></td><td></td><td><b>${money2(c.pur)}</b></td><td${mgCls(c.prof)}><b>${money2(c.prof)}</b></td><td${mgCls(c.prof)}><b>${pct(c.pct)}</b></td></tr></tfoot></table></div></div>
+    <p class="note">Sale rate is the quotation's net rate (MRP − Disc %). ${c.frt?"GST and freight ("+money2(c.frt)+") are":"GST is"} not counted. A purchase rate you change here is kept for this quotation${mgSync?" and also saved in the rate list":""}; empty it to go back to the rate list.</p>`}
+function mgRates(B){const secs=CAT.secs.filter(s=>s.id!=="misc"&&s.series.length);if(!secs.some(s=>s.id===mgSec))mgSec=(secs[0]||{}).id||"";const sec=secs.find(s=>s.id===mgSec);
+  if(!sec){B.innerHTML=`<div class="empty">No catalogue.</div>`;return}if(!sec.series.some(c=>c.id===mgSer))mgSer=sec.series[0].id;const c=sec.series.find(x=>x.id===mgSer);
+  const its=sec.items.filter(it=>!it.free&&catOK(c,it)&&baseMrp(c,it)!=null),done=its.filter(it=>MG.r[c.id+"|"+it.id]!=null).length;
+  const cnt=sr=>{const a=sec.items.filter(it=>!it.free&&catOK(sr,it)&&baseMrp(sr,it)!=null);return a.filter(it=>MG.r[sr.id+"|"+it.id]!=null).length+"/"+a.length};
+  B.innerHTML=`<div class="svbar"><select id="mgSec" class="sel" aria-label="Section">${secs.map(s=>`<option value="${s.id}" ${s.id===mgSec?"selected":""}>${esc(s.name)}</option>`).join("")}</select>
+    <select id="mgSer" class="sel" aria-label="Company">${sec.series.map(x=>`<option value="${x.id}" ${x.id===mgSer?"selected":""}>${esc(x.name)} (${cnt(x)})</option>`).join("")}</select><span style="flex:1"></span>
+    <label class="ck">Fill empty rates as MRP less <input type="number" id="mgPc" min="0" max="100" step="0.5" style="width:70px"> %</label><button class="btn sm" data-mgfill="1">Fill</button></div>
+    <p class="note">${done} of ${its.length} items have a purchase rate. Rates are per ${esc(sec.unit||"unit")} as in the MRP list (a wire coil's rate is per coil; Meter lines are worked out from it). Each change saves at once.</p>
+    ${its.length?`<div class="tablebox"><div class="scroll"><table class="svt"><thead><tr><th class="l">Item</th><th>Unit</th><th>MRP</th><th>Purchase rate</th><th>Below MRP</th></tr></thead><tbody>${sec.subs.map(sb=>{const r=its.filter(it=>it.sub===sb.id);return r.length?`<tr><td class="l" colspan="5"><b>${esc(sb.name)}</b></td></tr>`+r.map(it=>{const k=c.id+"|"+it.id,v=MG.r[k],m=baseMrp(c,it);
+      return`<tr><td class="l">${esc(it.desc)}</td><td>${esc(unitOf(it,sec)||"")}</td><td>${money2(m)}</td><td><input type="number" step="0.01" min="0" data-mgl="${esc(k)}" value="${v==null?"":v}" placeholder="—" style="width:110px;text-align:right"></td><td>${v==null||!m?"—":pct((1-v/m)*100)}</td></tr>`}).join(""):""}).join("")}</tbody></table></div></div>`:`<div class="empty">This company has no items with MRP in this section.</div>`}`}
+async function mgSaveRates(ch){const r={...MG.r};Object.entries(ch).forEach(([k,v])=>{if(v==null)delete r[k];else r[k]=v});MG.r=r;
+  await dbx.doc("margin/rates").set({r,at:Date.now(),by:ME.id})}
+async function mgSaveQ(qid,k,v){const o={...(MGQ[qid]||{})};if(v==null)delete o[k];else o[k]=v;MGQ[qid]=o;await dbx.doc("margin/q_"+qid).set({o,at:Date.now(),by:ME.id})}
+const mgNum=s=>{s=String(s).trim();if(s==="")return null;const v=Math.round(+s*100)/100;return isFinite(v)&&v>=0?v:undefined};
+document.addEventListener("click",async e=>{const t=e.target;if(!t.closest||!t.closest("#pgMg"))return;let b;
+  if(b=t.closest("[data-mgt]")){mgTab=b.dataset.mgt;renderMargin();return}
+  if(b=t.closest("[data-mgo]")){mgSel=b.dataset.mgo;renderMargin();window.scrollTo(0,0);return}
+  if(t.closest("[data-mgb]")){mgSel="";renderMargin();return}
+  if(b=t.closest("[data-mgx]")){e.preventDefault();try{await mgSaveQ(mgSel,b.dataset.mgx,null)}catch(err){toast("Could not save")}renderMargin();return}
+  if(t.closest("[data-mgfill]")){const p=+$("mgPc").value;if(!(p>=0&&p<100)||$("mgPc").value===""){toast("Enter the % below MRP, e.g. 30");return}
+    const sec=CAT.secs.find(s=>s.id===mgSec),c=sec&&sec.series.find(x=>x.id===mgSer);if(!c)return;const ch={};
+    sec.items.forEach(it=>{const k=c.id+"|"+it.id,m=baseMrp(c,it);if(!it.free&&catOK(c,it)&&m!=null&&MG.r[k]==null)ch[k]=Math.round(m*(1-p/100)*100)/100});
+    const n=Object.keys(ch).length;if(!n){toast("No empty rates in this company");return}
+    try{await mgSaveRates(ch);toast(`${n} purchase rate${n>1?"s":""} filled for ${c.name}`)}catch(err){toast("Could not save")}renderMargin()}});
+document.addEventListener("change",async e=>{const t=e.target;if(!t.closest||!t.closest("#pgMg"))return;
+  if(t.id==="mgSt"){mgSt=t.value;renderMargin();return}if(t.id==="mgMon"){mgMon=t.value;renderMargin();return}
+  if(t.id==="mgSec"){mgSec=t.value;mgSer="";renderMargin();return}if(t.id==="mgSer"){mgSer=t.value;renderMargin();return}
+  if(t.id==="mgSync"){mgSync=t.checked;return}
+  if(t.dataset.mgl){const v=mgNum(t.value);if(v===undefined){toast("Enter a valid rate");return}try{await mgSaveRates({[t.dataset.mgl]:v})}catch(err){toast("Could not save — check the Firestore rules")}t.blur();renderMargin();return}
+  if(t.dataset.mgr){const v=mgNum(t.value);if(v===undefined){toast("Enter a valid rate");return}const k=t.dataset.mgr,f=+t.dataset.mgf||1,q=QMAP[mgSel];if(!q)return;
+    try{const isFree=!mgItem(k.split("|")[0],k.split("|").slice(1).join("|"))||mgItem(k.split("|")[0],k.split("|").slice(1).join("|")).free;
+      if(mgSync&&!isFree&&v!=null){await mgSaveRates({[k]:Math.round(v/f*100)/100});await mgSaveQ(q.id,k,null)}else await mgSaveQ(q.id,k,v)}catch(err){toast("Could not save — check the Firestore rules")}t.blur();renderMargin()}});
+document.addEventListener("input",e=>{const t=e.target;if(t&&t.id==="mgQ"){mgQs=t.value;const pos=t.selectionStart;renderMargin();const n=$("mgQ");if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}}});
 /* ---------- routes ---------- */
-const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",newchallan:"q",newpurchase:"q",sreturn:"sr",preturn:"pr",imprest:"im",expenses:"ex",cashbank:"cb"},PCLS=["dc","sr","pr","im","ex","cb","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
-function drawPage(pg){switch(pg){case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"pu":renderPurchase();break;case"sa":renderSales();break;case"sp":renderSPay();break;case"sl":renderSLedger();break;case"su":renderSuppliers();break;case"st":renderStock();break;case"dc":renderDC();break;case"sr":renderSR();break;case"pr":renderPR();break;case"im":renderImp();break;case"ex":renderExp();break;case"cb":renderCB();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
+const PAGES={"":"q",preview:"pv",saved:"sv",quote:"qv",users:"up",customers:"cu",ledger:"le",payments:"pa",catalog:"ce",work:"mw",hr:"hr",backup:"bk",margin:"mg",purchase:"pu",suppliers:"su",stock:"st",sales:"sa",spayments:"sp",sledger:"sl",challan:"dc",newchallan:"q",newpurchase:"q",sreturn:"sr",preturn:"pr",imprest:"im",expenses:"ex",cashbank:"cb"},PCLS=["mg","dc","sr","pr","im","ex","cb","q","pv","sv","qv","up","cu","le","pa","ce","mw","hr","bk","pu","su","st","sa","sp","sl"];
+function drawPage(pg){switch(pg){case"mg":renderMargin();break;case"ce":full();break;case"pv":renderOpts();drawPaper();break;case"sv":renderSaved();break;case"qv":renderQv();break;case"up":renderUsers();break;case"cu":renderCustomers();break;case"le":renderLedger();break;case"pa":renderPayments();break;case"mw":renderWork();break;case"pu":renderPurchase();break;case"sa":renderSales();break;case"sp":renderSPay();break;case"sl":renderSLedger();break;case"su":renderSuppliers();break;case"st":renderStock();break;case"dc":renderDC();break;case"sr":renderSR();break;case"pr":renderPR();break;case"im":renderImp();break;case"ex":renderExp();break;case"cb":renderCB();break;case"bk":renderBackup();break;case"hr":renderHR();break;default:full();renderCur()}}
 function route(){const h=location.hash.slice(1),b=document.body.classList;let pg=PAGES[h]??"q";
   if(lvSkip){lvSkip=false}
   else if((curPg==="q"||curPg==="pv")&&pg!=="q"&&pg!=="pv"&&DM==="q"&&hasContent()){const target=location.hash||"#";history.replaceState(null,"",curPg==="pv"?"#preview":location.pathname+location.search);
@@ -3494,6 +3576,9 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if((pg==="hr"||pg==="bk")&&!meReady)return;
   if((pg==="hr"||pg==="bk")&&!staffReady){loadHR();return}
   if(pg==="bk"&&!isAdm()){lvSkip=true;location.hash="";toast("Backup is for admins only");return}
+  if(pg==="mg"&&!meReady)return;
+  if(pg==="mg"&&!staffReady){loadHR();return}
+  if(pg==="mg"&&!isBoss()){lvSkip=true;location.hash="";toast("Profit Margin is for the Owner / Super Admin only");return}
   if(pg==="hr"&&!canPunch()){lvSkip=true;location.hash="work";toast("Attendance is for admins and attendance in-charge only");return}
   if(pg==="q"||pg==="pv"){const nm=pg==="q"&&h==="newchallan"?"dc":pg==="q"&&h==="newpurchase"?"pu":"q";if(nm!==DM)setDM(nm)}
   editN=pg==="ce";if(pg==="ce"&&!S.secSel)S.secSel=CAT.secs[0].id;
@@ -3501,9 +3586,9 @@ function route(){const h=location.hash.slice(1),b=document.body.classList;let pg
   if(pg==="le"&&curPg!=="le"){if(!lKeep){lcid="";lForm=false;lMode="i";lView="run";lFrom="";lTo=""}lKeep=false}
   curPg=pg;
   PCLS.forEach(k=>b.toggle(k,k===pg));
-  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");$("navSa").classList.toggle("on",pg==="sa");$("navDc").classList.toggle("on",pg==="dc");$("navSr").classList.toggle("on",pg==="sr");$("navPr").classList.toggle("on",pg==="pr");$("navIm").classList.toggle("on",pg==="im");$("navEx").classList.toggle("on",pg==="ex");$("navCb").classList.toggle("on",pg==="cb");$("navSp").classList.toggle("on",pg==="sp");$("navSl").classList.toggle("on",pg==="sl");setModule(pg==="q"&&DM!=="q"?DM:pg);if(pg==="q"&&DM!=="q"){$("rHome").classList.remove("on");$(DM==="dc"?"navDc":"navPu").classList.add("on")}
+  $("rHome").classList.toggle("on",pg==="q"||pg==="pv");$("navE").classList.toggle("on",pg==="ce");$("goSv").classList.toggle("on",pg==="sv"||pg==="qv");$("navU").classList.toggle("on",pg==="up");$("navC").classList.toggle("on",pg==="cu");$("navL").classList.toggle("on",pg==="le");$("navP").classList.toggle("on",pg==="pa");$("navW").classList.toggle("on",pg==="mw");$("navH").classList.toggle("on",pg==="hr");$("navB").classList.toggle("on",pg==="bk");$("navMg").classList.toggle("on",pg==="mg");$("navPu").classList.toggle("on",pg==="pu");$("navSu").classList.toggle("on",pg==="su");$("navSt").classList.toggle("on",pg==="st");$("navSa").classList.toggle("on",pg==="sa");$("navDc").classList.toggle("on",pg==="dc");$("navSr").classList.toggle("on",pg==="sr");$("navPr").classList.toggle("on",pg==="pr");$("navIm").classList.toggle("on",pg==="im");$("navEx").classList.toggle("on",pg==="ex");$("navCb").classList.toggle("on",pg==="cb");$("navSp").classList.toggle("on",pg==="sp");$("navSl").classList.toggle("on",pg==="sl");setModule(pg==="q"&&DM!=="q"?DM:pg);if(pg==="q"&&DM!=="q"){$("rHome").classList.remove("on");$(DM==="dc"?"navDc":"navPu").classList.add("on")}
   renderPills();drawPage(pg);window.scrollTo(0,0)}
-$("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navPu").onclick=()=>{location.hash="purchase"};$("navSu").onclick=()=>{location.hash="suppliers"};$("navSt").onclick=()=>{location.hash="stock"};$("navSa").onclick=()=>{location.hash="sales"};$("navSp").onclick=()=>{location.hash="spayments"};$("navSl").onclick=()=>{location.hash="sledger"};$("navDc").onclick=()=>{location.hash="challan"};$("navSr").onclick=()=>{location.hash="sreturn"};$("navPr").onclick=()=>{location.hash="preturn"};$("navIm").onclick=()=>{location.hash="imprest"};$("navEx").onclick=()=>{location.hash="expenses"};$("navCb").onclick=()=>{location.hash="cashbank"};
+$("navU").onclick=()=>{location.hash="users"};$("navW").onclick=()=>{location.hash="work"};$("navH").onclick=()=>{location.hash="hr"};$("navB").onclick=()=>{location.hash="backup"};$("navMg").onclick=()=>{location.hash="margin"};$("navPu").onclick=()=>{location.hash="purchase"};$("navSu").onclick=()=>{location.hash="suppliers"};$("navSt").onclick=()=>{location.hash="stock"};$("navSa").onclick=()=>{location.hash="sales"};$("navSp").onclick=()=>{location.hash="spayments"};$("navSl").onclick=()=>{location.hash="sledger"};$("navDc").onclick=()=>{location.hash="challan"};$("navSr").onclick=()=>{location.hash="sreturn"};$("navPr").onclick=()=>{location.hash="preturn"};$("navIm").onclick=()=>{location.hash="imprest"};$("navEx").onclick=()=>{location.hash="expenses"};$("navCb").onclick=()=>{location.hash="cashbank"};
 /* main menu: Quotation / Accounts / HR & Payroll — each opens the page last used in it */
 const MODP={q:["q","pv","sv","qv"],a:["cu","le","pa","sa","dc","sr","pu","su","sp","sl","pr","cb","ex","im","st","ce"],h:["mw","hr","up"]},MODH={q:"",a:"customers",h:"work"},MODLAST={};
 const PG2H={q:"",pv:"preview",sv:"saved",qv:"saved",cu:"customers",le:"ledger",pa:"payments",pu:"purchase",su:"suppliers",st:"stock",sa:"sales",sp:"spayments",sl:"sledger",dc:"challan",sr:"sreturn",pr:"preturn",im:"imprest",ex:"expenses",cb:"cashbank",ce:"catalog",mw:"work",hr:"hr",up:"users"};
