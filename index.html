@@ -648,6 +648,7 @@ body.ce #extras{display:none}
 @media(max-width:900px){.pvgrid{grid-template-columns:minmax(0,1fr)}.opts{position:static;max-height:none}}
 @media(max-width:700px){.shell{grid-template-columns:minmax(0,1fr)}.rail{position:static;flex-direction:row;overflow-x:auto;border-radius:22px;justify-content:flex-start}.rail button{flex:none;width:66px}.rail .sep{width:1px;height:36px}.me{display:none}.search{flex:1 1 100%}th.sz,td.sz{min-width:170px}.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){table{font-size:14px}input.n{width:64px}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.paper{padding:18px}.paper .ph{flex-direction:column;align-items:flex-start}.paper .meta{text-align:left}}
+#clrq.arm,#none.arm{color:#b91c1c!important;background:#fee2e2!important;border-radius:10px}
 </style>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
@@ -1615,8 +1616,12 @@ $("qOnly").onclick=()=>{S.qOnly=!S.qOnly;if(S.qOnly)focusChosen(),S.qOnly=true;s
 $("qoBar").addEventListener("click",e=>{const b=e.target.closest("[data-qo]");if(!b)return;S.qOnly=false;save();full();toast("Showing all items")});
 $("openAll").onclick=()=>{S.scol={};save();full();toast("All groups open")};
 $("hideAll").onclick=()=>{const sec=SEC[S.secSel];if(sec)sec.subs.forEach(s=>S.scol[s.id]=true);save();full();toast("All groups hidden")};
-$("none").onclick=()=>{S.on={};save();full();toast("All series unselected")};
-$("clrq").onclick=()=>{S.qty={};S.cq={};S.pick={};save();full();toast("Quantities cleared")};
+/* Clear Qty / Clear all need a second tap within 3 seconds, so a stray tap doesn't wipe the quotation */
+function dblTap(b){const tn=[...b.childNodes].find(x=>x.nodeType===3&&x.textContent.trim());if(b.classList.contains("arm")){clearTimeout(b._t);b.classList.remove("arm");if(tn&&b._l)tn.textContent=b._l;return true}
+  b.classList.add("arm");if(tn){b._l=tn.textContent;tn.textContent="Tap again to confirm"}toast("Tap again to "+String(b._l||"clear").trim().toLowerCase());
+  b._t=setTimeout(()=>{b.classList.remove("arm");if(tn&&b._l)tn.textContent=b._l},3000);return false}
+$("none").onclick=e=>{if(!dblTap(e.currentTarget))return;S.on={};save();full();toast("All series unselected")};
+$("clrq").onclick=e=>{if(!dblTap(e.currentTarget))return;S.qty={};S.cq={};S.pick={};save();full();toast("Quantities cleared")};
 $("rHome").onclick=()=>{location.hash=""};
 function shrink(file,mx){return new Promise((res,rej)=>{const u=URL.createObjectURL(file),im=new Image();
   im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),w=Math.max(1,Math.round(im.width*k)),h=Math.max(1,Math.round(im.height*k)),cv=document.createElement("canvas");
