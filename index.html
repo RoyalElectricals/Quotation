@@ -946,13 +946,13 @@ window.FIREBASE_CONFIG={"apiKey": "AIzaSyBYoLYqLkD27DkRoB3jRA4b422LAHydUF8", "au
       <div class="formcard" id="pfCard"><h2 id="pfH">Record a payment</h2>
         <label class="f">Customer *<select id="pfCust"><option value="">Choose customer…</option></select></label><label class="f">Date<input id="pfDate" type="date"></label>
         <label class="f">Amount received (₹) *<input id="pfAmt" type="number" min="0" step="0.01"></label>
-        <label class="f">Mode<select id="pfMode"><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></label>
+        <label class="f">Mode<select id="pfMode"><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option><option>Other</option><option>Discount</option></select></label>
         <label class="f">Reference (UPI / cheque no.)<input id="pfRef" maxlength="80"></label><label class="f">Against quotation<select id="pfQuote"><option value="">— none —</option></select></label>
         <label class="f">Received in / pay to supplier<select id="pfImp"></select></label><label class="f">Note<input id="pfNote" maxlength="200"></label>
         <div class="facts"><button class="btn pri" id="pfSave">Save payment</button><button class="btn" id="pfCancel" hidden>Cancel edit</button></div></div>
       <div class="stats" id="pStats"></div>
       <div class="svbar"><select id="pfFCust" class="sel" aria-label="Filter by customer"><option value="">All customers</option></select>
-        <select id="pfFMode" class="sel" aria-label="Filter by mode"><option value="">All modes</option><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option><option>Other</option></select></div>
+        <select id="pfFMode" class="sel" aria-label="Filter by mode"><option value="">All modes</option><option>Cash</option><option>UPI</option><option>Cheque</option><option>Bank Transfer</option><option>Card</option><option>Other</option><option>Discount</option></select></div>
       <div id="pList"></div>
     </section>
     <section id="pgW" class="pg">
@@ -1993,7 +1993,8 @@ $("qv").addEventListener("click",async e=>{const b=e.target.closest("button");if
 let bizErr="",bizT0=Date.now(),CUST=[],CMAP={},LED=[],cLoaded=false,lLoaded=false,cEdit=null,lcid="",lForm=false;
 const ymd=t=>{const d=t?new Date(t):new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const fmtD=s=>{if(!/^\d{4}-\d{2}-\d{2}$/.test(s||""))return s||"—";const [y,m,d]=s.split("-");const dt=new Date(2000,+m-1,+d);dt.setFullYear(+y);return dt.toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"}).replace(/ /g,"-")};
-const MODES=["Cash","UPI","Cheque","Bank Transfer","Card","Other"];
+const MODES=["Cash","UPI","Cheque","Bank Transfer","Card","Other","Discount"];
+const DISC_OPT=`<option value="_disc">No money — discount</option>`;
 function loadBiz(){
   dbx.collection("groups").onSnapshot(s=>{
     GRP=s.docs.map(d=>{const x=d.data()||{};return{...x,id:d.id}}).filter(x=>typeof x.name==="string"&&x.name.trim());
@@ -2154,7 +2155,7 @@ function idStats(id){if(!isG(id))return custStats(id);return membersOf(id.slice(
 const ledGst=e=>{if(!e||e.type!=="sale")return null;if(e.chId){const x=CHL.find(y=>y.id===e.chId);return x&&x.gstb||null}const q=e.quoteId&&QMAP[e.quoteId];return q&&isDel(q)&&q.gstb||null};
 const gstTxt=e=>{const g=ledGst(e);if(!g||!g.need)return"";return g.done?"GST bill: "+(g.no||"done")+(g.date?" · "+fmtD(g.date):""):"GST bill: Pending"};
 const gstSide=e=>{const g=ledGst(e);if(!g||!g.need)return"";return g.done?"GST bill: "+esc(g.no||"done")+(g.date?"<br>"+esc(fmtD(g.date)):""):"GST bill: Pending"};
-const partic=e=>e.ob?(e.type==="payment"?"Opening balance (Cr — advance)":"Opening balance"):e.type==="return"?"Sales return "+(e.quoteNo||"")+(e.note?" — "+e.note:""):e.type==="sale"?(e.chId?"Direct challan "+e.quoteNo:e.quoteNo?"Quotation "+e.quoteNo:"Bill / Sale")+(e.note?" — "+e.note:""):`Payment received · ${e.mode||"Cash"}${e.ref?" · "+e.ref:""}${e.quoteNo?" (against "+e.quoteNo+")":""}${e.note?" — "+e.note:""}`;
+const partic=e=>e.ob?(e.type==="payment"?"Opening balance (Cr — advance)":"Opening balance"):e.type==="return"?"Sales return "+(e.quoteNo||"")+(e.note?" — "+e.note:""):e.type==="sale"?(e.chId?"Direct challan "+e.quoteNo:e.quoteNo?"Quotation "+e.quoteNo:"Bill / Sale")+(e.note?" — "+e.note:""):`${e.mode==="Discount"?"Discount allowed":"Payment received · "+(e.mode||"Cash")}${e.ref?" · "+e.ref:""}${e.quoteNo?" (against "+e.quoteNo+")":""}${e.note?" — "+e.note:""}`;
 function renderLedger(){loadX();
   if(lcid&&cLoaded&&(isG(lcid)?!membersOf(lcid.slice(2)).length:!CMAP[lcid]))lcid="";
   syncLsel();
@@ -2287,13 +2288,15 @@ async function sumPdf(b){if(!dl){toast("Downloads are not available in this view
     await saveFile(`Outstanding-Summary-${ymd()}.pdf`,doc.output("blob"))}catch(e){toast("Could not make the PDF")}finally{b.disabled=false;b.textContent=lbl}}
 /* --- Payments --- */
 let pfEd="";
-function pfReset(){pfEd="";["pfAmt","pfRef","pfNote"].forEach(i=>$(i).value="");$("pfQuote").value="";$("pfDate").value=ymd();$("pfH").textContent="Record a payment";$("pfSave").textContent="Save payment";$("pfCancel").hidden=true;$("pfCard").classList.remove("editing");const el=$("pfImp"),v=myImp();el.innerHTML=payOpts(v);el.value=v}
+function pfDiscSync(){const s=$("pfImp"),d=$("pfMode").value==="Discount";if(d){if(!s.disabled){s.dataset.prev=s.value;s.innerHTML=DISC_OPT;s.disabled=true}}else if(s.disabled){s.disabled=false;const v=s.dataset.prev||myImp();s.innerHTML=payOpts(v);s.value=v}}
+document.addEventListener("change",e=>{if(e.target&&e.target.id==="pfMode")pfDiscSync()});
+function pfReset(){pfEd="";["pfAmt","pfRef","pfNote"].forEach(i=>$(i).value="");$("pfQuote").value="";$("pfDate").value=ymd();$("pfH").textContent="Record a payment";$("pfSave").textContent="Save payment";$("pfCancel").hidden=true;$("pfCard").classList.remove("editing");$("pfMode").value="Cash";const el=$("pfImp"),v=myImp();el.disabled=false;el.innerHTML=payOpts(v);el.value=v}
 function renderPayments(){
   if(!$("pfDate").value)$("pfDate").value=ymd();{loadPS();const el=$("pfImp"),v=el.dataset.init?el.value:myImp();el.innerHTML=payOpts(v);el.value=v;if(staffReady)el.dataset.init=1}
   const pays=LED.filter(e=>e.type==="payment"&&!e.ob),fc=$("pfFCust").value,fm=$("pfFMode").value,td=ymd(),mo=td.slice(0,7);
-  const sum=a=>a.reduce((x,e)=>x+e.amount,0);
+  const sum=a=>a.filter(e=>e.mode!=="Discount").reduce((x,e)=>x+e.amount,0);
   const stat=(l,v,s)=>`<div class="stat"><span>${l}</span><b>${v}</b><small>${s}</small></div>`;
-  $("pStats").innerHTML=stat("Received today",money(sum(pays.filter(e=>e.date===td))),pays.filter(e=>e.date===td).length+" payments")+stat("This month",money(sum(pays.filter(e=>(e.date||"").startsWith(mo)))),"all modes")+stat("By you this month",money(sum(pays.filter(e=>e.createdBy===ME.id&&(e.date||"").startsWith(mo)))),ME.name?esc(ME.name):"your account")+stat("Total receivable",money(CUST.reduce((a,c)=>a+Math.max(0,custStats(c.id).bal),0)),"all customers");
+  $("pStats").innerHTML=stat("Received today",money(sum(pays.filter(e=>e.date===td))),pays.filter(e=>e.date===td&&e.mode!=="Discount").length+" payments")+stat("This month",money(sum(pays.filter(e=>(e.date||"").startsWith(mo)))),"all modes")+stat("By you this month",money(sum(pays.filter(e=>e.createdBy===ME.id&&(e.date||"").startsWith(mo)))),ME.name?esc(ME.name):"your account")+stat("Total receivable",money(CUST.reduce((a,c)=>a+Math.max(0,custStats(c.id).bal),0)),"all customers");
   if(!dbx){$("pList").innerHTML=`<div class="empty">Payments need you to be signed in.</div>`;return}
   if(!lLoaded){$("pList").innerHTML=`<div class="empty">Loading payments…</div>`;return}
   const list=pays.filter(e=>(!fc||e.custId===fc)&&(!fm||e.mode===fm)).slice().sort((a,b)=>(b.date||"").localeCompare(a.date||"")||(b.createdAt||0)-(a.createdAt||0));
@@ -2304,12 +2307,12 @@ $("pgP").addEventListener("change",e=>{const id=e.target.id;if(id==="pfCust")fil
 $("pgP").addEventListener("click",async e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
   if(d.po){lcid=d.po;lKeep=true;location.hash="ledger";return}
   if(d.pe){if(!isAdm())return;const x=LED.find(y=>y.id===d.pe);if(!x)return;pfEd=x.id;$("pfCust").value=x.custId||"";fillQuoteSelect("pfQuote",x.custId);$("pfQuote").value=x.quoteId||"";$("pfDate").value=x.date||ymd();$("pfAmt").value=x.amount;$("pfMode").value=MODES.includes(x.mode)?x.mode:"Cash";$("pfRef").value=x.ref||"";
-    const iv=x.sup?"sup:"+x.sup:(x.imp||"");$("pfImp").innerHTML=payOpts(iv);$("pfImp").value=iv;$("pfNote").value=x.sup?String(x.note||"").replace(/^Paid directly to supplier .*?( — |$)/,""):(x.note||"");
+    const iv=x.sup?"sup:"+x.sup:(x.imp||"");$("pfImp").innerHTML=payOpts(iv);$("pfImp").value=iv;pfDiscSync();$("pfNote").value=x.sup?String(x.note||"").replace(/^Paid directly to supplier .*?( — |$)/,""):(x.note||"");
     $("pfH").textContent="Edit payment — "+custName(x.custId)+", "+fmtD(x.date);$("pfSave").textContent="Update payment";$("pfCancel").hidden=false;$("pfCard").classList.add("editing");$("pfCard").scrollIntoView({block:"start",behavior:"smooth"});return}
   if(b.id==="pfCancel"){pfReset();return}
   if(b.id==="pfSave"&&pfEd){if(!isAdm())return;const old=LED.find(y=>y.id===pfEd);if(!old){pfReset();return}const cid=$("pfCust").value,amt=Math.round(+$("pfAmt").value*100)/100;
     if(!cid){toast("Choose the customer");return}if(!(amt>0)){toast("Enter the amount received");$("pfAmt").focus();return}
-    const qid=$("pfQuote").value,qq=QMAP[qid],pv=$("pfImp").value||"",sp=supOf(pv),dt=$("pfDate").value||ymd(),md=MODES.includes($("pfMode").value)?$("pfMode").value:"Cash",ref=$("pfRef").value.trim().slice(0,80),nt=$("pfNote").value.trim().slice(0,200);
+    const qid=$("pfQuote").value,qq=QMAP[qid],md=MODES.includes($("pfMode").value)?$("pfMode").value:"Cash",pv=md==="Discount"?"_disc":($("pfImp").value||""),sp=supOf(pv),dt=$("pfDate").value||ymd(),ref=$("pfRef").value.trim().slice(0,80),nt=$("pfNote").value.trim().slice(0,200);
     try{const {id:_i,...keep}=old;delete keep.sup;await dbx.doc("ledger/"+old.id).set({...keep,custId:cid,amount:amt,date:dt,mode:md,ref,quoteId:qid||"",quoteNo:qq?qq.no:"",imp:sp?"":pv,...(sp?{sup:sp}:{}),note:sp?("Paid directly to supplier "+supName(sp)+(nt?" — "+nt:"")).slice(0,200):nt,updatedBy:ME.id,updatedAt:Date.now()});
       for(const y of SPAY.filter(y=>y.ledId===old.id))await dbx.doc("spay/"+y.id).delete();
       if(sp)await passToSup(sp,amt,dt,md,ref||(qq?qq.no:""),"Paid by customer "+custName(cid)+(qq?" against "+qq.no:""),{ledId:old.id});
@@ -2317,7 +2320,7 @@ $("pgP").addEventListener("click",async e=>{const b=e.target.closest("button");i
   if(b.id==="pfSave"){if(!canWrite())return;const cid=$("pfCust").value,amt=Math.round(+$("pfAmt").value*100)/100;
     if(!cid){toast("Choose the customer");$("pfCust").focus();return}if(!(amt>0)){toast("Enter the amount received");$("pfAmt").focus();return}
     const qid=$("pfQuote").value,qq=QMAP[qid];
-    const pv=$("pfImp").value||"",sp=supOf(pv),dt=$("pfDate").value||ymd(),md=MODES.includes($("pfMode").value)?$("pfMode").value:"Cash",ref=$("pfRef").value.trim().slice(0,80),nt=$("pfNote").value.trim().slice(0,200);
+    const md=MODES.includes($("pfMode").value)?$("pfMode").value:"Cash",pv=md==="Discount"?"_disc":($("pfImp").value||""),sp=supOf(pv),dt=$("pfDate").value||ymd(),ref=$("pfRef").value.trim().slice(0,80),nt=$("pfNote").value.trim().slice(0,200);
     try{const lr=dbx.collection("ledger").doc();await lr.set({type:"payment",custId:cid,amount:amt,date:dt,mode:md,ref,quoteId:qid||"",quoteNo:qq?qq.no:"",imp:sp?"":pv,...(sp?{sup:sp}:{}),note:sp?("Paid directly to supplier "+supName(sp)+(nt?" — "+nt:"")).slice(0,200):nt,createdBy:ME.id,createdAt:Date.now()});
       if(sp)await passToSup(sp,amt,dt,md,ref||(qq?qq.no:""),"Paid by customer "+custName(cid)+(qq?" against "+qq.no:""),{ledId:lr.id});
       toast(sp?`${money(amt)} from ${custName(cid)} paid to ${supName(sp)} — both ledgers updated`:`${money(amt)} received from ${custName(cid)} — saved`);["pfAmt","pfRef","pfNote"].forEach(i=>$(i).value="");$("pfQuote").value=""}catch(err){wErr(err)}return}
@@ -2401,7 +2404,7 @@ function ptCalc(ym){ptWatch();const U={};STAFF.forEach(s=>uidsOf(s).forEach(u=>U
   QUOTES.forEach(q=>{ids.add(q.createdBy);const hs=Array.isArray(q.stHist)?q.stHist:[],f=hs.find(x=>x.s&&x.s!=="Draft"&&x.s!=="Rejected"),at=f?f.at:(stOf(q)!=="Draft"&&stOf(q)!=="Rejected"&&!hs.length?q.statusAt:0);if(inM(at))byU(q.createdBy,"final");if(inM(q.createdAt))byU(q.createdBy,"draft");
     [["Ready To Dispatch","rtd"],["Dispatched","disp"],["Delivered","dlv"]].forEach(([st,k])=>{const x=hs.find(y=>y.s===st);if(x&&inM(x.at)&&(k!=="dlv"||(q.dAtt&&q.dAtt.length)))byU(x.by,k)});if(q.gstb&&q.gstb.done&&inM(q.gstb.at))byU(q.gstb.by,"gst")});
   CHL.forEach(x=>{ids.add(x.createdBy);if(inM(x.createdAt))byU(x.createdBy,"dc");if(x.gstb&&x.gstb.done&&inM(x.gstb.at))byU(x.gstb.by,"gst")});
-  LED.forEach(e=>{if(e.type==="payment"&&!e.chId&&!e.ob&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"rcpt")}});
+  LED.forEach(e=>{if(e.type==="payment"&&!e.chId&&!e.ob&&e.mode!=="Discount"&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,"rcpt")}});
   (typeof SPAY!=="undefined"?SPAY:[]).forEach(e=>{if(!e.chId&&inM(e.createdAt)){ids.add(e.createdBy);byU(e.createdBy,e.imp&&e.imp[0]!=="_"?"imclr":"spay")}});
   SRT.forEach(x=>{if(inM(x.createdAt)){ids.add(x.createdBy);byU(x.createdBy,"sret")}});PRT.forEach(x=>{if(inM(x.createdAt)){ids.add(x.createdBy);byU(x.createdBy,"pret")}});
   IMP.forEach(x=>{if(!inM(x.createdAt))return;ids.add(x.createdBy);if(x.kind==="expense")byU(x.createdBy,"exp");else if(x.staff&&["supplier","salary","deposit"].includes(x.kind))byU(x.createdBy,"imclr")});
@@ -3043,7 +3046,7 @@ function dmPayRender(force){const el=$("dmPay");if(!el)return;const a=document.a
       <label class="f">Date<input type="date" data-dp="${i}:d" value="${esc(p.d||S.dateY||ymd())}"></label>
       <label class="f">Amount (₹)<input type="number" min="0" step="0.01" data-dp="${i}:a" value="${esc(p.a||"")}" placeholder="0"></label>
       <label class="f">Mode<select data-dp="${i}:m">${MODES.map(x=>`<option ${x===(p.m||"Cash")?"selected":""}>${x}</option>`).join("")}</select></label>
-      <label class="f">Received in / pay to<select data-dp="${i}:i">${payOpts(p.i===undefined?"_cash":p.i)}</select></label>
+      <label class="f">Received in / pay to${p.m==="Discount"?`<select data-dp="${i}:i" disabled>${DISC_OPT}</select>`:`<select data-dp="${i}:i">${payOpts(p.i===undefined||p.i==="_disc"?"_cash":p.i)}</select>`}</label>
       ${rows.length>1?`<button type="button" class="del" data-dprm="${i}" aria-label="Remove payment ${i+1}">×</button>`:`<span></span>`}
       <div class="dpatt"><span class="dpal">📎 Payment screenshot (optional)</span>${attThumbs(p.t||[],"dp"+i)}<label class="btn sm"><input type="file" accept="image/*" multiple hidden data-dpf="${i}">+ Add screenshot</label></div></div>`).join("")}</div>
     <div class="dpfoot"><button type="button" class="btn sm pri" data-dpadd="1">+ Add payment</button><b id="dpSum">${dpSumText()}</b></div>`}
@@ -3071,14 +3074,14 @@ function edLines(){const L=[];CAT.secs.forEach(sec=>sel(sec).forEach(c=>sec.item
 function dcPreview(){const lines=edLines();if(!lines.length){toast("Choose a company and enter Qty first");return}
   const T=quoteTotals(),ed=S.editDc?CHL.find(y=>y.id===S.editDc):null,c=CUST.find(x=>x.name.trim().toLowerCase()===String(S.cust||"").trim().toLowerCase()&&(!S.mob||!x.mob||x.mob===S.mob));
   const x={date:S.dateY||ymd(),lines,sub:Math.round(T.tot*100)/100,dsc:+S.dsc||0,frt:+S.frt||0,gst:gstP(),gstAmt:Math.round(T.tax*100)/100,tax:+S.tax||0,mot:S.mot||"",motd:String(S.motd||"").trim().slice(0,120),rnd:S.rnd!==false,total:Math.round(T.grand*100)/100,note:"",
-    pays:dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.i||"_cash"})),
+    pays:dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.m==="Discount"?"_disc":(p.i||"_cash")})),
     no:ed?ed.no:"— (not saved yet)",cust:S.cust||"",custId:S.walk?"":(c?c.id:""),mob:S.mob||"",site:S.site||"",cgst:S.cgst||"",grp:S.walk?"":(c?grpOf(c):S.grp||""),createdBy:ed?ed.createdBy:ME.id,createdAt:ed?ed.createdAt:Date.now()};
   openVch("dc",x)}
 async function dmSave(b){if(!canWrite())return;if(!S.dateY){toast("Step 1: choose the date first");return}
   if(DM==="pu"&&!S.sup){toast("Step 2: choose the supplier");return}if(DM==="dc"&&!(S.cust&&S.cust.trim())){toast("Step 2: enter the customer");return}
   const lines=edLines();if(!lines.length){toast("Nothing to save — choose a company and enter Qty");return}
   const T=quoteTotals(),base={date:S.dateY,lines,sub:Math.round(T.tot*100)/100,dsc:+S.dsc||0,frt:+S.frt||0,gst:gstP(),gstAmt:Math.round(T.tax*100)/100,tax:+S.tax||0,mot:S.mot||"",motd:String(S.motd||"").trim().slice(0,120),rnd:S.rnd!==false,total:Math.round(T.grand*100)/100,note:""};
-  const pays=DM==="dc"?dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.i===undefined?"_cash":(p.i||"_cash"),...((p.t||[]).length?{att:p.t.slice(0,6)}:{})})):[];
+  const pays=DM==="dc"?dpRows().filter(p=>+p.a>0).map(p=>({date:p.d||S.dateY,amount:Math.round(+p.a*100)/100,mode:MODES.includes(p.m)?p.m:"Cash",imp:p.m==="Discount"?"_disc":p.i===undefined||p.i==="_disc"?"_cash":(p.i||"_cash"),...((p.t||[]).length?{att:p.t.slice(0,6)}:{})})):[];
   if(DM==="dc"&&dpRows().some(p=>p.a!==""&&p.a!=null&&+p.a<0)){toast("Amount cannot be negative");return}
   if(DM==="dc"){const z=lines.filter(l=>!(+l.rate>0)||!(+l.amt>0));if(z.length){toast(`MRP / value missing for ${z.length} item${z.length>1?"s":""}: ${z.slice(0,3).map(l=>l.name).join(", ")}${z.length>3?"…":""}`);return}
     if(!(base.total>0)){toast("The challan value is zero — enter the items' MRP");return}
